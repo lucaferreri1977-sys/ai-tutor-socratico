@@ -3,6 +3,7 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { buildSocraticSystemPrompt } from '@/lib/socratic-prompts';
 import { SubjectId } from '@/lib/types';
 import { getAuthorizedUser } from '@/lib/auth-check';
+import { isValidGeminiFileUri, parseAttachment } from '@/lib/gemini-upload';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -166,28 +167,41 @@ export async function POST(req: Request) {
           ? [msg.imageUrl]
           : [];
 
-      // Alleghiamo SEMPRE gli allegati (immagini e documenti PDF) dello studio attivo al messaggio target.
-      // Le immagini sono compresse client-side a 1024px (~258 token) e i PDF vengono elaborati
-      // nativamente da Gemini, garantendo costi minimi e massima accuratezza didattica per tutta la sessione.
+      // Alleghiamo SEMPRE gli allegati (immagini e documenti PDF, sia inline sia via Gemini Files API fino a 50 MB)
+      // dello studio attivo al messaggio target.
       if (isTargetAttachmentMessage && attachments.length > 0) {
-        const hasPdf = attachments.some((att) => att.startsWith('data:application/pdf'));
+        const parsedAttachments = attachments.map((att) => parseAttachment(att));
+        const hasPdf = parsedAttachments.some((p) => p.isPdf);
         const defaultPromptText = hasPdf
           ? `Ho caricato ${attachments.length > 1 ? `${attachments.length} allegati (documenti PDF e/o foto delle pagine del libro)` : 'un documento PDF delle pagine del libro/compito'}. Aiutami a capire come procedere, a studiare o a schematizzare.`
           : `Ho caricato ${attachments.length > 1 ? `${attachments.length} foto del mio compito o delle pagine del libro` : 'questa foto del mio compito'}. Aiutami a capire come procedere o a schematizzare per studiare.`;
 
-        const attachmentParts = attachments.map((att) => {
-          if (att.startsWith('data:application/pdf')) {
-            return {
-              type: 'file' as const,
-              data: att,
-              mediaType: 'application/pdf' as const,
-            };
+        const attachmentParts: Array<
+          | { type: 'file'; data: string | URL; mediaType: string }
+          | { type: 'image'; image: string }
+        > = [];
+
+        for (const parsed of parsedAttachments) {
+          if (parsed.kind === 'gemini-file') {
+            if (!isValidGeminiFileUri(parsed.uri)) continue;
+            attachmentParts.push({
+              type: 'file',
+              data: new URL(parsed.uri),
+              mediaType: parsed.mimeType,
+            });
+          } else if (parsed.isPdf) {
+            attachmentParts.push({
+              type: 'file',
+              data: parsed.uri,
+              mediaType: 'application/pdf',
+            });
+          } else {
+            attachmentParts.push({
+              type: 'image',
+              image: parsed.uri,
+            });
           }
-          return {
-            type: 'image' as const,
-            image: att,
-          };
-        });
+        }
 
         return {
           role: 'user' as const,

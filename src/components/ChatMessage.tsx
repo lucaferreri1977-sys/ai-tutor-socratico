@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { MathMarkdown } from './MathMarkdown';
 import { Bot, User, Copy, Check, ZoomIn, X, FileText, ExternalLink } from 'lucide-react';
+import { isGeminiFileRef, parseAttachment } from '@/lib/gemini-upload';
 
 export interface MessageData {
   id: string;
@@ -29,25 +30,25 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
     ? message.imageUrls
     : (message.imageUrl ? [message.imageUrl] : []);
 
-  const imageAttachments = rawAttachments
-    .map((url, idx) => ({
+  const parsedRaw = rawAttachments.map((url, idx) => {
+    const parsed = parseAttachment(url);
+    return {
       url,
-      name: message.fileNames?.[idx] || `Foto ${idx + 1}`,
-      isPdf: url.startsWith('data:application/pdf'),
+      name: message.fileNames?.[idx] || (parsed.isPdf ? `Documento_${idx + 1}.pdf` : `Foto ${idx + 1}`),
+      isPdf: parsed.isPdf,
+      isCloud: parsed.kind === 'gemini-file',
       idx,
-    }))
-    .filter((item) => !item.isPdf);
+    };
+  });
 
-  const pdfAttachments = rawAttachments
-    .map((url, idx) => ({
-      url,
-      name: message.fileNames?.[idx] || `Documento_${idx + 1}.pdf`,
-      isPdf: url.startsWith('data:application/pdf'),
-      idx,
-    }))
-    .filter((item) => item.isPdf);
+  const imageAttachments = parsedRaw.filter((item) => !item.isPdf && !item.isCloud);
+
+  const pdfAttachments = parsedRaw.filter((item) => item.isPdf || item.isCloud);
 
   const handleOpenPdf = (dataUrl: string, fileName: string) => {
+    if (isGeminiFileRef(dataUrl)) {
+      return; // File caricato sul cloud Gemini: non apribile direttamente come blob locale
+    }
     try {
       const arr = dataUrl.split(',');
       const mime = arr[0].match(/:(.*?);/)?.[1] || 'application/pdf';
@@ -142,8 +143,10 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
                       <div
                         key={pIdx}
                         onClick={() => handleOpenPdf(pdf.url, pdf.name)}
-                        className="group flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 hover:border-rose-400 hover:shadow-xs transition-all cursor-pointer"
-                        title={`Apri ${pdf.name}`}
+                        className={`group flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 transition-all ${
+                          pdf.isCloud ? 'cursor-default' : 'hover:border-rose-400 hover:shadow-xs cursor-pointer'
+                        }`}
+                        title={pdf.isCloud ? `${pdf.name} (caricato su Socrate Cloud)` : `Apri ${pdf.name}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -154,17 +157,23 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
                               {pdf.name}
                             </p>
                             <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
-                              Documento PDF
+                              {pdf.isPdf
+                                ? pdf.isCloud
+                                  ? 'Documento PDF (Cloud)'
+                                  : 'Documento PDF'
+                                : 'Allegato Cloud'}
                             </span>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          className="p-1 rounded-lg text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors flex-shrink-0"
-                          title="Visualizza documento"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
+                        {!pdf.isCloud && (
+                          <button
+                            type="button"
+                            className="p-1 rounded-lg text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors flex-shrink-0"
+                            title="Visualizza documento"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>

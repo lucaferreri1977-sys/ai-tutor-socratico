@@ -498,6 +498,7 @@ export default function Home() {
           <ChatInput
             onSendMessage={handleSendMessage}
             disabled={isStreaming}
+            authToken={currentUser.token}
           />
         )}
       </div>

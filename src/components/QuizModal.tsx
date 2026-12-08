@@ -7,6 +7,14 @@ import { fireCelebrationConfetti } from '@/lib/confetti';
 import { compressImage } from '@/lib/image-utils';
 import { cleanTopicInput } from '@/lib/topic-utils';
 import { parseQuizJson, shuffleQuizOptions } from '@/lib/quiz-parser';
+import {
+  MAX_FILE_SIZE_BYTES,
+  MAX_FILE_SIZE_MB,
+  INLINE_PDF_THRESHOLD_BYTES,
+  MAX_TOTAL_INLINE_BASE64_CHARS,
+  formatFileSize,
+  uploadFileToGemini,
+} from '@/lib/gemini-upload';
 
 interface QuizModalProps {
   isOpen: boolean;
@@ -23,6 +31,7 @@ interface AttachedFile {
   dataUrl: string;
   name: string;
   isPdf?: boolean;
+  isCloud?: boolean;
 }
 
 export function QuizModal({
@@ -38,6 +47,7 @@ export function QuizModal({
   const [questionCount, setQuestionCount] = useState<number>(20);
   const [images, setImages] = useState<AttachedFile[]>([]);
   const [isProcessingImages, setIsProcessingImages] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<{ label: string; progress: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -112,7 +122,6 @@ export function QuizModal({
 
   const subjectMeta = SUBJECTS[subject];
   const MAX_FILES = 20;
-  const MAX_TOTAL_BASE64_CHARS = 4.1 * 1024 * 1024; // ~4.1 MB base64 safety ceiling for Vercel 4.5MB limit
 
   const handleImageFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -124,52 +133,90 @@ export function QuizModal({
     }
 
     setIsProcessingImages(true);
+    setUploadStatus(null);
     setError(null);
 
     try {
       const newImages: AttachedFile[] = [];
-      let currentTotalBytes = images.reduce((acc, img) => acc + img.dataUrl.length, 0);
+      let currentTotalInlineBytes = images.reduce(
+        (acc, img) => acc + (img.dataUrl.startsWith('data:') ? img.dataUrl.length : 0),
+        0
+      );
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        if (file.type.startsWith('image/')) {
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+          alert(
+            `Il file "${file.name}" (${formatFileSize(file.size)}) supera il limite massimo consentito di ${MAX_FILE_SIZE_MB} MB.`
+          );
+          continue;
+        }
+
+        const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name);
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+        if (isImage) {
+          setUploadStatus({ label: `Ottimizzazione "${file.name}"...`, progress: 25 });
           const compressedDataUrl = await compressImage(file);
-          if (currentTotalBytes + compressedDataUrl.length > MAX_TOTAL_BASE64_CHARS) {
-            alert('Il peso complessivo degli allegati ha raggiunto il limite di sicurezza consentito. Gli allegati successivi sono stati esclusi.');
-            break;
+          if (
+            compressedDataUrl.length <= 2 * 1024 * 1024 &&
+            currentTotalInlineBytes + compressedDataUrl.length <= MAX_TOTAL_INLINE_BASE64_CHARS
+          ) {
+            currentTotalInlineBytes += compressedDataUrl.length;
+            newImages.push({
+              id: `${Date.now()}-${i}-${Math.random().toString(36).substring(5)}`,
+              dataUrl: compressedDataUrl,
+              name: file.name,
+              isPdf: false,
+            });
+          } else {
+            const cloudRef = await uploadFileToGemini(file, authToken, (pct) => {
+              setUploadStatus({ label: `Caricamento "${file.name}" (${pct}%)...`, progress: pct });
+            });
+            newImages.push({
+              id: `${Date.now()}-${i}-${Math.random().toString(36).substring(5)}`,
+              dataUrl: cloudRef,
+              name: file.name,
+              isPdf: false,
+              isCloud: true,
+            });
           }
-          currentTotalBytes += compressedDataUrl.length;
-          newImages.push({
-            id: `${Date.now()}-${i}-${Math.random().toString(36).substring(5)}`,
-            dataUrl: compressedDataUrl,
-            name: file.name,
-            isPdf: false,
-          });
-        } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          if (file.size > 4 * 1024 * 1024) {
-            alert(`Il file PDF "${file.name}" supera i 4MB. Allega un PDF più leggero o seleziona solo le pagine del capitolo.`);
-            continue;
+        } else if (isPdf) {
+          const estimatedBase64 = Math.ceil(file.size * 1.37);
+          if (
+            file.size <= INLINE_PDF_THRESHOLD_BYTES &&
+            currentTotalInlineBytes + estimatedBase64 <= MAX_TOTAL_INLINE_BASE64_CHARS
+          ) {
+            setUploadStatus({ label: `Lettura "${file.name}"...`, progress: 50 });
+            const dataUrl = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result as string);
+              reader.onerror = (err) => reject(err);
+              reader.readAsDataURL(file);
+            });
+            currentTotalInlineBytes += dataUrl.length;
+            newImages.push({
+              id: `${Date.now()}-${i}-${Math.random().toString(36).substring(5)}`,
+              dataUrl,
+              name: file.name,
+              isPdf: true,
+            });
+          } else {
+            // PDF fino a 50 MB: caricamento a blocchi su Google Gemini Files API
+            const cloudRef = await uploadFileToGemini(file, authToken, (pct) => {
+              setUploadStatus({
+                label: `Caricamento "${file.name}" (${formatFileSize(file.size)}) — ${pct}%`,
+                progress: pct,
+              });
+            });
+            newImages.push({
+              id: `${Date.now()}-${i}-${Math.random().toString(36).substring(5)}`,
+              dataUrl: cloudRef,
+              name: file.name,
+              isPdf: true,
+              isCloud: true,
+            });
           }
-
-          const dataUrl = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (err) => reject(err);
-            reader.readAsDataURL(file);
-          });
-
-          if (currentTotalBytes + dataUrl.length > MAX_TOTAL_BASE64_CHARS) {
-            alert('Il peso complessivo degli allegati ha raggiunto il limite di sicurezza consentito. Gli allegati successivi sono stati esclusi.');
-            break;
-          }
-          currentTotalBytes += dataUrl.length;
-
-          newImages.push({
-            id: `${Date.now()}-${i}-${Math.random().toString(36).substring(5)}`,
-            dataUrl,
-            name: file.name,
-            isPdf: true,
-          });
         }
       }
       setImages((prev) => {
@@ -178,9 +225,14 @@ export function QuizModal({
       });
     } catch (e) {
       console.error('Error processing files:', e);
-      setError('Impossibile caricare alcuni file. Riprova con JPG, PNG o PDF.');
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Impossibile caricare alcuni file. Riprova con JPG, PNG o PDF.'
+      );
     } finally {
       setIsProcessingImages(false);
+      setUploadStatus(null);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -703,18 +755,26 @@ export function QuizModal({
                     </div>
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
                       {images.map((img, index) => (
-                        img.isPdf || img.dataUrl.startsWith('data:application/pdf') ? (
+                        img.isPdf || img.isCloud || img.dataUrl.startsWith('data:application/pdf') || img.dataUrl.startsWith('gemini-file:') ? (
                           <div
                             key={img.id}
-                            className="relative group aspect-3/4 rounded-xl overflow-hidden border-2 border-rose-400/60 bg-rose-50/80 dark:bg-rose-950/40 p-2 flex flex-col justify-between items-center text-center shadow-2xs"
+                            className={`relative group aspect-3/4 rounded-xl overflow-hidden border-2 p-2 flex flex-col justify-between items-center text-center shadow-2xs ${
+                              img.isPdf
+                                ? 'border-rose-400/60 bg-rose-50/80 dark:bg-rose-950/40'
+                                : 'border-sky-400/60 bg-sky-50/80 dark:bg-sky-950/40'
+                            }`}
                           >
                             <div className="flex flex-col items-center justify-center flex-1 w-full pt-1">
-                              <FileText className="w-7 h-7 text-rose-600 dark:text-rose-400 mb-1 flex-shrink-0" />
+                              <FileText className={`w-7 h-7 mb-1 flex-shrink-0 ${img.isPdf ? 'text-rose-600 dark:text-rose-400' : 'text-sky-600 dark:text-sky-400'}`} />
                               <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 line-clamp-2 break-all px-0.5" title={img.name}>
                                 {img.name}
                               </span>
-                              <span className="mt-1 px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-[9px] font-bold">
-                                PDF
+                              <span className={`mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                                img.isPdf
+                                  ? 'bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300'
+                                  : 'bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300'
+                              }`}>
+                                {img.isPdf ? (img.isCloud ? 'PDF Cloud' : 'PDF') : 'Foto Cloud'}
                               </span>
                             </div>
                             <button
@@ -782,12 +842,32 @@ export function QuizModal({
                       <Paperclip className="w-5 h-5" />
                     </div>
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      Aggiungi foto o documenti PDF del libro / appunti
+                      Aggiungi foto o documenti PDF del libro / appunti (fino a 50 MB)
                     </span>
                     <span className="text-[11px] text-slate-400 max-w-xs">
                       Carica un file PDF o scatta foto alle pagine del libro: Socrate baserà le domande direttamente su quel testo e formule!
                     </span>
                   </button>
+                )}
+
+                {/* Upload / Processing Progress */}
+                {isProcessingImages && (
+                  <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-1.5 text-xs text-sky-700 dark:text-sky-300">
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin flex-shrink-0" />
+                      <span className="font-medium truncate">
+                        {uploadStatus?.label || 'Elaborazione file in corso...'}
+                      </span>
+                    </div>
+                    {uploadStatus && uploadStatus.progress > 0 && (
+                      <div className="w-full h-1.5 bg-sky-200/70 dark:bg-sky-900 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-sky-600 dark:bg-sky-400 transition-all duration-300"
+                          style={{ width: `${Math.min(100, uploadStatus.progress)}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 

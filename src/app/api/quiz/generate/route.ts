@@ -5,6 +5,7 @@ import { getAuthorizedUser } from '@/lib/auth-check';
 import { getFirestoreDb, TUTOR_QUIZZES_COLLECTION } from '@/lib/firebase-admin';
 import { cleanTopicInput } from '@/lib/topic-utils';
 import { parseQuizJson, shuffleQuizOptions } from '@/lib/quiz-parser';
+import { isValidGeminiFileUri, parseAttachment } from '@/lib/gemini-upload';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -333,20 +334,30 @@ Genera ESATTAMENTE ${questionCount} domande a scelta multipla (il numero ${quest
     const userContent: Array<
       | { type: 'text'; text: string }
       | { type: 'image'; image: string }
-      | { type: 'file'; data: string; mediaType: string }
+      | { type: 'file'; data: string | URL; mediaType: string }
     > = [
       { type: 'text', text: userPromptText },
     ];
 
     if (hasAttachments) {
       for (const item of rawAttachments) {
-        if (typeof item === 'string' && item.startsWith('data:application/pdf')) {
+        if (typeof item !== 'string') continue;
+        const parsed = parseAttachment(item);
+        if (parsed.kind === 'gemini-file') {
+          if (isValidGeminiFileUri(parsed.uri)) {
+            userContent.push({
+              type: 'file',
+              data: new URL(parsed.uri),
+              mediaType: parsed.mimeType,
+            });
+          }
+        } else if (parsed.isPdf) {
           userContent.push({
             type: 'file',
             data: item,
             mediaType: 'application/pdf',
           });
-        } else if (typeof item === 'string' && (item.startsWith('data:image/') || item.startsWith('http'))) {
+        } else if (item.startsWith('data:image/') || item.startsWith('http')) {
           userContent.push({
             type: 'image',
             image: item,

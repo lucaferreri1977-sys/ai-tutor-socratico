@@ -3,31 +3,42 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Send, Paperclip, Trash2, Loader2, FileText } from 'lucide-react';
 import { compressImage } from '@/lib/image-utils';
+import {
+  MAX_FILE_SIZE_BYTES,
+  MAX_FILE_SIZE_MB,
+  INLINE_PDF_THRESHOLD_BYTES,
+  MAX_TOTAL_INLINE_BASE64_CHARS,
+  formatFileSize,
+  uploadFileToGemini,
+} from '@/lib/gemini-upload';
 
 export interface AttachedFile {
   url: string;
   name: string;
   type: 'image' | 'pdf';
+  isCloud?: boolean;
 }
 
 interface ChatInputProps {
   onSendMessage: (text: string, files?: string[] | string, fileNames?: string[]) => void;
   disabled?: boolean;
   quickPrompts?: string[];
+  authToken: string;
 }
 
 export function ChatInput({
   onSendMessage,
   disabled = false,
   quickPrompts = [],
+  authToken,
 }: ChatInputProps) {
   const [input, setInput] = useState('');
   const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<{ label: string; progress: number } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const MAX_FILES = 20;
-  const MAX_TOTAL_BASE64_CHARS = 4.1 * 1024 * 1024; // ~4.1 MB base64 safety ceiling for Vercel 4.5MB limit
 
   // Auto-resize textarea based on content
   useEffect(() => {
@@ -48,57 +59,93 @@ export function ChatInput({
     }
 
     setIsProcessing(true);
+    setUploadStatus(null);
 
     try {
       const processedList: AttachedFile[] = [];
-      let currentTotalBytes = attachedFiles.reduce((acc, f) => acc + f.url.length, 0);
+      let currentTotalInlineBytes = attachedFiles.reduce(
+        (acc, f) => acc + (f.url.startsWith('data:') ? f.url.length : 0),
+        0
+      );
 
       for (const file of files) {
         try {
+          if (file.size > MAX_FILE_SIZE_BYTES) {
+            alert(
+              `Il file "${file.name}" (${formatFileSize(file.size)}) supera il limite massimo consentito di ${MAX_FILE_SIZE_MB} MB.`
+            );
+            continue;
+          }
+
           const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name);
+          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
           if (isImage) {
-            // Comprimi e ottimizza client-side per evitare 413 su Vercel e ridurre i token a singolo tile (1024px)
+            setUploadStatus({ label: `Ottimizzazione "${file.name}"...`, progress: 25 });
             const compressed = await compressImage(file);
-            if (currentTotalBytes + compressed.length > MAX_TOTAL_BASE64_CHARS) {
-              alert('Il peso complessivo degli allegati ha raggiunto il limite di sicurezza consentito. Gli allegati successivi sono stati esclusi.');
-              break;
+            if (
+              compressed.length <= 2 * 1024 * 1024 &&
+              currentTotalInlineBytes + compressed.length <= MAX_TOTAL_INLINE_BASE64_CHARS
+            ) {
+              currentTotalInlineBytes += compressed.length;
+              processedList.push({
+                url: compressed,
+                name: file.name,
+                type: 'image',
+              });
+            } else {
+              // Immagine molto pesante o budget inline pieno: carica via Gemini Files API (fino a 50 MB)
+              const cloudRef = await uploadFileToGemini(file, authToken, (pct) => {
+                setUploadStatus({ label: `Caricamento "${file.name}" (${pct}%)...`, progress: pct });
+              });
+              processedList.push({
+                url: cloudRef,
+                name: file.name,
+                type: 'image',
+                isCloud: true,
+              });
             }
-            currentTotalBytes += compressed.length;
-            processedList.push({
-              url: compressed,
-              name: file.name,
-              type: 'image',
-            });
-          } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-            // Limite 4MB per rimanere ampiamente dentro il payload serverless di Vercel (4.5MB)
-            if (file.size > 4 * 1024 * 1024) {
-              alert(`Il file PDF "${file.name}" supera i 4MB. Allega un PDF più leggero o seleziona solo le pagine del capitolo.`);
-              continue;
+          } else if (isPdf) {
+            const estimatedBase64 = Math.ceil(file.size * 1.37);
+            if (
+              file.size <= INLINE_PDF_THRESHOLD_BYTES &&
+              currentTotalInlineBytes + estimatedBase64 <= MAX_TOTAL_INLINE_BASE64_CHARS
+            ) {
+              setUploadStatus({ label: `Lettura "${file.name}"...`, progress: 50 });
+              const dataUrl = await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result as string);
+                reader.onerror = (err) => reject(err);
+                reader.readAsDataURL(file);
+              });
+              currentTotalInlineBytes += dataUrl.length;
+              processedList.push({
+                url: dataUrl,
+                name: file.name,
+                type: 'pdf',
+              });
+            } else {
+              // PDF grande (fino a 50 MB): caricamento a blocchi su Google Gemini Files API
+              const cloudRef = await uploadFileToGemini(file, authToken, (pct) => {
+                setUploadStatus({
+                  label: `Caricamento "${file.name}" (${formatFileSize(file.size)}) — ${pct}%`,
+                  progress: pct,
+                });
+              });
+              processedList.push({
+                url: cloudRef,
+                name: file.name,
+                type: 'pdf',
+                isCloud: true,
+              });
             }
-
-            const dataUrl = await new Promise<string>((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result as string);
-              reader.onerror = (err) => reject(err);
-              reader.readAsDataURL(file);
-            });
-
-            if (currentTotalBytes + dataUrl.length > MAX_TOTAL_BASE64_CHARS) {
-              alert('Il peso complessivo degli allegati ha raggiunto il limite di sicurezza consentito. Gli allegati successivi sono stati esclusi.');
-              break;
-            }
-            currentTotalBytes += dataUrl.length;
-
-            processedList.push({
-              url: dataUrl,
-              name: file.name,
-              type: 'pdf',
-            });
           } else {
-            alert(`Il formato del file "${file.name}" non è supportato. Puoi caricare immagini (JPG, PNG) o documenti PDF.`);
+            alert(`Il formato del file "${file.name}" non è supportato. Puoi caricare immagini (JPG, PNG) o documenti PDF fino a ${MAX_FILE_SIZE_MB} MB.`);
           }
         } catch (fileErr) {
           console.error(`Errore elaborazione del file ${file.name}:`, fileErr);
+          const msg = fileErr instanceof Error ? fileErr.message : `Impossibile caricare "${file.name}".`;
+          alert(msg);
         }
       }
 
@@ -113,6 +160,7 @@ export function ChatInput({
       alert('Impossibile elaborare alcuni file. Riprova con un formato JPG, PNG o PDF.');
     } finally {
       setIsProcessing(false);
+      setUploadStatus(null);
       e.target.value = '';
     }
   };
@@ -154,9 +202,21 @@ export function ChatInput({
 
         {/* Processing indicator */}
         {isProcessing && (
-          <div className="p-2 sm:p-2.5 bg-sky-50 dark:bg-sky-950/50 rounded-2xl border border-sky-400/40 flex items-center gap-2 text-xs text-sky-700 dark:text-sky-300 animate-pulse">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-600 dark:text-sky-400 flex-shrink-0" />
-            <span className="font-medium">Elaborazione e ottimizzazione file in corso...</span>
+          <div className="p-2.5 bg-sky-50 dark:bg-sky-950/50 rounded-2xl border border-sky-400/40 space-y-1.5 text-xs text-sky-700 dark:text-sky-300">
+            <div className="flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-sky-600 dark:text-sky-400 flex-shrink-0" />
+              <span className="font-medium truncate">
+                {uploadStatus?.label || 'Elaborazione e ottimizzazione file in corso...'}
+              </span>
+            </div>
+            {uploadStatus && uploadStatus.progress > 0 && (
+              <div className="w-full h-1.5 bg-sky-200/70 dark:bg-sky-900 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-sky-600 dark:bg-sky-400 transition-all duration-300"
+                  style={{ width: `${Math.min(100, uploadStatus.progress)}%` }}
+                />
+              </div>
+            )}
           </div>
         )}
 
@@ -177,19 +237,27 @@ export function ChatInput({
             </div>
             <div className="flex items-center gap-2 overflow-x-auto py-0.5 px-0.5 scrollbar-thin">
               {attachedFiles.map((file, idx) => (
-                file.type === 'pdf' ? (
+                file.type === 'pdf' || file.isCloud ? (
                   <div
                     key={idx}
-                    className="relative flex-shrink-0 group rounded-xl border-2 border-rose-400/70 bg-white dark:bg-slate-900 p-2 shadow-xs flex flex-col justify-between w-28 h-18 sm:w-32 sm:h-20"
+                    className={`relative flex-shrink-0 group rounded-xl border-2 ${
+                      file.type === 'pdf'
+                        ? 'border-rose-400/70'
+                        : 'border-sky-400/70'
+                    } bg-white dark:bg-slate-900 p-2 shadow-xs flex flex-col justify-between w-28 h-18 sm:w-32 sm:h-20`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 pr-4">
-                      <FileText className="w-4 h-4 text-rose-600 flex-shrink-0" />
+                      <FileText className={`w-4 h-4 flex-shrink-0 ${file.type === 'pdf' ? 'text-rose-600' : 'text-sky-600'}`} />
                       <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate" title={file.name}>
                         {file.name}
                       </span>
                     </div>
-                    <span className="inline-block px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[9px] font-bold self-start">
-                      PDF
+                    <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-bold self-start ${
+                      file.type === 'pdf'
+                        ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                        : 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+                    }`}>
+                      {file.type === 'pdf' ? (file.isCloud ? 'PDF Cloud' : 'PDF') : 'Foto Cloud'}
                     </span>
                     <button
                       type="button"
