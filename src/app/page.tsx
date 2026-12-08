@@ -284,49 +284,104 @@ export default function Home() {
         fileNames: idx === lastIndexWithAttachments ? m.fileNames : undefined,
       }));
 
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-auth': currentUser.token,
-          'x-family-pin': currentUser.token,
-        },
-        body: JSON.stringify({
-          messages: payloadMessages,
-          subject: currentSubject,
-          studentName: activeStudentProfile.name,
-        }),
-      });
+      const DONE_SENTINEL = '<!--SOCRATE_DONE-->';
+      const MAX_AUTO_CONTINUATIONS = 4;
 
-      if (!response.ok) {
-        if (response.status === 413) {
-          throw new Error('I file o le foto allegate superano il limite di peso consentito dal server. Riprova con file più leggeri o meno pagine.');
-        }
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Errore del server (${response.status})`);
-      }
+      const stripSentinelForDisplay = (raw: string) =>
+        raw.replace(/\n?<!--SOCRATE_DONE-->/g, '').replace(/\n?<!--SOCRATE_D[A-Z_>-]*$/, '');
 
-      if (!response.body) {
-        throw new Error('Nessun flusso di risposta ricevuto dal server.');
-      }
-
-      // Stream handling
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
       let accumulatedText = '';
+      let isStreamComplete = false;
+      let continuationCount = 0;
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+      while (!isStreamComplete && continuationCount <= MAX_AUTO_CONTINUATIONS) {
+        const requestMessages =
+          continuationCount === 0
+            ? payloadMessages
+            : [
+                ...payloadMessages,
+                {
+                  id: `${assistantId}-part-${continuationCount}`,
+                  role: 'assistant' as const,
+                  content: accumulatedText,
+                },
+                {
+                  id: `continue-${Date.now()}-${continuationCount}`,
+                  role: 'user' as const,
+                  content:
+                    'La risposta precedente si è interrotta a metà per timeout del server. Continua ESATTAMENTE dalla parola in cui ti sei fermato (senza ripetere saluti, titoli o parti già scritte) e completa tutto il resto del riassunto/schema fino all\'ultima pagina.',
+                },
+              ];
 
-        const chunk = decoder.decode(value, { stream: true });
-        accumulatedText += chunk;
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-user-auth': currentUser.token,
+            'x-family-pin': currentUser.token,
+          },
+          body: JSON.stringify({
+            messages: requestMessages,
+            subject: currentSubject,
+            studentName: activeStudentProfile.name,
+          }),
+        });
+
+        if (!response.ok) {
+          if (continuationCount > 0 && accumulatedText.trim()) {
+            // Se eravamo in una continuazione, mantieni almeno quanto già generato
+            break;
+          }
+          if (response.status === 413) {
+            throw new Error('I file o le foto allegate superano il limite di peso consentito dal server. Riprova con file più leggeri o meno pagine.');
+          }
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || `Errore del server (${response.status})`);
+        }
+
+        if (!response.body) {
+          if (continuationCount > 0 && accumulatedText.trim()) break;
+          throw new Error('Nessun flusso di risposta ricevuto dal server.');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let segmentRaw = '';
+
+        // Se è una continuazione e l'ultimo carattere non è spazio/a capo, aggiungi uno spazio pulito se serve
+        const prefixText = accumulatedText;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          segmentRaw += chunk;
+
+          const mergedVisible = stripSentinelForDisplay(prefixText + segmentRaw);
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === assistantId ? { ...msg, content: mergedVisible } : msg
+            )
+          );
+        }
+
+        const hasDoneMarker = segmentRaw.includes(DONE_SENTINEL);
+        const cleanedSegment = segmentRaw.replace(/\n?<!--SOCRATE_DONE-->/g, '');
+        accumulatedText = prefixText + cleanedSegment;
 
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === assistantId ? { ...msg, content: accumulatedText } : msg
           )
         );
+
+        // Concludi se il server ha confermato la fine, se c'è un avviso ⚠️ o se non è arrivato nuovo testo
+        if (hasDoneMarker || cleanedSegment.includes('⚠️') || !cleanedSegment.trim()) {
+          isStreamComplete = true;
+        } else {
+          continuationCount++;
+        }
       }
 
       // Se lo stream si è chiuso senza generare alcun testo

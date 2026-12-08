@@ -228,6 +228,13 @@ export async function POST(req: Request) {
       messages: modelMessages,
       temperature: 0.35, // disciplined pedagogical focus
       maxOutputTokens: 65536, // Nessun limite restrittivo di output: ammette fino a 65.536 token per generare riassunti e schemi completi ed esaustivi di più pagine di libro senza mai troncare il testo
+      providerOptions: {
+        google: {
+          thinkingConfig: {
+            thinkingBudget: 0, // Avvio immediato dello streaming (<2s) evitando attese silenziose di 25-30s su PDF lunghi
+          },
+        },
+      },
       onError({ error }: { error: any }) {
         console.error('Gemini streamText error:', error);
         const msg = error?.message || String(error);
@@ -242,7 +249,9 @@ export async function POST(req: Request) {
     });
 
     // Avvolgiamo lo stream in modo che, se si verifica un errore durante lo streaming (es. 402 crediti esauriti, 429),
-    // il messaggio di errore venga trasmesso al client anziché chiudere lo stream in modo silente
+    // il messaggio di errore venga trasmesso al client anziché chiudere lo stream in modo silente.
+    // Quando lo stream si conclude regolarmente, invia il marcatore invisibile <!--SOCRATE_DONE--> così
+    // il client può rilevare eventuali interruzioni di rete/timeout a 60s e continuare automaticamente.
     const customStream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
@@ -252,6 +261,8 @@ export async function POST(req: Request) {
           }
           if (streamErrorMessage) {
             controller.enqueue(encoder.encode(`\n\n⚠️ ${streamErrorMessage}`));
+          } else {
+            controller.enqueue(encoder.encode('\n<!--SOCRATE_DONE-->'));
           }
           controller.close();
         } catch (err: any) {

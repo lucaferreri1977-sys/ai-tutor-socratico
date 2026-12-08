@@ -160,8 +160,7 @@ export function exportElementToPdf(element: HTMLElement, options: PdfExportOptio
       font-size: 13px;
       line-height: 1.55;
     }
-    /* Evita interruzioni di pagina a metà di box, card o rami di mappe */
-    .pdf-body blockquote,
+    /* Evita interruzioni di pagina a metà di card o rami di mappe (lascia fluire i blockquote lunghi come l'indice pagine) */
     .pdf-body pre,
     .pdf-body [data-pdf-card="true"] {
       break-inside: avoid;
