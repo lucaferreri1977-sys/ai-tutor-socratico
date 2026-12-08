@@ -337,17 +337,17 @@ export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: 
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px 0;
+      padding: 0;
     }
     .svg-stage svg {
       width: 100%;
       height: auto;
-      max-height: 176mm;
+      max-height: 162mm;
       display: block;
     }
     .mm-footer {
-      margin-top: 6px; padding-top: 5px; border-top: 1px solid #e2e8f0;
-      font-size: 9.5px; color: #64748b; display: flex; justify-content: space-between;
+      margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e8f0;
+      font-size: 9px; color: #64748b; display: flex; justify-content: space-between;
     }
   </style>
 </head>

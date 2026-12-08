@@ -5,10 +5,19 @@ import type { InfographicData } from '@/components/InfographicRenderer';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
+function compactCompleteLabel(text: string, maxWords = 8): string {
+  const cleaned = String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const words = cleaned.split(' ');
+  if (words.length <= maxWords) return cleaned;
+  return words.slice(0, maxWords).join(' ').replace(/[,;:\-(]+$/, '');
+}
+
 function buildEditorialInfographicPrompt(data: InfographicData, subjectLabel?: string): string {
   const highlightsText = (data.highlights || [])
     .slice(0, 4)
-    .map((h) => `- ${h.label}: ${h.value}`)
+    .map((h) => `- ${compactCompleteLabel(h.label, 4)}: ${compactCompleteLabel(h.value, 5)}`)
     .join('\n');
 
   const sectionsText = (data.sections || [])
@@ -16,40 +25,43 @@ function buildEditorialInfographicPrompt(data: InfographicData, subjectLabel?: s
     .map((s, idx) => {
       const topPoints = (s.points || [])
         .slice(0, 3)
-        .map((p) => p.slice(0, 85))
-        .join(' | ');
-      return `${idx + 1}. ${s.title}${s.pages ? ` (${s.pages})` : ''}: ${topPoints}`;
+        .map((p) => compactCompleteLabel(p, 7))
+        .join(' • ');
+      return `${idx + 1}. ${compactCompleteLabel(s.title, 6)}${s.pages ? ` (${s.pages})` : ''}: ${topPoints}`;
     })
     .join('\n');
 
   const timelineText = (data.timeline || [])
     .slice(0, 5)
-    .map((t) => `${t.when} -> ${t.event.slice(0, 65)}`)
-    .join('; ');
+    .map((t) => `${compactCompleteLabel(t.when, 4)}: ${compactCompleteLabel(t.event, 6)}`)
+    .join(' | ');
 
   return `Create a stunning, publication-grade EDUCATIONAL POSTER INFOGRAPHIC in Italian (16:9 widescreen landscape layout), designed in the classic modern flat-vector editorial infographic style (inspired by National Geographic / NotebookLM / vintage-modern data visualization posters).
+
+CRITICAL TYPOGRAPHY & TEXT COMPLETENESS RULES:
+- Use ONLY SHORT, COMPLETE Italian labels (2 to 6 words maximum per caption under each illustration).
+- NEVER write long paragraphs or multi-line sentences under small icons.
+- NEVER cut off, clip, or truncate any word or sentence — every single word and phrase MUST be 100% complete, spelled accurately in Italian, large enough to read effortlessly, and surrounded by clean breathing space.
+- Prefer visual storytelling (illustrations, labeled diagrams, pie/bar charts, big bold numbers) over dense text.
 
 VISUAL STYLE & COMPOSITION:
 - Warm off-white / cream editorial paper background (#F5F1E3) with crisp dark charcoal typography (#18181B) and a harmonious flat-vector color palette (mustard gold #EAB308, cobalt blue #0284C7, emerald #059669, terracotta #DC2626, indigo #4338CA).
 - Top centerpiece: a bold decorative ribbon/banner header containing the main Italian title in large condensed uppercase lettering: "${data.title.toUpperCase()}"${subjectLabel ? ` with a small "${subjectLabel.toUpperCase()}" badge` : ''}${data.pagesCovered ? ` and a small green pill "${data.pagesCovered}"` : ''}.
-- Divide the poster into clean editorial visual zones separated by subtle dotted divider lines (like a real magazine infographic).
-- Use RICH CUSTOM FLAT-VECTOR ILLUSTRATIONS, schematic diagrams, icons, visual charts, proportional comparisons, and visual metaphors directly representing the topic (NOT boring walls of bullet-point text!).
-- Display key numbers and facts in LARGE bold typographic callouts, circular badges, bar/pie visual diagrams, or illustrated icons.
-- Include a clean visual horizontal timeline or process flow bar if dates/phases are present.
-- ALL text inside the poster MUST be in accurate, properly spelled ITALIAN, concise, large, and 100% legible (short labels and headings only, no tiny unreadable paragraphs).
-- Crisp vector edges, balanced whitespace, zero clutter, zero watermarks.
+- Divide the poster into clean editorial visual zones separated by subtle dotted divider lines.
+- Use RICH CUSTOM FLAT-VECTOR ILLUSTRATIONS, schematic diagrams, icons, proportional visual comparisons, and big bold typographic callout numbers.
+- Include a clean horizontal timeline bar at the bottom with short 3–5 word complete captions.
+- Crisp vector edges, generous whitespace, zero clutter, zero cut-off text, zero watermarks.
 
-CONTENT TO VISUALIZE (in Italian):
+CONTENT TO VISUALIZE (in concise, complete Italian):
 Subject: ${subjectLabel || 'Studio Scolastico'}
 Main Title: ${data.title}
-${data.subtitle ? `Subtitle: ${data.subtitle}` : ''}
 
 Key Visual Callout Numbers / Facts:
 ${highlightsText || '- Concetti principali illustrati visivamente'}
 
-Visual Modules / Illustrated Sections to depict:
+Visual Modules / Illustrated Sections to depict (turn each into clear illustrations + short 2–5 word complete Italian labels):
 ${sectionsText}
-${timelineText ? `\nVisual Timeline / Sequence:\n${timelineText}` : ''}`;
+${timelineText ? `\nBottom Visual Timeline (short complete labels only):\n${timelineText}` : ''}`;
 }
 
 export async function POST(req: Request) {
