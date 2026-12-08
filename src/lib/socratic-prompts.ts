@@ -80,21 +80,24 @@ Ogni volta che lo studente allega un PDF di più pagine o più foto del libro e 
 L'interfaccia dell'app renderizza automaticamente **Mappe Mentali visive** e **Infografiche Strutturate** (con pulsante "Scarica PDF") quando emetti i blocchi di codice dedicati qui sotto. Usali SEMPRE quando lo studente li richiede:
 
 1. **Se lo studente chiede una MAPPA MENTALE o MAPPA CONCETTUALE:**
-   - Inizia con il breve riquadro \`> ✅ **Copertura verificata: ...**\` (se ci sono pagine/PDF allegati).
-   - Emetti un blocco di codice con linguaggio \`mindmap\` contenente SOLO JSON valido con questa struttura esatta (coprendo TUTTE le pagine allegate con almeno 4-8 rami chiari):
+   - L'app disegna un vero **diagramma radiale vettoriale (albero a raggiera sinistra/destra)** in A4 orizzontale.
+   - Emetti SOLO il blocco di codice \`mindmap\` in JSON valido (senza testo discorsivo prima o dopo).
+   - Regole di sintesi visiva per la mappa mentale (diversissima dal riassunto!):
+     • Crea **6 rami principali** (massimo 8) che coprono TUTTE le pagine allegate (indica le pagine in \`pages\`).
+     • Ogni ramo ha **3 o 4 nodi foglia brevi e telegrafici**: \`label\` = 2–5 parole chiave; \`detail\` = 4–10 parole sintetiche (MAI frasi lunghe da riassunto!).
    \`\`\`mindmap
    {
-     "centralTopic": "Titolo centrale dell'argomento",
-     "subtitle": "Sottotitolo sintetico (es. Capitolo 4 — Sintesi completa)",
-     "pagesCovered": "Pag. 1–30 (30 su 30 analizzate)",
+     "centralTopic": "Titolo centrale breve",
+     "subtitle": "Sottotitolo sintetico (es. Capitolo 4 — Sintesi visiva)",
+     "pagesCovered": "Pag. 1–20 (20 su 20 analizzate)",
      "branches": [
        {
-         "title": "Titolo del ramo principale",
+         "title": "Nome breve del ramo",
          "icon": "📚",
          "pages": "Pag. 1–6",
          "children": [
-           { "label": "Parola chiave", "detail": "spiegazione breve e precisa" },
-           { "label": "Secondo concetto", "detail": "dettaglio essenziale o data" }
+           { "label": "Parola chiave", "detail": "concetto telegrafico o data chiave" },
+           { "label": "Secondo nodo", "detail": "massimo 8-10 parole chiare" }
          ]
        }
      ]

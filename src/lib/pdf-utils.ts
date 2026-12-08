@@ -1,25 +1,25 @@
 /**
  * Utility client-side per:
  * 1. Contare automaticamente le pagine di un PDF caricato (senza librerie pesanti).
- * 2. Esportare riassunti, mappe mentali e infografiche strutturate in PDF vettoriale nitido
- *    pronto per stampa o salvataggio su PC, Mac, iPad e smartphone.
+ * 2. Generare 3 tipi di PDF vettoriali ad alto contrasto su carta bianca (100% immuni dalla Dark Mode):
+ *    - Riassunto editoriale completo (A4 verticale, con formule KaTeX nitide)
+ *    - Mappa Mentale a raggiera vettoriale SVG (A4 orizzontale)
+ *    - Infografica Strutturata multi-colonna (A4 verticale)
  */
 
-/**
- * Conta il numero di pagine di un file PDF direttamente nel browser.
- * Analizza i marcatori strutturali `/Type /Page` (escludendo `/Pages`) e `/Count`.
- */
+import type { MindMapData } from '@/components/MindMapRenderer';
+import type { InfographicData } from '@/components/InfographicRenderer';
+import { buildRadialMindMapSvg } from './mindmap-svg';
+
 export async function countPdfPages(file: File): Promise<number | null> {
   try {
     const buffer = await file.arrayBuffer();
     const bytes = new Uint8Array(buffer);
-    // Decodifica Latin-1 veloce e sicura su file binari PDF
-    const chunkSize = 1024 * 1024; // 1 MB per blocco per evitare stack overflow
+    const chunkSize = 1024 * 1024;
     let pageObjCount = 0;
     let maxPagesCount = 0;
 
     for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-      // Piccola sovrapposizione di 64 byte per non spezzare un token tra blocchi
       const start = Math.max(0, offset - (offset > 0 ? 64 : 0));
       const end = Math.min(bytes.length, offset + chunkSize);
       const slice = bytes.subarray(start, end);
@@ -28,13 +28,11 @@ export async function countPdfPages(file: File): Promise<number | null> {
         text += String.fromCharCode(...slice.subarray(i, Math.min(i + 32768, slice.length)));
       }
 
-      // Conta le foglie `/Type /Page` (non `/Pages`)
       const pageMatches = text.match(/\/Type\s*\/Page\b(?!s)/g);
       if (pageMatches) {
         pageObjCount += pageMatches.length;
       }
 
-      // Cerca il nodo radice `/Type /Pages ... /Count N`
       const pagesTreeRegex = /\/Type\s*\/Pages\b[\s\S]{0,250}?\/Count\s+(\d+)/g;
       let m: RegExpExecArray | null;
       while ((m = pagesTreeRegex.exec(text)) !== null) {
@@ -60,167 +58,48 @@ export interface PdfExportOptions {
   landscape?: boolean;
 }
 
-/**
- * Esporta un elemento DOM (riassunto, mappa mentale o infografica) in un PDF vettoriale
- * pulito ad alta definizione tramite finestra/iframe di stampa dedicata.
- */
-export function exportElementToPdf(element: HTMLElement, options: PdfExportOptions): void {
-  const { title, subtitle, subjectLabel, landscape = false } = options;
+function escapeHtml(str: string): string {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
-  // Raccogli tutti gli stylesheet caricati nella pagina (Tailwind, KaTeX, font)
-  let stylesHtml = '';
+/**
+ * Estrae SOLO gli stylesheet di KaTeX (per le formule matematiche) escludendo
+ * completamente gli stili Tailwind dark-mode che rovinerebbero i colori di stampa.
+ */
+function extractKatexStylesOnly(): string {
+  let katexCss = '';
   for (const sheet of Array.from(document.styleSheets)) {
     try {
-      if (sheet.href) {
-        stylesHtml += `<link rel="stylesheet" href="${sheet.href}" />\n`;
-      } else if (sheet.cssRules) {
-        const rules = Array.from(sheet.cssRules)
-          .map((r) => r.cssText)
-          .join('\n');
-        stylesHtml += `<style>${rules}</style>\n`;
+      if (sheet.href && sheet.href.toLowerCase().includes('katex')) {
+        katexCss += `<link rel="stylesheet" href="${sheet.href}" />\n`;
+        continue;
+      }
+      if (sheet.cssRules) {
+        const matched: string[] = [];
+        for (const rule of Array.from(sheet.cssRules)) {
+          const txt = rule.cssText;
+          if (txt.includes('.katex') || txt.includes('KaTeX_')) {
+            matched.push(txt);
+          }
+        }
+        if (matched.length > 0) {
+          katexCss += `<style>${matched.join('\n')}</style>\n`;
+        }
       }
     } catch {
-      if (sheet.href) {
-        stylesHtml += `<link rel="stylesheet" href="${sheet.href}" />\n`;
+      if (sheet.href && sheet.href.toLowerCase().includes('katex')) {
+        katexCss += `<link rel="stylesheet" href="${sheet.href}" />\n`;
       }
     }
   }
+  return katexCss;
+}
 
-  // Clona il contenuto ed elimina eventuali pulsanti di esportazione/copia interni al nodo
-  const cloned = element.cloneNode(true) as HTMLElement;
-  cloned.querySelectorAll('[data-no-print="true"]').forEach((el) => el.remove());
-
-  const safeTitle = title.replace(/[<>]/g, '').trim() || 'Scheda di Studio Socrate';
-  const dateStr = new Date().toLocaleDateString('it-IT', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
-
-  const htmlDoc = `<!DOCTYPE html>
-<html lang="it" class="light">
-<head>
-  <meta charset="utf-8" />
-  <title>${safeTitle}</title>
-  ${stylesHtml}
-  <style>
-    @page {
-      size: A4 ${landscape ? 'landscape' : 'portrait'};
-      margin: 12mm;
-    }
-    html, body {
-      background: #ffffff !important;
-      color: #0f172a !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-      margin: 0;
-      padding: 0;
-    }
-    .pdf-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid #0284c7;
-      padding-bottom: 10px;
-      margin-bottom: 18px;
-    }
-    .pdf-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .pdf-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-    }
-    .pdf-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #0f172a;
-      margin: 0;
-    }
-    .pdf-sub {
-      font-size: 11px;
-      color: #64748b;
-      margin: 2px 0 0 0;
-    }
-    .pdf-meta {
-      text-align: right;
-      font-size: 11px;
-      color: #475569;
-    }
-    .pdf-body {
-      font-size: 13px;
-      line-height: 1.72;
-    }
-    /* Spaziatura pulita per le frazioni e formule KaTeX inline affinché non tocchino mai le righe sopra/sotto */
-    .pdf-body .katex {
-      font-size: 1.02em;
-      line-height: 1.4;
-      display: inline-block;
-      vertical-align: middle;
-      padding: 2px 1px;
-    }
-    .pdf-body .katex-display {
-      display: block;
-      margin: 10px 0;
-    }
-    .pdf-body .katex .mfrac {
-      margin: 0 2px;
-      vertical-align: middle;
-    }
-    .pdf-body li {
-      margin-bottom: 5px;
-    }
-    /* Evita interruzioni di pagina a metà di card o rami di mappe (lascia fluire i blockquote lunghi come l'indice pagine) */
-    .pdf-body pre,
-    .pdf-body [data-pdf-card="true"] {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .pdf-footer {
-      margin-top: 22px;
-      padding-top: 8px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 10px;
-      color: #94a3b8;
-      display: flex;
-      justify-content: space-between;
-    }
-  </style>
-</head>
-<body>
-  <div class="pdf-header">
-    <div class="pdf-brand">
-      <div class="pdf-logo">🦉</div>
-      <div>
-        <h1 class="pdf-title">${safeTitle}</h1>
-        <p class="pdf-sub">${subtitle || 'Materiale di studio generato con Socrate — Tutor Socratico'}</p>
-      </div>
-    </div>
-    <div class="pdf-meta">
-      ${subjectLabel ? `<div style="font-weight:700;color:#0284c7;">${subjectLabel}</div>` : ''}
-      <div>${dateStr}</div>
-    </div>
-  </div>
-  <div class="pdf-body">
-    ${cloned.innerHTML}
-  </div>
-  <div class="pdf-footer">
-    <span>Socrate — AI Tutor Socratico</span>
-    <span>Generato il ${dateStr}</span>
-  </div>
-</body>
-</html>`;
-
-  // Usa un iframe nascosto per evitare blocchi popup e mantenere l'utente dentro l'app
+function openPrintIframe(htmlDoc: string): void {
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
   iframe.style.right = '0';
@@ -234,7 +113,6 @@ export function exportElementToPdf(element: HTMLElement, options: PdfExportOptio
   const iframeDoc = iframe.contentWindow?.document;
   if (!iframeDoc || !iframe.contentWindow) {
     document.body.removeChild(iframe);
-    // Fallback su nuova finestra
     const win = window.open('', '_blank');
     if (win) {
       win.document.open();
@@ -252,7 +130,7 @@ export function exportElementToPdf(element: HTMLElement, options: PdfExportOptio
   iframeDoc.write(htmlDoc);
   iframeDoc.close();
 
-  const triggerPrint = () => {
+  setTimeout(() => {
     try {
       iframe.contentWindow?.focus();
       iframe.contentWindow?.print();
@@ -261,10 +139,510 @@ export function exportElementToPdf(element: HTMLElement, options: PdfExportOptio
         if (iframe.parentNode) {
           iframe.parentNode.removeChild(iframe);
         }
-      }, 2000);
+      }, 2500);
     }
-  };
+  }, 350);
+}
 
-  // Attendi brevemente che gli stylesheet/KaTeX siano pronti nell'iframe
-  setTimeout(triggerPrint, 350);
+/**
+ * 1. PDF RIASSUNTO — Dispensa editoriale completa ad alto contrasto su carta bianca (A4 verticale)
+ */
+export function exportSummaryElementToPdf(element: HTMLElement, options: PdfExportOptions): void {
+  const { title, subtitle, subjectLabel } = options;
+  const katexStyles = extractKatexStylesOnly();
+  const cloned = element.cloneNode(true) as HTMLElement;
+  cloned.querySelectorAll('[data-no-print="true"]').forEach((el) => el.remove());
+
+  const safeTitle = escapeHtml(title.trim() || 'Riassunto di Studio — Socrate');
+  const dateStr = new Date().toLocaleDateString('it-IT', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const htmlDoc = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>${safeTitle}</title>
+  ${katexStyles}
+  <style>
+    @page { size: A4 portrait; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    html, body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      margin: 0;
+      padding: 0;
+    }
+    .doc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2.5px solid #0284c7;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .doc-brand { display: flex; align-items: center; gap: 10px; }
+    .doc-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: #ffffff;
+    }
+    .doc-title { font-size: 16px; font-weight: 800; color: #0f172a; margin: 0; }
+    .doc-sub { font-size: 11px; color: #475569; margin: 2px 0 0 0; }
+    .doc-meta { text-align: right; font-size: 11px; color: #475569; }
+    .doc-meta-subj { font-weight: 800; color: #0284c7; font-size: 12px; }
+
+    .summary-body { font-size: 12.5px; line-height: 1.72; color: #1e293b; }
+    .summary-body h1, .summary-body h2 {
+      font-size: 15px; font-weight: 800; color: #0c4a6e;
+      margin: 18px 0 8px 0; padding-bottom: 4px;
+      border-bottom: 1.5px solid #bae6fd;
+      break-after: avoid;
+    }
+    .summary-body h3, .summary-body h4 {
+      font-size: 13.5px; font-weight: 800; color: #1e3a8a;
+      margin: 14px 0 6px 0;
+      break-after: avoid;
+    }
+    .summary-body p { margin: 0 0 9px 0; color: #1e293b; }
+    .summary-body ul, .summary-body ol { margin: 4px 0 10px 0; padding-left: 20px; }
+    .summary-body li { margin-bottom: 5px; color: #1e293b; }
+    .summary-body strong { font-weight: 700; color: #0369a1; }
+    .summary-body em { font-style: italic; color: #334155; }
+    .summary-body hr { border: 0; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+    .summary-body blockquote {
+      margin: 12px 0 16px 0;
+      padding: 12px 14px;
+      background: #ecfdf5 !important;
+      border-left: 4px solid #10b981;
+      border-radius: 0 10px 10px 0;
+      color: #064e3b !important;
+    }
+    .summary-body blockquote strong { color: #065f46 !important; }
+    .summary-body blockquote li, .summary-body blockquote p { color: #064e3b !important; }
+    .summary-body code {
+      background: #f1f5f9; color: #be185d;
+      padding: 1px 5px; border-radius: 4px; font-size: 11.5px;
+    }
+    .summary-body .katex {
+      font-size: 1.02em; line-height: 1.4; display: inline-block;
+      vertical-align: middle; padding: 2px 1px; color: #0f172a;
+    }
+    .summary-body .katex-display { display: block; margin: 10px 0; text-align: center; }
+    .summary-body .katex .mfrac { margin: 0 2px; vertical-align: middle; }
+
+    .doc-footer {
+      margin-top: 22px; padding-top: 8px; border-top: 1px solid #e2e8f0;
+      font-size: 10px; color: #64748b; display: flex; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <div class="doc-brand">
+      <div class="doc-logo">🦉</div>
+      <div>
+        <h1 class="doc-title">${safeTitle}</h1>
+        <p class="doc-sub">${escapeHtml(subtitle || 'Dispensa di studio generata con Socrate')}</p>
+      </div>
+    </div>
+    <div class="doc-meta">
+      ${subjectLabel ? `<div class="doc-meta-subj">${escapeHtml(subjectLabel)}</div>` : ''}
+      <div>${dateStr}</div>
+    </div>
+  </div>
+  <div class="summary-body">${cloned.innerHTML}</div>
+  <div class="doc-footer">
+    <span>Socrate — AI Tutor Socratico</span>
+    <span>Generato il ${dateStr}</span>
+  </div>
+</body>
+</html>`;
+
+  openPrintIframe(htmlDoc);
+}
+
+/**
+ * 2. PDF MAPPA MENTALE — Diagramma radiale vettoriale SVG in A4 Orizzontale (Landscape)
+ */
+export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: string }): void {
+  const svgMarkup = buildRadialMindMapSvg(data);
+  const safeTitle = escapeHtml(`Mappa Mentale — ${data.centralTopic}`);
+  const dateStr = new Date().toLocaleDateString('it-IT', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const htmlDoc = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>${safeTitle}</title>
+  <style>
+    @page { size: A4 landscape; margin: 8mm 10mm; }
+    * { box-sizing: border-box; }
+    html, body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    .page-wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+    .mm-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #4f46e5;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .mm-brand { display: flex; align-items: center; gap: 8px; }
+    .mm-logo {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .mm-title { font-size: 14px; font-weight: 800; color: #0f172a; margin: 0; }
+    .mm-sub { font-size: 10px; color: #475569; margin: 1px 0 0 0; }
+    .mm-badges { display: flex; align-items: center; gap: 8px; }
+    .mm-cov {
+      padding: 3px 9px; border-radius: 999px;
+      background: #ecfdf5; border: 1px solid #6ee7b7;
+      color: #065f46; font-size: 10px; font-weight: 700;
+    }
+    .mm-subj {
+      padding: 3px 9px; border-radius: 999px;
+      background: #eef2ff; border: 1px solid #c7d2fe;
+      color: #3730a3; font-size: 10px; font-weight: 800;
+    }
+    .svg-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      max-height: 170mm;
+    }
+    .mm-footer {
+      margin-top: 6px; padding-top: 5px; border-top: 1px solid #e2e8f0;
+      font-size: 9.5px; color: #64748b; display: flex; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="mm-header">
+      <div class="mm-brand">
+        <div class="mm-logo">🦉</div>
+        <div>
+          <h1 class="mm-title">${safeTitle}</h1>
+          <p class="mm-sub">${escapeHtml(data.subtitle || 'Mappa Mentale di studio — Socrate')}</p>
+        </div>
+      </div>
+      <div class="mm-badges">
+        ${data.pagesCovered ? `<span class="mm-cov">✓ ${escapeHtml(data.pagesCovered)}</span>` : ''}
+        ${options.subjectLabel ? `<span class="mm-subj">${escapeHtml(options.subjectLabel)}</span>` : ''}
+      </div>
+    </div>
+    <div class="svg-stage">${svgMarkup}</div>
+    <div class="mm-footer">
+      <span>Socrate — Mappa Mentale Vettoriale</span>
+      <span>Generata il ${dateStr}</span>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  openPrintIframe(htmlDoc);
+}
+
+/**
+ * 3. PDF INFOGRAFICA STRUTTURATA — Scheda editoriale multi-colonna ad alto contrasto (A4 verticale)
+ */
+const INFO_PALETTES = [
+  { bg: '#f0f9ff', border: '#7dd3fc', head: '#0369a1', badge: '#0284c7' },
+  { bg: '#ecfdf5', border: '#6ee7b7', head: '#047857', badge: '#059669' },
+  { bg: '#f5f3ff', border: '#c4b5fd', head: '#6d28d9', badge: '#7c3aed' },
+  { bg: '#fffbeb', border: '#fcd34d', head: '#b45309', badge: '#d97706' },
+  { bg: '#fff1f2', border: '#fda4af', head: '#be123c', badge: '#e11d48' },
+  { bg: '#eef2ff', border: '#a5b4fc', head: '#3730a3', badge: '#4f46e5' },
+];
+
+export function exportInfographicToPdf(
+  data: InfographicData,
+  options: { subjectLabel?: string }
+): void {
+  const safeTitle = escapeHtml(`Infografica — ${data.title}`);
+  const dateStr = new Date().toLocaleDateString('it-IT', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const highlightsHtml =
+    data.highlights && data.highlights.length > 0
+      ? `<div class="kpi-grid">${data.highlights
+          .slice(0, 4)
+          .map(
+            (hl, idx) => `
+          <div class="kpi-card" style="border-top-color:${INFO_PALETTES[idx % INFO_PALETTES.length].badge};">
+            <div class="kpi-label">${escapeHtml(hl.icon || '⚡')} ${escapeHtml(hl.label)}</div>
+            <div class="kpi-value">${escapeHtml(hl.value)}</div>
+          </div>`
+          )
+          .join('')}</div>`
+      : '';
+
+  const sectionsHtml = `<div class="sec-grid">${(data.sections || [])
+    .map((sec, idx) => {
+      const p = INFO_PALETTES[idx % INFO_PALETTES.length];
+      return `
+      <div class="sec-card" style="background:${p.bg};border-color:${p.border};">
+        <div class="sec-head">
+          <div class="sec-head-left">
+            <span class="sec-icon" style="background:${p.badge};">${escapeHtml(sec.icon || String(idx + 1))}</span>
+            <h3 class="sec-title" style="color:${p.head};">${escapeHtml(sec.title)}</h3>
+          </div>
+          ${sec.pages ? `<span class="sec-pages">${escapeHtml(sec.pages)}</span>` : ''}
+        </div>
+        <ul class="sec-list">
+          ${(sec.points || [])
+            .map(
+              (pt) => `<li><span class="sec-dot" style="background:${p.badge};"></span><span>${escapeHtml(pt)}</span></li>`
+            )
+            .join('')}
+        </ul>
+      </div>`;
+    })
+    .join('')}</div>`;
+
+  const timelineHtml =
+    data.timeline && data.timeline.length > 0
+      ? `
+      <div class="block-box timeline-box">
+        <div class="block-title" style="color:#3730a3;">⏱️ LINEA DEL TEMPO &amp; SEQUENZA FASI</div>
+        <div class="tl-list">
+          ${data.timeline
+            .map(
+              (item) => `
+            <div class="tl-row">
+              <div class="tl-when">${escapeHtml(item.when)}</div>
+              <div class="tl-dot-col"><span class="tl-dot"></span></div>
+              <div class="tl-event">${escapeHtml(item.event)}</div>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>`
+      : '';
+
+  const causeEffectHtml =
+    data.causeEffect && data.causeEffect.length > 0
+      ? `
+      <div class="block-box ce-box">
+        <div class="block-title" style="color:#065f46;">🔗 NESSI CAUSA → CONSEGUENZA</div>
+        <div class="ce-list">
+          ${data.causeEffect
+            .map(
+              (pair) => `
+            <div class="ce-row">
+              <div class="ce-cause">${escapeHtml(pair.cause)}</div>
+              <div class="ce-arrow">➔</div>
+              <div class="ce-effect">${escapeHtml(pair.effect)}</div>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>`
+      : '';
+
+  const examTipsHtml =
+    data.examTips && data.examTips.length > 0
+      ? `
+      <div class="block-box tips-box">
+        <div class="block-title" style="color:#92400e;">🎯 PUNTI CALDI PER L'INTERROGAZIONE</div>
+        <ul class="tips-list">
+          ${data.examTips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join('')}
+        </ul>
+      </div>`
+      : '';
+
+  const htmlDoc = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>${safeTitle}</title>
+  <style>
+    @page { size: A4 portrait; margin: 11mm 12mm; }
+    * { box-sizing: border-box; }
+    html, body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      margin: 0;
+      padding: 0;
+    }
+    .hero {
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7 0%, #4338ca 60%, #6d28d9 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    .hero-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+    }
+    .hero-pill {
+      padding: 2px 9px; border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
+    }
+    .hero-cov {
+      padding: 2px 9px; border-radius: 999px;
+      background: #d1fae5; color: #065f46;
+      font-size: 10px; font-weight: 800;
+    }
+    .hero-title { font-size: 19px; font-weight: 900; margin: 0; line-height: 1.2; color: #ffffff; }
+    .hero-sub { font-size: 11.5px; color: #e0f2fe; margin: 4px 0 0 0; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top-width: 3px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      break-inside: avoid;
+    }
+    .kpi-label { font-size: 8.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 12.5px; font-weight: 900; color: #0f172a; margin-top: 3px; line-height: 1.25; }
+
+    .sec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sec-card {
+      border-width: 1.5px;
+      border-style: solid;
+      border-radius: 12px;
+      padding: 11px 12px;
+      break-inside: avoid;
+    }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+      margin-bottom: 7px;
+    }
+    .sec-head-left { display: flex; align-items: center; gap: 7px; }
+    .sec-icon {
+      width: 22px; height: 22px; border-radius: 7px; color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .sec-title { font-size: 12px; font-weight: 800; margin: 0; line-height: 1.25; }
+    .sec-pages {
+      background: #ffffff; border: 1px solid #cbd5e1; color: #334155;
+      padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; white-space: nowrap;
+    }
+    .sec-list { list-style: none; padding: 0; margin: 0; }
+    .sec-list li {
+      display: flex; align-items: flex-start; gap: 6px;
+      font-size: 10.8px; line-height: 1.42; color: #0f172a;
+      margin-bottom: 4.5px;
+    }
+    .sec-list li:last-child { margin-bottom: 0; }
+    .sec-dot { width: 5px; height: 5px; border-radius: 999px; margin-top: 5px; flex-shrink: 0; }
+
+    .block-box {
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      break-inside: avoid;
+    }
+    .block-title {
+      font-size: 10.5px; font-weight: 900; letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+    .timeline-box { background: #eef2ff; border: 1.5px solid #a5b4fc; }
+    .tl-list { display: flex; flex-direction: column; gap: 5px; }
+    .tl-row { display: grid; grid-template-columns: 115px 18px 1fr; align-items: center; gap: 6px; }
+    .tl-when {
+      background: #4338ca; color: #ffffff; font-size: 9.5px; font-weight: 800;
+      padding: 2.5px 7px; border-radius: 6px; text-align: center;
+    }
+    .tl-dot-col { display: flex; justify-content: center; }
+    .tl-dot { width: 7px; height: 7px; border-radius: 999px; background: #4338ca; }
+    .tl-event { font-size: 10.8px; color: #0f172a; line-height: 1.35; }
+
+    .ce-box { background: #ecfdf5; border: 1.5px solid #6ee7b7; }
+    .ce-list { display: flex; flex-direction: column; gap: 6px; }
+    .ce-row {
+      display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center; gap: 8px;
+      background: #ffffff; border: 1px solid #a7f3d0; border-radius: 8px; padding: 6px 10px;
+    }
+    .ce-cause { font-size: 10.8px; font-weight: 700; color: #0f172a; line-height: 1.35; }
+    .ce-arrow { text-align: center; font-size: 13px; font-weight: 900; color: #059669; }
+    .ce-effect { font-size: 10.8px; color: #1e293b; line-height: 1.35; }
+
+    .tips-box { background: #fffbeb; border: 1.5px solid #f59e0b; }
+    .tips-list { margin: 0; padding-left: 16px; }
+    .tips-list li { font-size: 11px; color: #1e293b; line-height: 1.45; margin-bottom: 4px; }
+    .tips-list li:last-child { margin-bottom: 0; }
+
+    .doc-footer {
+      margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0;
+      font-size: 9.5px; color: #64748b; display: flex; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-top">
+      <span class="hero-pill">🦉 ${escapeHtml(options.subjectLabel || 'Infografica di Studio')}</span>
+      ${data.pagesCovered ? `<span class="hero-cov">✓ ${escapeHtml(data.pagesCovered)}</span>` : ''}
+    </div>
+    <h1 class="hero-title">${escapeHtml(data.title)}</h1>
+    ${data.subtitle ? `<p class="hero-sub">${escapeHtml(data.subtitle)}</p>` : ''}
+  </div>
+  ${highlightsHtml}
+  ${sectionsHtml}
+  ${timelineHtml}
+  ${causeEffectHtml}
+  ${examTipsHtml}
+  <div class="doc-footer">
+    <span>Socrate — Infografica Strutturata di Studio</span>
+    <span>Generata il ${dateStr}</span>
+  </div>
+</body>
+</html>`;
+
+  openPrintIframe(htmlDoc);
 }

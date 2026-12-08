@@ -539,9 +539,8 @@ export default function Home() {
               /* 3. CONVERSAZIONE ATTIVA NELLA STANZA */
               <div className="py-4 space-y-2">
                 {messages.map((message, idx) => {
-                  const hasVisualBlock =
-                    message.content.includes('```mindmap') ||
-                    message.content.includes('```infographic');
+                  const isLastAssistantStreaming =
+                    isStreaming && idx === messages.length - 1 && message.role === 'assistant';
                   const priorMessages = messages.slice(0, idx);
                   const hasAttachedDocInChat = priorMessages.some(
                     (m) =>
@@ -549,24 +548,40 @@ export default function Home() {
                       (!!m.imageUrl || (m.imageUrls && m.imageUrls.length > 0) || !!m.hasAttachments)
                   );
                   const prevUserMsg = [...priorMessages].reverse().find((m) => m.role === 'user');
+                  const userText = prevUserMsg?.content || '';
+
+                  const isMindMap =
+                    message.content.includes('```mindmap') ||
+                    /\b(mappa\s+mentale|mappa\s+concettuale)\b/i.test(userText);
+                  const isInfographic =
+                    message.content.includes('```infographic') ||
+                    /\b(infografica|scheda\s+visiva)\b/i.test(userText);
                   const askedForSummary = /\b(riassunt\w*|sintes\w*|schem\w*|riassumi\w*)\b/i.test(
-                    prevUserMsg?.content || ''
+                    userText
                   );
                   const hasCoverageCheck = /copertura verificata|verifica di copertura/i.test(
                     message.content
                   );
-                  const canExportPdf =
-                    message.role === 'assistant' &&
-                    !hasVisualBlock &&
-                    (hasCoverageCheck || (hasAttachedDocInChat && askedForSummary));
+
+                  let studyDocType: 'summary' | 'mindmap' | 'infographic' | null = null;
+                  if (message.role === 'assistant') {
+                    if (isMindMap) {
+                      studyDocType = 'mindmap';
+                    } else if (isInfographic) {
+                      studyDocType = 'infographic';
+                    } else if (hasCoverageCheck || (hasAttachedDocInChat && askedForSummary)) {
+                      studyDocType = 'summary';
+                    }
+                  }
 
                   return (
                     <ChatMessage
                       key={message.id}
                       message={message}
-                      isStreaming={isStreaming && message.role === 'assistant' && !message.content}
+                      isStreaming={isLastAssistantStreaming && !message.content}
+                      isGeneratingDoc={isLastAssistantStreaming && !!studyDocType}
                       subjectLabel={activeSubjectMeta?.name}
-                      canExportPdf={canExportPdf}
+                      studyDocType={studyDocType}
                     />
                   );
                 })}

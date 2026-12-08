@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { MathMarkdown } from './MathMarkdown';
-import { Bot, User, Copy, Check, ZoomIn, X, FileText, ExternalLink, Download } from 'lucide-react';
+import { StudyDocumentCard, StudyDocType } from './StudyDocumentCard';
+import { User, Copy, Check, ZoomIn, X, FileText, ExternalLink } from 'lucide-react';
 import { isGeminiFileRef, parseAttachment } from '@/lib/gemini-upload';
-import { exportElementToPdf } from '@/lib/pdf-utils';
 
 export interface MessageData {
   id: string;
@@ -22,18 +22,19 @@ interface ChatMessageProps {
   message: MessageData;
   isStreaming?: boolean;
   subjectLabel?: string;
-  canExportPdf?: boolean;
+  studyDocType?: StudyDocType | null;
+  isGeneratingDoc?: boolean;
 }
 
 export function ChatMessage({
   message,
   isStreaming = false,
   subjectLabel,
-  canExportPdf = false,
+  studyDocType = null,
+  isGeneratingDoc = false,
 }: ChatMessageProps) {
   const [copied, setCopied] = useState(false);
   const [zoomedImageUrl, setZoomedImageUrl] = useState<string | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
 
   const rawAttachments = (message.imageUrls && message.imageUrls.length > 0)
     ? message.imageUrls
@@ -90,17 +91,10 @@ export function ChatMessage({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleExportPdf = () => {
-    if (!contentRef.current) return;
-    const firstHeading = message.content.match(/^#+\s+(.+)$/m)?.[1]?.replace(/[*_`]/g, '').trim();
-    const docTitle = firstHeading || (subjectLabel ? `Scheda di Studio — ${subjectLabel}` : 'Scheda di Studio Socrate');
-    exportElementToPdf(contentRef.current, {
-      title: docTitle,
-      subtitle: 'Riassunto / Schema generato con Socrate — Tutor Socratico',
-      subjectLabel,
-      landscape: message.content.includes('```mindmap'),
-    });
-  };
+  const isStudyDocument =
+    isAssistant &&
+    !!studyDocType &&
+    !message.content.includes('⚠️');
 
   return (
     <>
@@ -139,19 +133,8 @@ export function ChatMessage({
               )}
             </div>
 
-            {isAssistant && message.content && !isStreaming && (
+            {isAssistant && message.content && !isStreaming && !isStudyDocument && (
               <div className="flex items-center gap-1.5">
-                {canExportPdf && (
-                  <button
-                    type="button"
-                    onClick={handleExportPdf}
-                    title="Scarica questo riassunto in formato PDF"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-[11px] font-bold transition-colors cursor-pointer"
-                  >
-                    <Download className="w-3 h-3" />
-                    <span>Scarica PDF</span>
-                  </button>
-                )}
                 <button
                   onClick={handleCopy}
                   title="Copia risposta"
@@ -272,11 +255,16 @@ export function ChatMessage({
             </div>
           )}
 
-          {/* Message text with KaTeX & Markdown */}
-          {message.content ? (
-            <div ref={contentRef}>
-              <MathMarkdown content={message.content} subjectLabel={subjectLabel} />
-            </div>
+          {/* Message body: NotebookLM-style Document Card OR normal Chat Markdown */}
+          {isStudyDocument && studyDocType ? (
+            <StudyDocumentCard
+              docType={studyDocType}
+              content={message.content}
+              isGenerating={isGeneratingDoc || (!message.content && isStreaming)}
+              subjectLabel={subjectLabel}
+            />
+          ) : message.content ? (
+            <MathMarkdown content={message.content} subjectLabel={subjectLabel} />
           ) : isStreaming ? (
             <div className="flex items-center gap-1.5 py-1 text-sky-600 dark:text-sky-400 text-sm">
               <span className="inline-block w-2 h-2 rounded-full bg-sky-500 animate-bounce [animation-delay:-0.3s]"></span>
