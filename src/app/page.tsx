@@ -485,6 +485,7 @@ export default function Home() {
                     key={message.id}
                     message={message}
                     isStreaming={isStreaming && message.role === 'assistant' && !message.content}
+                    subjectLabel={activeSubjectMeta?.name}
                   />
                 ))}
                 <div ref={messagesEndRef} />

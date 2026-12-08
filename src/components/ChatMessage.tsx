@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { MathMarkdown } from './MathMarkdown';
-import { Bot, User, Copy, Check, ZoomIn, X, FileText, ExternalLink } from 'lucide-react';
+import { Bot, User, Copy, Check, ZoomIn, X, FileText, ExternalLink, Download } from 'lucide-react';
 import { isGeminiFileRef, parseAttachment } from '@/lib/gemini-upload';
+import { exportElementToPdf } from '@/lib/pdf-utils';
 
 export interface MessageData {
   id: string;
@@ -20,11 +21,13 @@ export interface MessageData {
 interface ChatMessageProps {
   message: MessageData;
   isStreaming?: boolean;
+  subjectLabel?: string;
 }
 
-export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) {
+export function ChatMessage({ message, isStreaming = false, subjectLabel }: ChatMessageProps) {
   const [copied, setCopied] = useState(false);
   const [zoomedImageUrl, setZoomedImageUrl] = useState<string | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const rawAttachments = (message.imageUrls && message.imageUrls.length > 0)
     ? message.imageUrls
@@ -81,6 +84,18 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleExportPdf = () => {
+    if (!contentRef.current) return;
+    const firstHeading = message.content.match(/^#+\s+(.+)$/m)?.[1]?.replace(/[*_`]/g, '').trim();
+    const docTitle = firstHeading || (subjectLabel ? `Scheda di Studio — ${subjectLabel}` : 'Scheda di Studio Socrate');
+    exportElementToPdf(contentRef.current, {
+      title: docTitle,
+      subtitle: 'Riassunto / Schema generato con Socrate — Tutor Socratico',
+      subjectLabel,
+      landscape: message.content.includes('```mindmap'),
+    });
+  };
+
   return (
     <>
       <div
@@ -118,14 +133,25 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
               )}
             </div>
 
-            {isAssistant && message.content && (
-              <button
-                onClick={handleCopy}
-                title="Copia risposta"
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded hover:bg-slate-200/50 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
+            {isAssistant && message.content && !isStreaming && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleExportPdf}
+                  title="Scarica questa risposta in formato PDF"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>PDF</span>
+                </button>
+                <button
+                  onClick={handleCopy}
+                  title="Copia risposta"
+                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded hover:bg-slate-200/50 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              </div>
             )}
           </div>
 
@@ -240,7 +266,9 @@ export function ChatMessage({ message, isStreaming = false }: ChatMessageProps) 
 
           {/* Message text with KaTeX & Markdown */}
           {message.content ? (
-            <MathMarkdown content={message.content} />
+            <div ref={contentRef}>
+              <MathMarkdown content={message.content} subjectLabel={subjectLabel} />
+            </div>
           ) : isStreaming ? (
             <div className="flex items-center gap-1.5 py-1 text-sky-600 dark:text-sky-400 text-sm">
               <span className="inline-block w-2 h-2 rounded-full bg-sky-500 animate-bounce [animation-delay:-0.3s]"></span>

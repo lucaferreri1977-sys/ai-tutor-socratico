@@ -5,6 +5,7 @@ import { SubjectId, SUBJECTS, StudentId, QuizQuestion, QuizAnswer, QuizTestRecor
 import { X, CheckCircle2, XCircle, Award, Sparkles, ArrowRight, RotateCcw, Loader2, ImagePlus, Trash2, Lightbulb, Trophy, Target, FileText, Paperclip } from 'lucide-react';
 import { fireCelebrationConfetti } from '@/lib/confetti';
 import { compressImage } from '@/lib/image-utils';
+import { countPdfPages } from '@/lib/pdf-utils';
 import { cleanTopicInput } from '@/lib/topic-utils';
 import { parseQuizJson, shuffleQuizOptions } from '@/lib/quiz-parser';
 import {
@@ -32,6 +33,7 @@ interface AttachedFile {
   name: string;
   isPdf?: boolean;
   isCloud?: boolean;
+  pageCount?: number | null;
 }
 
 export function QuizModal({
@@ -182,6 +184,7 @@ export function QuizModal({
             });
           }
         } else if (isPdf) {
+          const detectedPages = await countPdfPages(file);
           const estimatedBase64 = Math.ceil(file.size * 1.37);
           if (
             file.size <= INLINE_PDF_THRESHOLD_BYTES &&
@@ -200,12 +203,13 @@ export function QuizModal({
               dataUrl,
               name: file.name,
               isPdf: true,
+              pageCount: detectedPages,
             });
           } else {
             // PDF fino a 50 MB: caricamento a blocchi su Google Gemini Files API
             const cloudRef = await uploadFileToGemini(file, authToken, (pct) => {
               setUploadStatus({
-                label: `Caricamento "${file.name}" (${formatFileSize(file.size)}) — ${pct}%`,
+                label: `Caricamento "${file.name}" (${formatFileSize(file.size)}${detectedPages ? ` • ${detectedPages} pag.` : ''}) — ${pct}%`,
                 progress: pct,
               });
             });
@@ -215,6 +219,7 @@ export function QuizModal({
               name: file.name,
               isPdf: true,
               isCloud: true,
+              pageCount: detectedPages,
             });
           }
         }
@@ -774,7 +779,9 @@ export function QuizModal({
                                   ? 'bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300'
                                   : 'bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300'
                               }`}>
-                                {img.isPdf ? (img.isCloud ? 'PDF Cloud' : 'PDF') : 'Foto Cloud'}
+                                {img.isPdf
+                                  ? `${img.pageCount ? `${img.pageCount} pag.` : 'PDF'}${img.isCloud ? ' • Cloud' : ''}`
+                                  : 'Foto Cloud'}
                               </span>
                             </div>
                             <button

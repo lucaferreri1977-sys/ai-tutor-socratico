@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Send, Paperclip, Trash2, Loader2, FileText } from 'lucide-react';
+import { Send, Paperclip, Trash2, Loader2, FileText, Network, LayoutGrid, BookOpen } from 'lucide-react';
 import { compressImage } from '@/lib/image-utils';
+import { countPdfPages } from '@/lib/pdf-utils';
 import {
   MAX_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_MB,
@@ -17,6 +18,7 @@ export interface AttachedFile {
   name: string;
   type: 'image' | 'pdf';
   isCloud?: boolean;
+  pageCount?: number | null;
 }
 
 interface ChatInputProps {
@@ -106,6 +108,7 @@ export function ChatInput({
               });
             }
           } else if (isPdf) {
+            const detectedPages = await countPdfPages(file);
             const estimatedBase64 = Math.ceil(file.size * 1.37);
             if (
               file.size <= INLINE_PDF_THRESHOLD_BYTES &&
@@ -123,12 +126,13 @@ export function ChatInput({
                 url: dataUrl,
                 name: file.name,
                 type: 'pdf',
+                pageCount: detectedPages,
               });
             } else {
               // PDF grande (fino a 50 MB): caricamento a blocchi su Google Gemini Files API
               const cloudRef = await uploadFileToGemini(file, authToken, (pct) => {
                 setUploadStatus({
-                  label: `Caricamento "${file.name}" (${formatFileSize(file.size)}) — ${pct}%`,
+                  label: `Caricamento "${file.name}" (${formatFileSize(file.size)}${detectedPages ? ` • ${detectedPages} pag.` : ''}) — ${pct}%`,
                   progress: pct,
                 });
               });
@@ -137,6 +141,7 @@ export function ChatInput({
                 name: file.name,
                 type: 'pdf',
                 isCloud: true,
+                pageCount: detectedPages,
               });
             }
           } else {
@@ -165,15 +170,16 @@ export function ChatInput({
     }
   };
 
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if ((!input.trim() && attachedFiles.length === 0) || disabled) return;
+  const sendWithPrompt = (promptText: string) => {
+    if ((!promptText.trim() && attachedFiles.length === 0) || disabled || isProcessing) return;
 
     const urls = attachedFiles.map((f) => f.url);
-    const names = attachedFiles.map((f) => f.name);
+    const names = attachedFiles.map((f) =>
+      f.type === 'pdf' && f.pageCount ? `${f.name} (${f.pageCount} pag.)` : f.name
+    );
 
     onSendMessage(
-      input.trim(),
+      promptText.trim(),
       urls.length > 0 ? urls : undefined,
       names.length > 0 ? names : undefined
     );
@@ -181,6 +187,31 @@ export function ChatInput({
     setAttachedFiles([]);
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
+    }
+  };
+
+  const handleSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    sendWithPrompt(input);
+  };
+
+  const totalDetectedPages = attachedFiles.reduce(
+    (sum, f) => sum + (f.type === 'pdf' ? f.pageCount || 0 : 1),
+    0
+  );
+
+  const handleQuickStudyAction = (mode: 'summary' | 'mindmap' | 'infographic') => {
+    const pageHint =
+      totalDetectedPages > 0
+        ? ` di TUTTE le ${totalDetectedPages} pagine allegate (dalla pagina 1 alla pagina ${totalDetectedPages}, includendo la verifica di copertura di ogni pagina)`
+        : ' di tutte le pagine allegate (includendo la verifica di copertura dalla prima all\'ultima pagina)';
+
+    if (mode === 'summary') {
+      sendWithPrompt(`Fammi un riassunto completo ed esaustivo${pageHint}.`);
+    } else if (mode === 'mindmap') {
+      sendWithPrompt(`Crea una mappa mentale visiva completa${pageHint}.`);
+    } else {
+      sendWithPrompt(`Crea un'infografica strutturata di studio completa${pageHint}.`);
     }
   };
 
@@ -225,7 +256,8 @@ export function ChatInput({
           <div className="p-2 bg-slate-100 dark:bg-slate-800/90 rounded-2xl border border-sky-400/40 animate-in fade-in space-y-1.5">
             <div className="flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400">
               <span className="font-semibold text-sky-700 dark:text-sky-300">
-                {attachedFiles.length} / {MAX_FILES} file allegati (foto / PDF)
+                {attachedFiles.length} / {MAX_FILES} file allegati
+                {totalDetectedPages > 0 ? ` • ${totalDetectedPages} ${totalDetectedPages === 1 ? 'pagina' : 'pagine'} rilevate` : ''}
               </span>
               <button
                 type="button"
@@ -257,7 +289,9 @@ export function ChatInput({
                         ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
                         : 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
                     }`}>
-                      {file.type === 'pdf' ? (file.isCloud ? 'PDF Cloud' : 'PDF') : 'Foto Cloud'}
+                      {file.type === 'pdf'
+                        ? `${file.pageCount ? `${file.pageCount} pag.` : 'PDF'}${file.isCloud ? ' • Cloud' : ''}`
+                        : 'Foto Cloud'}
                     </span>
                     <button
                       type="button"
@@ -294,6 +328,38 @@ export function ChatInput({
                 )
               ))}
             </div>
+            {/* Azioni rapide 1-tap per generare subito Riassunto, Mappa Mentale o Infografica PDF */}
+            {!isProcessing && !disabled && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
+                <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mr-0.5">
+                  Crea subito:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleQuickStudyAction('summary')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[11px] font-bold transition-colors cursor-pointer shadow-2xs"
+                >
+                  <BookOpen className="w-3 h-3" />
+                  <span>Riassunto completo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickStudyAction('mindmap')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[11px] font-bold transition-colors cursor-pointer shadow-2xs"
+                >
+                  <Network className="w-3 h-3" />
+                  <span>Mappa Mentale</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickStudyAction('infographic')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold transition-colors cursor-pointer shadow-2xs"
+                >
+                  <LayoutGrid className="w-3 h-3" />
+                  <span>Infografica</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
