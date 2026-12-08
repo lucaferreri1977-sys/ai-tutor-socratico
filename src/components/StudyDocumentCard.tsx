@@ -236,14 +236,16 @@ export function StudyDocumentCard({
             <span>{docMeta.buttonLabel}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowPreview(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
-          >
-            <Eye className="w-4 h-4" />
-            <span>Anteprima</span>
-          </button>
+          {docType !== 'infographic' && (
+            <button
+              type="button"
+              onClick={() => setShowPreview(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+            >
+              <Eye className="w-4 h-4" />
+              <span>Anteprima</span>
+            </button>
+          )}
         </div>
       </div>
 
