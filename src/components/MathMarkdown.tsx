@@ -65,7 +65,11 @@ function splitVisualBlocks(content: string): Segment[] {
 }
 
 export function MathMarkdown({ content, className = '', subjectLabel }: MathMarkdownProps) {
-  const segments = useMemo(() => splitVisualBlocks(content), [content]);
+  const cleanContent = useMemo(
+    () => content.replace(/\u2063+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, ''),
+    [content]
+  );
+  const segments = useMemo(() => splitVisualBlocks(cleanContent), [cleanContent]);
 
   return (
     <div className={`prose prose-slate dark:prose-invert max-w-none text-base leading-relaxed ${className}`}>

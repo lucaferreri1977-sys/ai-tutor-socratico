@@ -262,7 +262,8 @@ export async function POST(req: Request) {
           if (streamErrorMessage) {
             controller.enqueue(encoder.encode(`\n\n⚠️ ${streamErrorMessage}`));
           } else {
-            controller.enqueue(encoder.encode('\n<!--SOCRATE_DONE-->'));
+            // Marcatore invisibile Unicode (3 caratteri U+2063): completamente invisibile anche su vecchie cache browser
+            controller.enqueue(encoder.encode('\u2063\u2063\u2063'));
           }
           controller.close();
         } catch (err: any) {

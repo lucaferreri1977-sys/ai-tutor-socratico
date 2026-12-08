@@ -284,11 +284,14 @@ export default function Home() {
         fileNames: idx === lastIndexWithAttachments ? m.fileNames : undefined,
       }));
 
-      const DONE_SENTINEL = '<!--SOCRATE_DONE-->';
+      const DONE_SENTINEL = '\u2063\u2063\u2063';
       const MAX_AUTO_CONTINUATIONS = 4;
 
       const stripSentinelForDisplay = (raw: string) =>
-        raw.replace(/\n?<!--SOCRATE_DONE-->/g, '').replace(/\n?<!--SOCRATE_D[A-Z_>-]*$/, '');
+        raw
+          .replace(/\u2063+/g, '')
+          .replace(/\n?<!--SOCRATE_DONE-->/g, '')
+          .replace(/\n?<!--SOCRATE_D[A-Z_>-]*$/, '');
 
       let accumulatedText = '';
       let isStreamComplete = false;
@@ -366,8 +369,8 @@ export default function Home() {
           );
         }
 
-        const hasDoneMarker = segmentRaw.includes(DONE_SENTINEL);
-        const cleanedSegment = segmentRaw.replace(/\n?<!--SOCRATE_DONE-->/g, '');
+        const hasDoneMarker = segmentRaw.includes(DONE_SENTINEL) || segmentRaw.includes('<!--SOCRATE_DONE-->');
+        const cleanedSegment = segmentRaw.replace(/\u2063+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, '');
         accumulatedText = prefixText + cleanedSegment;
 
         setMessages((prev) =>
