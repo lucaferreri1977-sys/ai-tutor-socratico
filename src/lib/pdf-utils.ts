@@ -99,15 +99,17 @@ function extractKatexStylesOnly(): string {
   return katexCss;
 }
 
-function openPrintIframe(htmlDoc: string): void {
+function openPrintIframe(htmlDoc: string, landscape = false): void {
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
-  iframe.style.right = '0';
-  iframe.style.bottom = '0';
-  iframe.style.width = '0';
-  iframe.style.height = '0';
+  iframe.style.left = '-9999px';
+  iframe.style.top = '0';
+  // Viewport reale A4 (orizzontale o verticale) così Chrome/Safari su macOS rispettano @page landscape
+  iframe.style.width = landscape ? '1122px' : '794px';
+  iframe.style.height = landscape ? '794px' : '1122px';
   iframe.style.border = '0';
-  iframe.style.visibility = 'hidden';
+  iframe.style.opacity = '0';
+  iframe.style.pointerEvents = 'none';
   document.body.appendChild(iframe);
 
   const iframeDoc = iframe.contentWindow?.document;
@@ -286,7 +288,7 @@ export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: 
   <meta charset="utf-8" />
   <title>${safeTitle}</title>
   <style>
-    @page { size: A4 landscape; margin: 8mm 10mm; }
+    @page { size: 297mm 210mm; margin: 6mm 8mm; }
     * { box-sizing: border-box; }
     html, body {
       background: #ffffff !important;
@@ -296,12 +298,12 @@ export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: 
       print-color-adjust: exact !important;
       margin: 0;
       padding: 0;
-      height: 100%;
+      width: 100%;
     }
     .page-wrap {
       display: flex;
       flex-direction: column;
-      min-height: 100%;
+      width: 100%;
     }
     .mm-header {
       display: flex;
@@ -331,16 +333,17 @@ export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: 
       color: #3730a3; font-size: 10px; font-weight: 800;
     }
     .svg-stage {
-      flex: 1;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px 0;
+      padding: 2px 0;
     }
     .svg-stage svg {
       width: 100%;
       height: auto;
-      max-height: 170mm;
+      max-height: 176mm;
+      display: block;
     }
     .mm-footer {
       margin-top: 6px; padding-top: 5px; border-top: 1px solid #e2e8f0;
@@ -372,7 +375,7 @@ export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: 
 </body>
 </html>`;
 
-  openPrintIframe(htmlDoc);
+  openPrintIframe(htmlDoc, true);
 }
 
 /**
@@ -667,7 +670,7 @@ export function exportPosterImageToPdf(
   <meta charset="utf-8" />
   <title>${safeTitle}</title>
   <style>
-    @page { size: A4 landscape; margin: 6mm; }
+    @page { size: 297mm 210mm; margin: 6mm; }
     * { box-sizing: border-box; }
     html, body {
       background: #ffffff !important;
@@ -678,7 +681,6 @@ export function exportPosterImageToPdf(
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
     }
     .poster-page {
       display: flex;
@@ -728,5 +730,5 @@ export function exportPosterImageToPdf(
 </body>
 </html>`;
 
-  openPrintIframe(htmlDoc);
+  openPrintIframe(htmlDoc, true);
 }

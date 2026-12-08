@@ -120,9 +120,9 @@ export function buildRadialMindMapSvg(data: MindMapData): string {
     measureBranch(b, SVG_PALETTES[(i + half) % SVG_PALETTES.length])
   );
 
-  const BRANCH_GAP = 22;
-  const PAD_Y = 30;
-  const PAD_X = 24;
+  const BRANCH_GAP = 18;
+  const PAD_Y = 18;
+  const PAD_X = 14;
 
   const rightTotalH =
     rightBranches.reduce((s, b) => s + b.totalHeight, 0) +
@@ -134,11 +134,11 @@ export function buildRadialMindMapSvg(data: MindMapData): string {
   const contentHeight = Math.max(rightTotalH, leftTotalH, 320);
   const svgHeight = contentHeight + PAD_Y * 2;
 
-  const LEAF_W = 260;
-  const LEAF_GAP_X = 42;
-  const BRANCH_W = 190;
-  const CENTER_GAP_X = 56;
-  const CENTER_W = 220;
+  const LEAF_W = 240;
+  const LEAF_GAP_X = 28;
+  const BRANCH_W = 168;
+  const CENTER_GAP_X = 36;
+  const CENTER_W = 196;
 
   const hasLeft = leftBranches.length > 0;
   const leftSpan = hasLeft ? PAD_X + LEAF_W + LEAF_GAP_X + BRANCH_W + CENTER_GAP_X : PAD_X;
