@@ -582,6 +582,7 @@ export default function Home() {
                       isGeneratingDoc={isLastAssistantStreaming && !!studyDocType}
                       subjectLabel={activeSubjectMeta?.name}
                       studyDocType={studyDocType}
+                      authToken={currentUser.token}
                     />
                   );
                 })}

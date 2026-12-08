@@ -6,19 +6,18 @@ import {
   Network,
   LayoutGrid,
   Download,
-  Eye,
-  X,
   CheckCircle2,
   Loader2,
   FileCheck2,
 } from 'lucide-react';
 import { MathMarkdown } from './MathMarkdown';
-import { MindMapRenderer, tryParseMindMap } from './MindMapRenderer';
-import { InfographicRenderer, tryParseInfographic } from './InfographicRenderer';
+import { tryParseMindMap } from './MindMapRenderer';
+import { tryParseInfographic } from './InfographicRenderer';
 import {
   exportSummaryElementToPdf,
   exportMindMapToPdf,
   exportInfographicToPdf,
+  exportPosterImageToPdf,
 } from '@/lib/pdf-utils';
 
 export type StudyDocType = 'summary' | 'mindmap' | 'infographic';
@@ -28,6 +27,7 @@ interface StudyDocumentCardProps {
   content: string;
   isGenerating: boolean;
   subjectLabel?: string;
+  authToken?: string;
 }
 
 function extractBlock(content: string, lang: 'mindmap' | 'infographic'): string | null {
@@ -53,9 +53,11 @@ export function StudyDocumentCard({
   content,
   isGenerating,
   subjectLabel,
+  authToken,
 }: StudyDocumentCardProps) {
-  const [showPreview, setShowPreview] = useState(false);
   const hiddenSummaryRef = useRef<HTMLDivElement>(null);
+  const [isDrawingPoster, setIsDrawingPoster] = useState(false);
+  const [cachedPosterUrl, setCachedPosterUrl] = useState<string | null>(null);
 
   const cleanContent = useMemo(
     () => content.replace(/\u2063+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, '').trim(),
@@ -90,13 +92,13 @@ export function StudyDocumentCard({
     }
     if (docType === 'infographic') {
       return {
-        badge: 'INFOGRAFICA STRUTTURATA',
+        badge: 'INFOGRAFICA ILLUSTRATA',
         title: parsedInfographic?.title || (subjectLabel ? `Infografica — ${subjectLabel}` : 'Infografica di Studio'),
-        subtitle: parsedInfographic?.subtitle || 'Scheda visiva multi-colonna con dati chiave, linea del tempo e punti caldi',
+        subtitle: parsedInfographic?.subtitle || 'Poster editoriale illustrato in formato A4 orizzontale',
         coverage: parsedInfographic?.pagesCovered || extractCoverageBadge(cleanContent),
         buttonLabel: "Crea PDF dell'Infografica",
-        creatingLabel: "Creazione dell'Infografica in corso...",
-        creatingDetail: 'Estrazione dei concetti chiave, date e nessi causa-effetto...',
+        creatingLabel: "Preparazione dell'Infografica in corso...",
+        creatingDetail: 'Estrazione dei concetti chiave, illustrazioni, grafici e numeri principali...',
         accent: 'emerald',
         icon: LayoutGrid,
       };
@@ -116,15 +118,66 @@ export function StudyDocumentCard({
 
   const IconComp = docMeta.icon;
 
-  const handleCreatePdf = () => {
+  const handleCreatePdf = async () => {
     if (docType === 'mindmap' && parsedMindMap) {
       exportMindMapToPdf(parsedMindMap, { subjectLabel });
       return;
     }
+
     if (docType === 'infographic' && parsedInfographic) {
-      exportInfographicToPdf(parsedInfographic, { subjectLabel });
+      // Se abbiamo già generato il poster illustrato in questa sessione, esportalo subito
+      if (cachedPosterUrl) {
+        exportPosterImageToPdf(cachedPosterUrl, {
+          title: parsedInfographic.title,
+          subjectLabel,
+          pagesCovered: parsedInfographic.pagesCovered,
+        });
+        return;
+      }
+
+      if (!authToken) {
+        exportInfographicToPdf(parsedInfographic, { subjectLabel });
+        return;
+      }
+
+      setIsDrawingPoster(true);
+      try {
+        const res = await fetch('/api/infographic/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-user-auth': authToken,
+            'x-family-pin': authToken,
+          },
+          body: JSON.stringify({
+            data: parsedInfographic,
+            subjectLabel,
+          }),
+        });
+
+        if (res.ok) {
+          const json = (await res.json()) as { imageDataUrl?: string };
+          if (json.imageDataUrl) {
+            setCachedPosterUrl(json.imageDataUrl);
+            exportPosterImageToPdf(json.imageDataUrl, {
+              title: parsedInfographic.title,
+              subjectLabel,
+              pagesCovered: parsedInfographic.pagesCovered,
+            });
+            return;
+          }
+        }
+        // Fallback automatico alla scheda vettoriale ad alto contrasto se il modello immagine non risponde
+        exportInfographicToPdf(parsedInfographic, { subjectLabel });
+      } catch (err) {
+        console.warn('Poster image generation fallback to structured PDF:', err);
+        exportInfographicToPdf(parsedInfographic, { subjectLabel });
+      } finally {
+        setIsDrawingPoster(false);
+      }
       return;
     }
+
     if (hiddenSummaryRef.current) {
       exportSummaryElementToPdf(hiddenSummaryRef.current, {
         title: docMeta.title,
@@ -134,7 +187,6 @@ export function StudyDocumentCard({
     }
   };
 
-  // Color styles per tipo documento
   const theme =
     docMeta.accent === 'indigo'
       ? {
@@ -160,7 +212,7 @@ export function StudyDocumentCard({
           barBg: 'bg-sky-600',
         };
 
-  // Stato 1: Generazione in corso (stile NotebookLM, senza muri di testo in chat!)
+  // Stato 1: Generazione in corso
   if (isGenerating) {
     const progressEstimate = Math.min(92, Math.max(12, Math.round(cleanContent.length / 80)));
     return (
@@ -193,7 +245,7 @@ export function StudyDocumentCard({
     );
   }
 
-  // Stato 2: Documento pronto -> Card compatta con pulsante unico "Crea PDF..." + Anteprima
+  // Stato 2: Documento pronto -> Card pulita con pulsante unico "Crea PDF..."
   return (
     <>
       <div
@@ -225,27 +277,26 @@ export function StudyDocumentCard({
           </div>
         </div>
 
-        {/* Pulsante principale in fondo alla card + Anteprima opzionale */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+        {/* Unico pulsante di creazione/download PDF */}
+        <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
           <button
             type="button"
+            disabled={isDrawingPoster}
             onClick={handleCreatePdf}
-            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer ${theme.btnBg}`}
+            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer disabled:opacity-60 ${theme.btnBg}`}
           >
-            <Download className="w-4 h-4" />
-            <span>{docMeta.buttonLabel}</span>
+            {isDrawingPoster ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Disegno dell&apos;infografica illustrata in corso...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" />
+                <span>{docMeta.buttonLabel}</span>
+              </>
+            )}
           </button>
-
-          {docType !== 'infographic' && (
-            <button
-              type="button"
-              onClick={() => setShowPreview(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
-            >
-              <Eye className="w-4 h-4" />
-              <span>Anteprima</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -253,64 +304,6 @@ export function StudyDocumentCard({
       {docType === 'summary' && (
         <div ref={hiddenSummaryRef} className="hidden" aria-hidden="true">
           <MathMarkdown content={cleanContent} subjectLabel={subjectLabel} />
-        </div>
-      )}
-
-      {/* Modale Anteprima ad alto contrasto (sfondo bianco pulito) */}
-      {showPreview && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6"
-          onClick={() => setShowPreview(false)}
-        >
-          <div
-            className="relative w-full max-w-5xl max-h-[90vh] bg-white text-slate-900 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header modale */}
-            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-200 bg-slate-50">
-              <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
-                  {docMeta.title}
-                </h3>
-                {docMeta.coverage && (
-                  <p className="text-xs text-emerald-700 font-semibold">
-                    ✓ {docMeta.coverage}
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={handleCreatePdf}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white font-bold text-xs shadow-xs cursor-pointer ${theme.btnBg}`}
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{docMeta.buttonLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowPreview(false)}
-                  className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
-                  title="Chiudi anteprima"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Corpo anteprima (sempre su sfondo bianco ad alto contrasto) */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-white text-slate-900">
-              {docType === 'mindmap' && parsedMindMap ? (
-                <MindMapRenderer data={parsedMindMap} subjectLabel={subjectLabel} hideToolbar />
-              ) : docType === 'infographic' && parsedInfographic ? (
-                <InfographicRenderer data={parsedInfographic} subjectLabel={subjectLabel} hideToolbar />
-              ) : (
-                <div className="light-preview-summary">
-                  <MathMarkdown content={cleanContent} subjectLabel={subjectLabel} />
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       )}
     </>

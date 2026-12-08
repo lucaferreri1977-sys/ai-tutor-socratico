@@ -646,3 +646,87 @@ export function exportInfographicToPdf(
 
   openPrintIframe(htmlDoc);
 }
+
+/**
+ * 4. PDF INFOGRAFICA ILLUSTRATA (Poster 16:9 generato da Gemini Image -> A4 Orizzontale ad alta risoluzione)
+ */
+export function exportPosterImageToPdf(
+  imageDataUrl: string,
+  options: { title: string; subjectLabel?: string; pagesCovered?: string }
+): void {
+  const safeTitle = escapeHtml(`Infografica — ${options.title}`);
+  const dateStr = new Date().toLocaleDateString('it-IT', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const htmlDoc = `<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>${safeTitle}</title>
+  <style>
+    @page { size: A4 landscape; margin: 6mm; }
+    * { box-sizing: border-box; }
+    html, body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .poster-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 100%;
+    }
+    .poster-img-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .poster-img {
+      width: 100%;
+      height: auto;
+      max-height: 186mm;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+    .poster-footer {
+      width: 100%;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 9px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-page">
+    <div class="poster-img-wrap">
+      <img src="${imageDataUrl}" alt="${safeTitle}" class="poster-img" />
+    </div>
+    <div class="poster-footer">
+      <span>🦉 Socrate — Infografica Illustrata${options.subjectLabel ? ` (${escapeHtml(options.subjectLabel)})` : ''}${options.pagesCovered ? ` • ${escapeHtml(options.pagesCovered)}` : ''}</span>
+      <span>Generata il ${dateStr}</span>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  openPrintIframe(htmlDoc);
+}

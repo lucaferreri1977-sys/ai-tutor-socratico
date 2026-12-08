@@ -24,6 +24,7 @@ interface ChatMessageProps {
   subjectLabel?: string;
   studyDocType?: StudyDocType | null;
   isGeneratingDoc?: boolean;
+  authToken?: string;
 }
 
 export function ChatMessage({
@@ -32,6 +33,7 @@ export function ChatMessage({
   subjectLabel,
   studyDocType = null,
   isGeneratingDoc = false,
+  authToken,
 }: ChatMessageProps) {
   const [copied, setCopied] = useState(false);
   const [zoomedImageUrl, setZoomedImageUrl] = useState<string | null>(null);
@@ -262,6 +264,7 @@ export function ChatMessage({
               content={message.content}
               isGenerating={isGeneratingDoc || (!message.content && isStreaming)}
               subjectLabel={subjectLabel}
+              authToken={authToken}
             />
           ) : message.content ? (
             <MathMarkdown content={message.content} subjectLabel={subjectLabel} />
