@@ -538,14 +538,38 @@ export default function Home() {
             ) : (
               /* 3. CONVERSAZIONE ATTIVA NELLA STANZA */
               <div className="py-4 space-y-2">
-                {messages.map((message) => (
-                  <ChatMessage
-                    key={message.id}
-                    message={message}
-                    isStreaming={isStreaming && message.role === 'assistant' && !message.content}
-                    subjectLabel={activeSubjectMeta?.name}
-                  />
-                ))}
+                {messages.map((message, idx) => {
+                  const hasVisualBlock =
+                    message.content.includes('```mindmap') ||
+                    message.content.includes('```infographic');
+                  const priorMessages = messages.slice(0, idx);
+                  const hasAttachedDocInChat = priorMessages.some(
+                    (m) =>
+                      m.role === 'user' &&
+                      (!!m.imageUrl || (m.imageUrls && m.imageUrls.length > 0) || !!m.hasAttachments)
+                  );
+                  const prevUserMsg = [...priorMessages].reverse().find((m) => m.role === 'user');
+                  const askedForSummary = /\b(riassunt\w*|sintes\w*|schem\w*|riassumi\w*)\b/i.test(
+                    prevUserMsg?.content || ''
+                  );
+                  const hasCoverageCheck = /copertura verificata|verifica di copertura/i.test(
+                    message.content
+                  );
+                  const canExportPdf =
+                    message.role === 'assistant' &&
+                    !hasVisualBlock &&
+                    (hasCoverageCheck || (hasAttachedDocInChat && askedForSummary));
+
+                  return (
+                    <ChatMessage
+                      key={message.id}
+                      message={message}
+                      isStreaming={isStreaming && message.role === 'assistant' && !message.content}
+                      subjectLabel={activeSubjectMeta?.name}
+                      canExportPdf={canExportPdf}
+                    />
+                  );
+                })}
                 <div ref={messagesEndRef} />
               </div>
             )}

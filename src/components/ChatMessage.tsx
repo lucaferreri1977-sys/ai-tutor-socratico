@@ -22,9 +22,15 @@ interface ChatMessageProps {
   message: MessageData;
   isStreaming?: boolean;
   subjectLabel?: string;
+  canExportPdf?: boolean;
 }
 
-export function ChatMessage({ message, isStreaming = false, subjectLabel }: ChatMessageProps) {
+export function ChatMessage({
+  message,
+  isStreaming = false,
+  subjectLabel,
+  canExportPdf = false,
+}: ChatMessageProps) {
   const [copied, setCopied] = useState(false);
   const [zoomedImageUrl, setZoomedImageUrl] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -135,15 +141,17 @@ export function ChatMessage({ message, isStreaming = false, subjectLabel }: Chat
 
             {isAssistant && message.content && !isStreaming && (
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleExportPdf}
-                  title="Scarica questa risposta in formato PDF"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-[11px] font-bold transition-colors cursor-pointer"
-                >
-                  <Download className="w-3 h-3" />
-                  <span>PDF</span>
-                </button>
+                {canExportPdf && (
+                  <button
+                    type="button"
+                    onClick={handleExportPdf}
+                    title="Scarica questo riassunto in formato PDF"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Scarica PDF</span>
+                  </button>
+                )}
                 <button
                   onClick={handleCopy}
                   title="Copia risposta"
