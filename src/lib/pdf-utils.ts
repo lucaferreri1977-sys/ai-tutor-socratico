@@ -158,7 +158,26 @@ export function exportElementToPdf(element: HTMLElement, options: PdfExportOptio
     }
     .pdf-body {
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.72;
+    }
+    /* Spaziatura pulita per le frazioni e formule KaTeX inline affinché non tocchino mai le righe sopra/sotto */
+    .pdf-body .katex {
+      font-size: 1.02em;
+      line-height: 1.4;
+      display: inline-block;
+      vertical-align: middle;
+      padding: 2px 1px;
+    }
+    .pdf-body .katex-display {
+      display: block;
+      margin: 10px 0;
+    }
+    .pdf-body .katex .mfrac {
+      margin: 0 2px;
+      vertical-align: middle;
+    }
+    .pdf-body li {
+      margin-bottom: 5px;
     }
     /* Evita interruzioni di pagina a metà di card o rami di mappe (lascia fluire i blockquote lunghi come l'indice pagine) */
     .pdf-body pre,
