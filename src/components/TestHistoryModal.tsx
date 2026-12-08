@@ -129,20 +129,39 @@ export function TestHistoryModal({
                     className={`p-3.5 rounded-2xl border text-xs space-y-1.5 ${
                       ans.isCorrect
                         ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-200'
+                        : ans.openStatus === 'partial'
+                        ? 'bg-amber-50/60 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-950 dark:text-amber-200'
                         : 'bg-rose-50/60 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-950 dark:text-rose-200'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2 font-semibold">
-                      <span>{idx + 1}. {ans.questionText}</span>
+                      <span className="flex items-center gap-1.5 flex-wrap">
+                        <span>{idx + 1}. {ans.questionText}</span>
+                        {ans.questionType === 'open' && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
+                            ✍️ Risposta aperta
+                          </span>
+                        )}
+                      </span>
                       {ans.isCorrect ? (
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                      ) : ans.openStatus === 'partial' ? (
+                        <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                       ) : (
                         <XCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
                       )}
                     </div>
 
                     <div className="text-[11px] opacity-90 flex items-center justify-between gap-2 flex-wrap">
-                      <span>{ans.isCorrect ? '✅ Hai risposto correttamente!' : '❌ Risposta errata selezionata durante il test.'}</span>
+                      <span>
+                        {ans.isCorrect
+                          ? '✅ Risposta corretta!'
+                          : ans.openStatus === 'partial'
+                          ? '🟡 Risposta parzialmente corretta (+0,5 pt).'
+                          : ans.questionType === 'open'
+                          ? '❌ Risposta aperta non corretta.'
+                          : '❌ Risposta errata selezionata durante il test.'}
+                      </span>
                       {ans.usedHint && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-100/80 dark:bg-amber-950/60 px-1.5 py-0.5 rounded-md border border-amber-300/60 dark:border-amber-800/50 flex-shrink-0">
                           <Lightbulb className="w-2.5 h-2.5 text-amber-500" />
@@ -150,6 +169,19 @@ export function TestHistoryModal({
                         </span>
                       )}
                     </div>
+
+                    {ans.questionType === 'open' && ans.userAnswerText && (
+                      <div className="text-[11px] pt-1 space-y-0.5">
+                        <p>
+                          <strong>Risposta scritta:</strong> {ans.userAnswerText}
+                        </p>
+                        {ans.expectedAnswer && (
+                          <p className="opacity-85">
+                            <strong>Risposta modello:</strong> {ans.expectedAnswer}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     <p className="text-[11px] opacity-80 pt-1 border-t border-slate-200/40 dark:border-slate-700/40">
                       <strong>Spiegazione didattica:</strong> {ans.explanation}

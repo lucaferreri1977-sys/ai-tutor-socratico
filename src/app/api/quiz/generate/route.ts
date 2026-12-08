@@ -269,12 +269,30 @@ COME CREARE DOMANDE NUOVE E DIVERSIFICATE:
 REGOLA DI VARIETÀ E CREATIVITÀ:
 Formula domande originali, variegate e stimolanti. Non limitarti alle domande più ovvie o scontate: esplora diverse angolazioni dell'argomento e varia i valori numerici e gli esempi.`;
 
+    const openCount = Math.max(1, Math.round(questionCount * 0.3)); // 6 su 20, 9 su 30
+    const mcCount = questionCount - openCount; // 14 su 20, 21 su 30
+    const isMathSubject = subject === 'matematica';
+
+    const mathOpenRule = isMathSubject
+      ? `
+REGOLA RIGIDA PER LE DOMANDE APERTE DI MATEMATICA:
+- Per le ${openCount} domande a risposta aperta ("type": "open") di Matematica/Geometria è SEVERAMENTE VIETATO chiedere di scrivere espressioni algebriche lunghe, frazioni complesse, radici, esponenti o simboli speciali scomodi da digitare su tastiera.
+- Le domande aperte di Matematica DEVONO chiedere ESCLUSIVAMENTE:
+  a) Una definizione o regola a parole (es. "Enuncia il Teorema di Pitagora", "Come si calcola l'area di un trapezio?", "Cosa indica il coefficiente angolare di una retta?"), OPPURE
+  b) Un singolo risultato numerico semplice e pulito (es. "Quanto misura l'ipotenusa di un triangolo rettangolo con cateti 3 cm e 4 cm? Scrivi solo il numero", "Risolvi l'equazione 2x + 4 = 10 e scrivi il valore di x").`
+      : `
+REGOLA PER LE DOMANDE APERTE ("type": "open"):
+- Le ${openCount} domande a risposta aperta devono richiedere una risposta sintetica e chiara di 1–2 frasi (o una breve traduzione / coniugazione / definizione / spiegazione del perché di un fenomeno). Evita risposte troppo lunghe da tema.`;
+
     const systemPrompt = `
 Sei un esperto docente per la scuola secondaria di primo grado italiana, specificamente per la classe **3ª Media (Terza Media, 13-14 anni, anno dell'esame conclusivo di Stato)**.
-Il tuo compito è creare un test didattico formativo di ${questionCount} domande a risposta multipla per la materia: **${subjectMeta.name}** (${subjectMeta.category}).
+Il tuo compito è creare un test didattico formativo **in modalità MISTA** di ${questionCount} domande per la materia: **${subjectMeta.name}** (${subjectMeta.category}):
+- **${mcCount} domande a scelta multipla** ("type": "multiple_choice")
+- **${openCount} domande a risposta aperta breve** ("type": "open")
+Distribuisci le ${openCount} domande aperte in modo alternato e ben mescolato dentro il test (non metterle tutte in fondo!).
 
 REGOLA IMPERATIVA E NON NEGOZIABILE SUL NUMERO DI DOMANDE (${questionCount}):
-- DEVI GENERARE TASSATIVAMENTE ED ESATTAMENTE ${questionCount} DOMANDE NELL'ARRAY "questions".
+- DEVI GENERARE TASSATIVAMENTE ED ESATTAMENTE ${questionCount} DOMANDE NELL'ARRAY "questions" (${mcCount} "multiple_choice" + ${openCount} "open").
 - L'utente ha selezionato ${questionCount} domande tramite i pulsanti ufficiali dell'interfaccia.
 - SE NEL TESTO DELL'ARGOMENTO L'UTENTE HA INDICATO O RICHIESTO UN ALTRO NUMERO DI DOMANDE (ad es. "fammi 5 domande", "15 domande", ecc.), DEVI IGNORARE TOTALMENTE QUEL NUMERO: IL NUMERO UFFICIALE ED INDISCUTIBILE È ESCLUSIVAMENTE ${questionCount}. L'argomento dell'utente serve solo a identificare i temi didattici da trattare, non il numero di domande.
 
@@ -290,15 +308,17 @@ DEVI LEGGERE E ANALIZZARE ATTENTAMENTE IL TESTO, LE IMMAGINI, I GRAFICI (es. gra
 Le ${questionCount} domande DEVONO essere basate direttamente su quanto spiegato o illustrato in queste pagine.
 Se lo studente ha indicato un argomento ("${promptTopic || 'non specificato'}"), concentrati su quella sezione delle pagine; altrimenti copri i punti chiave dei documenti/foto e indica l'argomento dedotto nel campo "topic".` : ''}
 
+${mathOpenRule}
+
 ${deduplicationInstructions}
 
 REGOLE TASSATIVE:
-1. Genera ESATTAMENTE ${questionCount} domande a risposta multipla calibrate per il livello scolastico di 3ª Media.
-2. Ogni domanda deve avere ESATTAMENTE 4 opzioni di risposta (una sola corretta e tre plausibili distrattori didattici).
-3. DISTRIBUZIONE CASUALE: Alterna e distribuisci la risposta corretta in modo casuale ed equilibrato tra tutte le posizioni (A, B, C, D), variando il valore di 'correctOptionIndex' (0, 1, 2 o 3). NON inserire sempre la risposta corretta al primo posto!
+1. Genera ESATTAMENTE ${questionCount} domande calibrate per il livello scolastico di 3ª Media: ${mcCount} con "type": "multiple_choice" e ${openCount} con "type": "open".
+2. Per le domande "multiple_choice": includi ESATTAMENTE 4 opzioni di risposta ("options") e "correctOptionIndex" (0, 1, 2 o 3) distribuito in modo casuale ed equilibrato.
+3. Per le domande "open": imposta "options": [], "correctOptionIndex": -1, e includi "expectedAnswer" (la risposta modello sintetica e precisa di 1–2 frasi o il singolo valore numerico atteso).
 4. VARIETÀ ASSOLUTA: Nessuna domanda deve essere identica o quasi identica a quelle già viste in precedenza dallo studente né a un'altra domanda dello stesso test.
-5. SUGGERIMENTO MAIEUTICO ("hint"): Per ciascuna domanda DEVI generare un campo "hint" (suggerimento socratico). Deve essere un breve indizio di metodo, un promemoria di regola o una pista di ragionamento per aiutare lo studente a sbloccarsi da solo, SENZA MAI svelare la risposta esatta né fare riferimenti alle opzioni o alle lettere (A, B, C, D).
-6. Includi una spiegazione chiara, incoraggiante e formativa per ciascuna domanda.
+5. SUGGERIMENTO MAIEUTICO ("hint"): Per ciascuna domanda DEVI generare un campo "hint" (suggerimento socratico). Deve essere un breve indizio di metodo, un promemoria di regola o una pista di ragionamento per aiutare lo studente a sbloccarsi da solo, SENZA MAI svelare la risposta esatta.
+6. Includi una spiegazione chiara, incoraggiante e formativa ("explanation") per ciascuna domanda.
 7. REGOLE RIGOROSE PER IL FORMATO JSON (FONDAMENTALE PER EVITARE ERRORI DI PARSING):
    - Rispondi ESCLUSIVAMENTE con un oggetto JSON valido privo di testo o commenti all'esterno.
    - NON usare MAI virgolette doppie (") all'interno del testo delle domande, delle opzioni o delle spiegazioni: usa sempre apici singoli (') oppure apici caporali (« »). Esempio corretto: "Qual è il valore di 'x' nell'equazione?" (NON "Qual è il valore di "x"").
@@ -311,11 +331,22 @@ Formato JSON atteso:
   "questions": [
     {
       "id": "q1",
-      "question": "Testo chiaro della prima domanda...",
+      "type": "multiple_choice",
+      "question": "Testo chiaro della domanda a scelta multipla...",
       "options": ["Distrattore A", "Risposta corretta", "Distrattore C", "Distrattore D"],
       "correctOptionIndex": 1,
-      "hint": "Indizio di metodo o promemoria di ragionamento senza dare la soluzione...",
+      "hint": "Indizio di metodo senza dare la soluzione...",
       "explanation": "Spiegazione didattica del perché questa è la risposta corretta..."
+    },
+    {
+      "id": "q2",
+      "type": "open",
+      "question": "Testo chiaro della domanda a risposta aperta breve...",
+      "options": [],
+      "correctOptionIndex": -1,
+      "expectedAnswer": "Risposta modello sintetica attesa (1-2 frasi o numero semplice)...",
+      "hint": "Indizio di metodo senza dare la soluzione...",
+      "explanation": "Spiegazione didattica chiara del concetto..."
     }
   ]
 }
@@ -324,11 +355,11 @@ Formato JSON atteso:
     // Construct prompt content
     let userPromptText = '';
     if (hasAttachments) {
-      userPromptText = `Ecco i documenti PDF / foto delle pagine del libro/quaderno su cui basare il test di verifica per ${subjectMeta.name}.
+      userPromptText = `Ecco i documenti PDF / foto delle pagine del libro/quaderno su cui basare il test di verifica MISTO per ${subjectMeta.name}.
 ${promptTopic ? `Argomento di riferimento specificato: "${promptTopic}".` : 'Identifica l\'argomento dalle pagine.'}
-Genera ESATTAMENTE ${questionCount} domande a scelta multipla (il numero ${questionCount} è fissato e vincolante) basate su queste pagine. Rispondi solo in formato JSON.`;
+Genera ESATTAMENTE ${questionCount} domande (${mcCount} a scelta multipla + ${openCount} a risposta aperta breve, ben mescolate) basate su queste pagine. Rispondi solo in formato JSON.`;
     } else {
-      userPromptText = `Genera un test di verifica di ESATTAMENTE ${questionCount} domande a scelta multipla (il numero ${questionCount} è fissato e vincolante) per ${subjectMeta.name} ${promptTopic ? `sull'argomento: "${promptTopic}"` : 'sul programma generale delle medie'}. Rispondi solo in formato JSON.`;
+      userPromptText = `Genera un test di verifica MISTO di ESATTAMENTE ${questionCount} domande (${mcCount} a scelta multipla + ${openCount} a risposta aperta breve, ben mescolate) per ${subjectMeta.name} ${promptTopic ? `sull'argomento: "${promptTopic}"` : 'sul programma generale delle medie'}. Rispondi solo in formato JSON.`;
     }
 
     const userContent: Array<

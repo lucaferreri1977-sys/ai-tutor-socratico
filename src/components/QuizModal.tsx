@@ -59,6 +59,13 @@ export function QuizModal({
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [openAnswerText, setOpenAnswerText] = useState('');
+  const [isGradingOpen, setIsGradingOpen] = useState(false);
+  const [currentOpenGrade, setCurrentOpenGrade] = useState<{
+    status: 'correct' | 'partial' | 'wrong';
+    score: 1 | 0.5 | 0;
+    feedback: string;
+  } | null>(null);
   const [isAnswerConfirmed, setIsAnswerConfirmed] = useState(false);
   const [userAnswers, setUserAnswers] = useState<QuizAnswer[]>([]);
   const [quizFinished, setQuizFinished] = useState(false);
@@ -85,6 +92,9 @@ export function QuizModal({
     setQuestions([]);
     setCurrentQuestionIndex(0);
     setSelectedOption(null);
+    setOpenAnswerText('');
+    setIsGradingOpen(false);
+    setCurrentOpenGrade(null);
     setIsAnswerConfirmed(false);
     setUserAnswers([]);
     setQuizFinished(false);
@@ -341,20 +351,110 @@ export function QuizModal({
     }
   };
 
-  const handleConfirmAnswer = () => {
-    if (selectedOption === null) return;
-    const currentQ = questions[currentQuestionIndex];
-    const isCorrect = selectedOption === currentQ.correctOptionIndex;
+  const getTotalEarnedPoints = (answersList: QuizAnswer[]) =>
+    answersList.reduce(
+      (sum, a) => sum + (typeof a.pointsEarned === 'number' ? a.pointsEarned : a.isCorrect ? 1 : 0),
+      0
+    );
 
-    const answerRecord: QuizAnswer = {
-      questionIndex: currentQuestionIndex,
-      questionText: currentQ.question,
-      selectedOption,
-      correctOption: currentQ.correctOptionIndex,
-      isCorrect,
-      explanation: currentQ.explanation,
-      usedHint: !!usedHintQuestions[currentQuestionIndex],
-    };
+  const handleConfirmAnswer = async () => {
+    const currentQ = questions[currentQuestionIndex];
+    if (!currentQ) return;
+
+    const isOpenQuestion = currentQ.type === 'open';
+
+    let answerRecord: QuizAnswer;
+
+    if (isOpenQuestion) {
+      const trimmed = openAnswerText.trim();
+      if (!trimmed || isGradingOpen) return;
+
+      setIsGradingOpen(true);
+      setError(null);
+      try {
+        const res = await fetch('/api/quiz/grade-open', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-user-auth': authToken,
+            'x-family-pin': authToken,
+          },
+          body: JSON.stringify({
+            subject,
+            question: currentQ.question,
+            expectedAnswer: currentQ.expectedAnswer || currentQ.explanation,
+            explanation: currentQ.explanation,
+            studentAnswer: trimmed,
+          }),
+        });
+
+        let graded: { status: 'correct' | 'partial' | 'wrong'; score: 1 | 0.5 | 0; feedback: string };
+        if (res.ok) {
+          graded = await res.json();
+        } else {
+          graded = {
+            status: 'partial',
+            score: 0.5,
+            feedback: 'Non è stato possibile valutare automaticamente la risposta in questo momento. Confrontala con la risposta modello qui sotto.',
+          };
+        }
+
+        setCurrentOpenGrade(graded);
+        answerRecord = {
+          questionIndex: currentQuestionIndex,
+          questionType: 'open',
+          questionText: currentQ.question,
+          selectedOption: -1,
+          correctOption: -1,
+          userAnswerText: trimmed,
+          expectedAnswer: currentQ.expectedAnswer || currentQ.explanation,
+          openStatus: graded.status,
+          pointsEarned: graded.score,
+          isCorrect: graded.status === 'correct',
+          explanation: graded.feedback,
+          usedHint: !!usedHintQuestions[currentQuestionIndex],
+        };
+      } catch (err) {
+        console.error('Error grading open answer:', err);
+        const fallbackGrade = {
+          status: 'partial' as const,
+          score: 0.5 as const,
+          feedback: 'Errore di rete nella correzione automatica. Confronta la tua risposta con quella modello qui sotto.',
+        };
+        setCurrentOpenGrade(fallbackGrade);
+        answerRecord = {
+          questionIndex: currentQuestionIndex,
+          questionType: 'open',
+          questionText: currentQ.question,
+          selectedOption: -1,
+          correctOption: -1,
+          userAnswerText: trimmed,
+          expectedAnswer: currentQ.expectedAnswer || currentQ.explanation,
+          openStatus: 'partial',
+          pointsEarned: 0.5,
+          isCorrect: false,
+          explanation: fallbackGrade.feedback,
+          usedHint: !!usedHintQuestions[currentQuestionIndex],
+        };
+      } finally {
+        setIsGradingOpen(false);
+      }
+    } else {
+      if (selectedOption === null) return;
+      const isCorrect = selectedOption === currentQ.correctOptionIndex;
+
+      answerRecord = {
+        questionIndex: currentQuestionIndex,
+        questionType: 'multiple_choice',
+        questionText: currentQ.question,
+        selectedOption,
+        correctOption: currentQ.correctOptionIndex,
+        pointsEarned: isCorrect ? 1 : 0,
+        isCorrect,
+        explanation: currentQ.explanation,
+        usedHint: !!usedHintQuestions[currentQuestionIndex],
+      };
+    }
 
     const nextAnswers = [...userAnswers, answerRecord];
     setUserAnswers(nextAnswers);
@@ -362,15 +462,15 @@ export function QuizModal({
 
     // If last question, finish and save
     if (currentQuestionIndex === questions.length - 1) {
-      const totalCorrect = nextAnswers.filter((a) => a.isCorrect).length;
-      const calculatedGrade = Math.round((totalCorrect / questions.length) * 10);
+      const totalPoints = getTotalEarnedPoints(nextAnswers);
+      const calculatedGrade = Math.round((totalPoints / questions.length) * 10);
       setFinalGrade(calculatedGrade);
 
       if (calculatedGrade >= 7) {
         fireCelebrationConfetti();
       }
 
-      saveQuizResultToCloud(totalCorrect, calculatedGrade, nextAnswers);
+      saveQuizResultToCloud(totalPoints, calculatedGrade, nextAnswers);
     }
   };
 
@@ -378,6 +478,8 @@ export function QuizModal({
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
       setSelectedOption(null);
+      setOpenAnswerText('');
+      setCurrentOpenGrade(null);
       setIsAnswerConfirmed(false);
       setShowHint(false);
     } else {
@@ -451,10 +553,22 @@ export function QuizModal({
           .filter((a) => !a.isCorrect)
           .map((a) => {
             const origQ = questions[a.questionIndex];
+            const selectedText =
+              a.questionType === 'open'
+                ? a.userAnswerText
+                : origQ && a.selectedOption !== null && origQ.options[a.selectedOption]
+                ? origQ.options[a.selectedOption]
+                : undefined;
+            const correctText =
+              a.questionType === 'open'
+                ? a.expectedAnswer || origQ?.expectedAnswer
+                : origQ && a.correctOption !== null && origQ.options[a.correctOption]
+                ? origQ.options[a.correctOption]
+                : undefined;
             return {
               questionText: a.questionText,
-              selectedOptionText: origQ && a.selectedOption !== null && origQ.options[a.selectedOption] ? origQ.options[a.selectedOption] : undefined,
-              correctOptionText: origQ && a.correctOption !== null && origQ.options[a.correctOption] ? origQ.options[a.correctOption] : undefined,
+              selectedOptionText: selectedText,
+              correctOptionText: correctText,
               explanation: a.explanation,
             };
           });
@@ -676,8 +790,8 @@ export function QuizModal({
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                   {[
-                    { count: 20, label: 'Standard (20)' },
-                    { count: 30, label: 'Approfondito (30)' },
+                    { count: 20, label: 'Standard (14 chiuse + 6 aperte)' },
+                    { count: 30, label: 'Approfondito (21 chiuse + 9 aperte)' },
                   ].map((opt) => (
                     <button
                       key={opt.count}
@@ -926,7 +1040,18 @@ export function QuizModal({
               {/* Progress bar */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-                  <span>Domanda {currentQuestionIndex + 1} di {questions.length}</span>
+                  <div className="flex items-center gap-2">
+                    <span>Domanda {currentQuestionIndex + 1} di {questions.length}</span>
+                    {currentQ.type === 'open' ? (
+                      <span className="px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-[10px] font-bold">
+                        ✍️ Risposta aperta
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[10px] font-bold">
+                        Scelta multipla
+                      </span>
+                    )}
+                  </div>
                   <span>{Math.round(progressPercent)}% completato</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -973,53 +1098,111 @@ export function QuizModal({
                 )}
               </div>
 
-              {/* Options */}
-              <div className="space-y-2.5">
-                {currentQ.options.map((option, idx) => {
-                  const isSelected = selectedOption === idx;
-                  const isCorrect = idx === currentQ.correctOptionIndex;
-                  let optionStyle = 'border-slate-200/80 dark:border-slate-800 hover:border-sky-300 dark:hover:border-sky-700 bg-white dark:bg-slate-900';
-
-                  if (isAnswerConfirmed) {
-                    if (isCorrect) {
-                      optionStyle = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
-                    } else if (isSelected && !isCorrect) {
-                      optionStyle = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
-                    } else {
-                      optionStyle = 'opacity-40 border-slate-200 dark:border-slate-800';
+              {/* Options (Multiple Choice) OR Open Text Area */}
+              {currentQ.type === 'open' ? (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    {subject === 'matematica'
+                      ? 'Scrivi la regola/definizione a parole oppure il risultato numerico:'
+                      : 'Scrivi qui la tua risposta con parole tue (1–2 frasi chiare):'}
+                  </label>
+                  <textarea
+                    value={openAnswerText}
+                    onChange={(e) => setOpenAnswerText(e.target.value)}
+                    disabled={isAnswerConfirmed || isGradingOpen}
+                    rows={3}
+                    placeholder={
+                      subject === 'matematica'
+                        ? 'Es. 12 oppure enuncia la regola a parole...'
+                        : 'Scrivi la tua risposta qui...'
                     }
-                  } else if (isSelected) {
-                    optionStyle = 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 ring-2 ring-sky-500/20';
-                  }
+                    className="w-full p-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-violet-500 disabled:opacity-75 resize-none leading-relaxed"
+                  />
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {currentQ.options.map((option, idx) => {
+                    const isSelected = selectedOption === idx;
+                    const isCorrect = idx === currentQ.correctOptionIndex;
+                    let optionStyle = 'border-slate-200/80 dark:border-slate-800 hover:border-sky-300 dark:hover:border-sky-700 bg-white dark:bg-slate-900';
 
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      disabled={isAnswerConfirmed}
-                      onClick={() => setSelectedOption(idx)}
-                      className={`w-full p-3.5 rounded-2xl border text-left text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-3 cursor-pointer ${optionStyle}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
-                          {String.fromCharCode(65 + idx)}
-                        </span>
-                        <span>{option}</span>
-                      </div>
+                    if (isAnswerConfirmed) {
+                      if (isCorrect) {
+                        optionStyle = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
+                      } else if (isSelected && !isCorrect) {
+                        optionStyle = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+                      } else {
+                        optionStyle = 'opacity-40 border-slate-200 dark:border-slate-800';
+                      }
+                    } else if (isSelected) {
+                      optionStyle = 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 ring-2 ring-sky-500/20';
+                    }
 
-                      {isAnswerConfirmed && isCorrect && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                      )}
-                      {isAnswerConfirmed && isSelected && !isCorrect && (
-                        <XCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={isAnswerConfirmed}
+                        onClick={() => setSelectedOption(idx)}
+                        className={`w-full p-3.5 rounded-2xl border text-left text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-3 cursor-pointer ${optionStyle}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
+                            {String.fromCharCode(65 + idx)}
+                          </span>
+                          <span>{option}</span>
+                        </div>
+
+                        {isAnswerConfirmed && isCorrect && (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                        )}
+                        {isAnswerConfirmed && isSelected && !isCorrect && (
+                          <XCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Explanation after confirmation */}
-              {isAnswerConfirmed && (
+              {isAnswerConfirmed && currentQ.type === 'open' && currentOpenGrade && (
+                <div className={`p-4 rounded-2xl border text-xs sm:text-sm animate-in fade-in duration-200 space-y-2 ${
+                  currentOpenGrade.status === 'correct'
+                    ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                    : currentOpenGrade.status === 'partial'
+                    ? 'bg-amber-50/70 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                    : 'bg-rose-50/70 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+                }`}>
+                  <div className="font-bold flex items-center gap-1.5">
+                    {currentOpenGrade.status === 'correct' ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <span>Risposta esatta! (+1 punto)</span>
+                      </>
+                    ) : currentOpenGrade.status === 'partial' ? (
+                      <>
+                        <Lightbulb className="w-4 h-4 text-amber-600" />
+                        <span>Quasi! Risposta parzialmente corretta (+0,5 punti)</span>
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-4 h-4 text-rose-600" />
+                        <span>Risposta non corretta (0 punti)</span>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-xs leading-relaxed opacity-95">{currentOpenGrade.feedback}</p>
+                  {currentQ.expectedAnswer && (
+                    <div className="pt-2 border-t border-current/15 text-xs">
+                      <span className="font-bold">Risposta modello: </span>
+                      <span className="opacity-90">{currentQ.expectedAnswer}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {isAnswerConfirmed && currentQ.type !== 'open' && (
                 <div className={`p-4 rounded-2xl border text-xs sm:text-sm animate-in fade-in duration-200 space-y-1.5 ${
                   selectedOption === currentQ.correctOptionIndex
                     ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
@@ -1047,11 +1230,22 @@ export function QuizModal({
                 {!isAnswerConfirmed ? (
                   <button
                     type="button"
-                    disabled={selectedOption === null}
+                    disabled={
+                      currentQ.type === 'open'
+                        ? !openAnswerText.trim() || isGradingOpen
+                        : selectedOption === null
+                    }
                     onClick={handleConfirmAnswer}
-                    className="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    Conferma Risposta
+                    {isGradingOpen ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Socrate sta valutando la tua risposta...</span>
+                      </>
+                    ) : (
+                      <span>Conferma Risposta</span>
+                    )}
                   </button>
                 ) : (
                   <button
@@ -1110,14 +1304,14 @@ export function QuizModal({
                   </div>
                 </div>
 
-                {/* Risposte Esatte vs Totale Domande */}
+                {/* Punteggio Totale vs Precisione */}
                 <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-around text-center">
                   <div>
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
-                      Risposte Esatte
+                      Punteggio Ottenuto
                     </span>
                     <span className="text-sm font-black text-slate-800 dark:text-slate-100">
-                      {userAnswers.filter((a) => a.isCorrect).length} su {questions.length} domande
+                      {getTotalEarnedPoints(userAnswers)} su {questions.length} pt
                     </span>
                   </div>
                   <div className="w-px h-7 bg-slate-200 dark:bg-slate-700" />
@@ -1126,7 +1320,7 @@ export function QuizModal({
                       Precisione
                     </span>
                     <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
-                      {Math.round((userAnswers.filter((a) => a.isCorrect).length / questions.length) * 100)}%
+                      {Math.round((getTotalEarnedPoints(userAnswers) / questions.length) * 100)}%
                     </span>
                   </div>
                 </div>
@@ -1144,12 +1338,19 @@ export function QuizModal({
                       className={`p-3 rounded-xl border text-xs flex items-start justify-between gap-3 ${
                         ans.isCorrect
                           ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+                          : ans.openStatus === 'partial'
+                          ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
                           : 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
                       }`}
                     >
                       <div className="space-y-1 min-w-0">
-                        <div className="font-semibold truncate flex items-center gap-1.5 flex-wrap">
+                        <div className="font-semibold flex items-center gap-1.5 flex-wrap">
                           <span>{i + 1}. {ans.questionText}</span>
+                          {ans.questionType === 'open' && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
+                              Aperta
+                            </span>
+                          )}
                           {ans.usedHint && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-100/80 dark:bg-amber-950/60 px-1.5 py-0.5 rounded-md border border-amber-300/60 dark:border-amber-800/50 flex-shrink-0">
                               <Lightbulb className="w-2.5 h-2.5 text-amber-500" />
@@ -1157,10 +1358,17 @@ export function QuizModal({
                             </span>
                           )}
                         </div>
+                        {ans.questionType === 'open' && ans.userAnswerText && (
+                          <p className="text-[11px] opacity-90">
+                            <strong>La tua risposta:</strong> {ans.userAnswerText}
+                          </p>
+                        )}
                         <p className="text-[11px] opacity-80">{ans.explanation}</p>
                       </div>
                       {ans.isCorrect ? (
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                      ) : ans.openStatus === 'partial' ? (
+                        <Lightbulb className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                       ) : (
                         <XCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
                       )}

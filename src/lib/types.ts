@@ -73,18 +73,25 @@ export interface ChatSessionSummary {
 
 export interface QuizQuestion {
   id: string;
+  type?: 'multiple_choice' | 'open';
   question: string;
   options: string[];
   correctOptionIndex: number;
+  expectedAnswer?: string;
   explanation: string;
   hint?: string;
 }
 
 export interface QuizAnswer {
   questionIndex: number;
+  questionType?: 'multiple_choice' | 'open';
   questionText: string;
   selectedOption: number;
   correctOption: number;
+  userAnswerText?: string;
+  expectedAnswer?: string;
+  openStatus?: 'correct' | 'partial' | 'wrong';
+  pointsEarned?: number;
   isCorrect: boolean;
   explanation: string;
   usedHint?: boolean;

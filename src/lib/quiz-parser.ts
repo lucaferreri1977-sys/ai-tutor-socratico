@@ -44,8 +44,22 @@ export function parseQuizJson<T>(rawText: string): T {
 
 export function shuffleQuizOptions(questions: QuizQuestion[]): QuizQuestion[] {
   return questions.map((q, qIdx) => {
-    if (!Array.isArray(q.options) || q.options.length <= 1) {
-      return q;
+    const isOpen =
+      q.type === 'open' ||
+      (!Array.isArray(q.options) || q.options.length <= 1);
+
+    if (isOpen) {
+      return {
+        ...q,
+        id: q.id || `q-${qIdx + 1}`,
+        type: 'open' as const,
+        options: [],
+        correctOptionIndex: -1,
+        expectedAnswer: typeof q.expectedAnswer === 'string' && q.expectedAnswer.trim()
+          ? q.expectedAnswer.trim()
+          : q.explanation,
+        hint: typeof q.hint === 'string' && q.hint.trim() ? q.hint.trim() : undefined,
+      };
     }
 
     const rawCorrectIndex =
@@ -71,6 +85,7 @@ export function shuffleQuizOptions(questions: QuizQuestion[]): QuizQuestion[] {
     return {
       ...q,
       id: q.id || `q-${qIdx + 1}`,
+      type: 'multiple_choice' as const,
       options: shuffledOptions,
       correctOptionIndex: newCorrectIndex !== -1 ? newCorrectIndex : 0,
       hint: typeof q.hint === 'string' && q.hint.trim() ? q.hint.trim() : undefined,
