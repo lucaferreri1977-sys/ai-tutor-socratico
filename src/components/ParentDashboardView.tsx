@@ -17,6 +17,7 @@ import {
   Sparkles,
   TrendingUp,
   Clock,
+  Mail,
 } from 'lucide-react';
 import { MathMarkdown } from './MathMarkdown';
 import { formatDateTime } from '@/lib/date-utils';
@@ -27,10 +28,13 @@ interface ParentDashboardViewProps {
 }
 
 export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardViewProps) {
-  const [activeTab, setActiveTab] = useState<'stats' | 'quizzes' | 'sessions'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'quizzes' | 'sessions' | 'waitlist'>('stats');
   const [selectedStudentFilter, setSelectedStudentFilter] = useState<'all' | 'alessio' | 'mattia'>('all');
   const [analytics, setAnalytics] = useState<any>(null);
   const [quizzes, setQuizzes] = useState<QuizTestRecord[]>([]);
+  const [waitlistLeads, setWaitlistLeads] = useState<
+    Array<{ id: string; email: string; schoolLevel: string; source: string; createdAt: string }>
+  >([]);
   const [loading, setLoading] = useState(true);
   const [viewingQuiz, setViewingQuiz] = useState<QuizTestRecord | null>(null);
   const [viewingSession, setViewingSession] = useState<any | null>(null);
@@ -41,7 +45,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [analyticsRes, quizRes] = await Promise.all([
+        const [analyticsRes, quizRes, waitlistRes] = await Promise.all([
           fetch('/api/parent/analytics', {
             headers: {
               'x-user-auth': currentUser.token,
@@ -49,6 +53,12 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
             },
           }),
           fetch('/api/quiz', {
+            headers: {
+              'x-user-auth': currentUser.token,
+              'x-family-pin': currentUser.token,
+            },
+          }),
+          fetch('/api/waitlist', {
             headers: {
               'x-user-auth': currentUser.token,
               'x-family-pin': currentUser.token,
@@ -64,6 +74,11 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
         if (quizRes.ok) {
           const data = await quizRes.json();
           if (data.quizzes) setQuizzes(data.quizzes);
+        }
+
+        if (waitlistRes.ok) {
+          const data = await waitlistRes.json();
+          if (Array.isArray(data.leads)) setWaitlistLeads(data.leads);
         }
       } catch (err) {
         console.error('Failed to fetch parent dashboard data:', err);
@@ -414,6 +429,19 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Trascrizioni ({filteredSessions.length})</span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('waitlist')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'waitlist'
+                      ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 font-bold'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Lista d&apos;Attesa ({waitlistLeads.length})</span>
+                </button>
               </div>
             </div>
 
@@ -722,6 +750,60 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                           </div>
                         );
                       })
+                    )}
+                  </div>
+                )}
+
+                {/* TAB 4: WAITLIST LEADS (socratetutor.it) */}
+                {activeTab === 'waitlist' && (
+                  <div className="space-y-3 animate-in fade-in duration-150">
+                    <div className="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 flex items-center justify-between gap-4">
+                      <div>
+                        <h3 className="text-sm font-extrabold text-sky-900 dark:text-sky-200">
+                          Iscritti alla Lista d&apos;Attesa (socratetutor.it)
+                        </h3>
+                        <p className="text-xs text-sky-700 dark:text-sky-300">
+                          Genitori e tutor che hanno lasciato la propria email per provare Socrate gratis.
+                        </p>
+                      </div>
+                      <span className="text-2xl font-black text-sky-600 dark:text-sky-400">
+                        {waitlistLeads.length}
+                      </span>
+                    </div>
+
+                    {waitlistLeads.length === 0 ? (
+                      <div className="text-center py-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                        Nessun iscritto ancora. Appena attivi la campagna o condividi il link, gli iscritti appariranno qui in tempo reale!
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {waitlistLeads.map((lead) => (
+                          <div
+                            key={lead.id}
+                            className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="space-y-0.5">
+                              <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
+                                {lead.email}
+                              </div>
+                              <div className="flex items-center gap-2 text-slate-500 flex-wrap">
+                                <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">
+                                  {lead.schoolLevel}
+                                </span>
+                                {lead.source && lead.source !== 'direct' && (
+                                  <span className="text-[11px] text-slate-400">
+                                    Fonte: {lead.source}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {lead.createdAt ? formatDateTime(lead.createdAt) : '—'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                 )}

@@ -1,0 +1,622 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import {
+  ShieldCheck,
+  BookOpen,
+  Network,
+  LayoutGrid,
+  CheckCircle2,
+  XCircle,
+  Sparkles,
+  ArrowRight,
+  GraduationCap,
+  FileCheck2,
+  BarChart3,
+  Lock,
+  Loader2,
+  ChevronDown,
+} from 'lucide-react';
+
+const SCHOOL_OPTIONS = [
+  'Scuola Media (1ª - 3ª)',
+  'Scuola Superiore',
+  'Supporto DSA / BES',
+  'Doposcuola / Tutor',
+];
+
+const FAQS = [
+  {
+    q: 'Come faccio a essere sicuro che Socrate non faccia i compiti al posto di mio figlio?',
+    a: 'Socrate è programmato con una regola didattica rigorosa: rifiuta sempre di fornire soluzioni pronte, calcoli finali o temi svolti. Quando tuo figlio carica un esercizio, Socrate lo guida un micro-passaggio alla volta con domande mirate finché non arriva al risultato con la propria testa.',
+  },
+  {
+    q: 'Funziona davvero con i libri di testo cartacei di mio figlio?',
+    a: 'Sì! Basta fotografare le pagine del libro o caricare un PDF unico fino a 50 MB (anche 20–30 pagine di un intero capitolo). Socrate legge ogni singola pagina, mostra la verifica di copertura ("20 pagine su 20 analizzate") e basa riassunti, mappe, infografiche e verifiche fedelmente sul libro adottato dal professore.',
+  },
+  {
+    q: 'È utile anche per ragazzi con DSA o BES?',
+    a: 'Moltissimo. In un clic trasforma capitoli lunghi e fitti di testo in Mappe Mentali vettoriali a raggiera (1 pagina A4 orizzontale ad alto contrasto), Infografiche illustrate e dispense ordinate con parole chiave evidenziate — strumenti compensativi ideali per lo studio quotidiano.',
+  },
+  {
+    q: 'Come funzionano le verifiche simulate?',
+    a: 'Ogni verifica è in modalità mista (70% domande a scelta multipla + 30% domande a risposta aperta breve) per allenare sia il riconoscimento sia la capacità di spiegare a parole proprie. Socrate corregge le risposte aperte in tempo reale, assegna un voto in decimi e crea un Mini-Test di Rivincita mirato solo sugli errori.',
+  },
+  {
+    q: 'Quanto costa dopo i 7 giorni di prova gratuita?',
+    a: 'L’accesso anticipato per le famiglie prevede 7 giorni gratuiti senza carta di credito, poi 7,90 €/mese tutto incluso (tutte le materie, PDF illimitati e Pannello Genitori), disdicibile in qualsiasi momento con un clic. Meno di mezz’ora di ripetizioni private.',
+  },
+];
+
+export function LandingPage() {
+  const [email, setEmail] = useState('');
+  const [schoolLevel, setSchoolLevel] = useState(SCHOOL_OPTIONS[0]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitResult, setSubmitResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [hasExistingSession, setHasExistingSession] = useState(false);
+  const [utmSource, setUtmSource] = useState('direct');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('socrate_user');
+      if (saved) setHasExistingSession(true);
+      const params = new URLSearchParams(window.location.search);
+      const src = params.get('utm_source') || params.get('ref') || document.referrer || 'direct';
+      if (src) setUtmSource(src.slice(0, 120));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || submitting) return;
+
+    setSubmitting(true);
+    setSubmitResult(null);
+
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim(),
+          schoolLevel,
+          source: utmSource,
+        }),
+      });
+
+      const data = (await res.json()) as { message?: string; error?: string };
+      if (res.ok) {
+        setSubmitResult({
+          ok: true,
+          message:
+            data.message ||
+            'Iscrizione confermata! Riceverai l’invito prioritario con 7 giorni di prova gratuita.',
+        });
+        setEmail('');
+      } else {
+        setSubmitResult({
+          ok: false,
+          message: data.error || 'Controlla l’indirizzo email e riprova.',
+        });
+      }
+    } catch {
+      setSubmitResult({
+        ok: false,
+        message: 'Errore di connessione. Riprova tra un istante.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      {/* NAVBAR */}
+      <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
+              🦉
+            </div>
+            <div className="leading-tight">
+              <span className="font-black text-lg tracking-tight text-slate-900 dark:text-white block">
+                Socrate
+              </span>
+              <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 block -mt-0.5">
+                Il tuo tutor AI per lo studio
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            <a href="#perche-socrate" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              Perché Socrate
+            </a>
+            <a href="#funzioni" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              Funzionalità
+            </a>
+            <a href="#lista-attesa" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              Prezzi
+            </a>
+            <a href="#faq" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              Domande frequenti
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/app"
+              className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
+            >
+              {hasExistingSession ? 'Vai all’App →' : 'Accedi'}
+            </Link>
+            <a
+              href="#lista-attesa"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all"
+            >
+              <span>Prova Gratis</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden pt-12 pb-16 sm:pt-18 sm:pb-24">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-100/70 via-slate-50 to-slate-50 dark:from-sky-950/40 dark:via-slate-950 dark:to-slate-950" />
+
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Copy */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-xs font-bold">
+              <span>🦉</span>
+              <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+              L&apos;Intelligenza Artificiale per studiare,{' '}
+              <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">
+                senza mai copiare i compiti.
+              </span>
+            </h1>
+
+            {/* Authentic Founder Quote */}
+            <blockquote className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-sky-500 shadow-sm text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+              &ldquo;Ho creato <strong>Socrate</strong> perché volevo permettere ai miei figli di usare l&apos;AI per studiare meglio, ma con la sicurezza che <strong>non avessero mai le risposte pronte</strong> — evitando compiti copiati e incollati e veri buchi nell&apos;apprendimento.&rdquo;
+            </blockquote>
+
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              Con Socrate l&apos;AI guida tuo figlio passo passo con il <strong>metodo socratico</strong> e trasforma le pagine del suo vero libro scolastico in <strong>Riassunti PDF</strong>, <strong>Mappe Mentali</strong>, <strong>Infografiche illustrate</strong> e <strong>Verifiche simulate</strong> — tutto sotto il tuo controllo.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <a
+                href="#lista-attesa"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Richiedi 7 giorni gratis</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href="#funzioni"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-sm border border-slate-200 dark:border-slate-800 transition-colors"
+              >
+                Scopri come funziona
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                Zero risposte copiate
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                Nessuna carta richiesta per la prova
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                Pannello Genitori incluso
+              </span>
+            </div>
+          </div>
+
+          {/* Right Interactive Product Showcase Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-lg">
+                    🦉
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-slate-900 dark:text-white">Socrate • Aula Studio</div>
+                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                      ● Metodo Socratico attivo
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                  Anti-copia
+                </span>
+              </div>
+
+              {/* Simulated Socratic Chat */}
+              <div className="space-y-3 text-xs sm:text-sm">
+                <div className="ml-auto max-w-[85%] p-3 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium">
+                  Mi risolvi questa equazione veloce? Non ho tempo: 3x + 5 = 20
+                </div>
+                <div className="max-w-[92%] p-3.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1.5">
+                  <p className="font-semibold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
+                  <p className="leading-relaxed">
+                    Non ti do il risultato pronto, ma la risolviamo in 30 secondi insieme! Per lasciare <strong>3x</strong> da solo a sinistra, cosa dobbiamo fare con quel <strong>+5</strong>?
+                  </p>
+                </div>
+              </div>
+
+              {/* Generated Study Assets Preview Strip */}
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <span>DAL PDF DEL LIBRO (20 PAGINE)</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">✓ 20/20 analizzate</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-center space-y-1">
+                    <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400 mx-auto" />
+                    <div className="text-[11px] font-bold text-slate-800 dark:text-slate-200">Riassunto</div>
+                    <div className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">PDF A4</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-center space-y-1">
+                    <Network className="w-4 h-4 text-indigo-600 dark:text-indigo-400 mx-auto" />
+                    <div className="text-[11px] font-bold text-slate-800 dark:text-slate-200">Mappa</div>
+                    <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">A raggiera</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-center space-y-1">
+                    <LayoutGrid className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mx-auto" />
+                    <div className="text-[11px] font-bold text-slate-800 dark:text-slate-200">Infografica</div>
+                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Poster AI</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* COMPARISON: CHATGPT vs SOCRATE */}
+      <section id="perche-socrate" className="py-16 sm:py-20 bg-white dark:bg-slate-900/50 border-y border-slate-200/80 dark:border-slate-800">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              Il problema reale di oggi
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
+              Perché ChatGPT da solo non basta per la scuola
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              L&apos;Intelligenza Artificiale è uno strumento straordinario, ma lasciata senza regole trasforma i compiti in un semplice copia-e-incolla.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* ChatGPT Card */}
+            <div className="p-6 sm:p-7 rounded-3xl bg-rose-50/50 dark:bg-rose-950/20 border-2 border-rose-200/80 dark:border-rose-900/60 space-y-4">
+              <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-400 font-extrabold text-base">
+                <XCircle className="w-5 h-5" />
+                <span>AI generiche (es. ChatGPT)</span>
+              </div>
+              <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+                <li className="flex items-start gap-2.5">
+                  <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
+                  <span>Danno subito l&apos;esercizio risolto o il tema già pronto da copiare.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
+                  <span>Il giorno della verifica in classe il ragazzo si blocca perché non ha capito il metodo.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
+                  <span>Nessun blocco alle distrazioni: basta una domanda per finire a parlare di videogiochi.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
+                  <span>Il genitore non sa cosa ha studiato il figlio né dove fa più fatica.</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Socrate Card */}
+            <div className="p-6 sm:p-7 rounded-3xl bg-emerald-50/60 dark:bg-emerald-950/20 border-2 border-emerald-300 dark:border-emerald-800 space-y-4 shadow-sm">
+              <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 font-extrabold text-base">
+                <CheckCircle2 className="w-5 h-5" />
+                <span>Socrate — Tutor AI Socratico</span>
+              </div>
+              <ul className="space-y-3 text-sm text-slate-800 dark:text-slate-200">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span><strong>Politica Zero-Soluzioni:</strong> guida con domande mirate un passo alla volta fino al risultato.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span><strong>Studio sul vero libro:</strong> crea Riassunti PDF, Mappe Mentali A4 e Infografiche da foto o PDF fino a 50 MB.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span><strong>Verifiche Miste + Rivincita:</strong> allena con domande chiuse e aperte corrette dall&apos;AI per arrivare pronto all&apos;interrogazione.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span><strong>Pannello Genitori protetto da PIN:</strong> monitori materie, voti, risposte scritte e lacune recuperate.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4 CORE FEATURES */}
+      <section id="funzioni" className="py-16 sm:py-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              Tutto in un&apos;unica aula studio protetta
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
+              Dal libro cartaceo alla preparazione completa in 2 minuti
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <FileCheck2 className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Riassunti PDF con verifica di copertura pagine
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Carica fino a 50 MB di foto o PDF del capitolo. Socrate elenca esplicitamente tutte le pagine analizzate (<em>&ldquo;20 pagine su 20 analizzate&rdquo;</em>) e genera una dispensa PDF impaginata e pronta da stampare, con formule matematiche nitide e zero tagli.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <Network className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Mappe Mentali a raggiera e Infografiche illustrate
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Con un solo clic trasforma il capitolo in una <strong>Mappa Mentale vettoriale A4 orizzontale</strong> (ideale anche per studenti con DSA/BES) oppure in un&apos;<strong>Infografica illustrata stile poster</strong> per fissare visivamente date, schemi e collegamenti.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Verifiche Miste (chiuse + aperte) e Rivincita
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Genera simulazioni realistiche da 20 o 30 domande tratte dal libro: 70% scelta multipla + 30% <strong>risposta aperta breve</strong> valutata istantaneamente sul significato. Alla fine propone il <strong>Mini-Test di Rivincita</strong> solo sugli errori per arrivare al 10/10.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <BarChart3 className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Pannello Genitori separato e protetto da PIN
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Dal tuo pannello riservato vedi l&apos;andamento per materia, la media dei voti, le risposte scritte da tuo figlio nelle verifiche e se ha completato il ripasso delle lacune. Ambiente privo di pubblicità e distrazioni.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING + WAITLIST CTA SECTION */}
+      <section id="lista-attesa" className="py-16 sm:py-24 bg-gradient-to-b from-sky-50/80 to-indigo-50/70 dark:from-slate-900 dark:to-slate-950 border-y border-sky-200/70 dark:border-slate-800">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="rounded-3xl bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-sky-800 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+            {/* Left Pricing Info */}
+            <div className="md:col-span-5 p-6 sm:p-8 bg-gradient-to-br from-sky-600 via-indigo-600 to-violet-700 text-white flex flex-col justify-between space-y-6">
+              <div className="space-y-3">
+                <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wider">
+                  Accesso Anticipato Famiglie
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black leading-tight">
+                  7 giorni gratis, poi 7,90 €/mese
+                </h2>
+                <p className="text-xs sm:text-sm text-sky-100 leading-relaxed">
+                  Meno di mezz&apos;ora di ripetizioni private, per avere un tutor disponibile ogni pomeriggio su tutte le materie.
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 text-xs sm:text-sm text-sky-50">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <span>Tutte le materie (Medie e Superiori)</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <span>Riassunti, Mappe e Infografiche PDF</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <span>Verifiche Miste + Pannello Genitori</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <span>Nessun vincolo, disdici quando vuoi</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Right Waitlist Form */}
+            <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-5">
+              <div className="space-y-1.5">
+                <h3 className="text-xl font-black text-slate-900 dark:text-white">
+                  Prenota la tua prova gratuita
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  Stiamo aprendo Socrate alle prime famiglie italiane. Lascia la tua email per ricevere l&apos;invito prioritario con 7 giorni gratis (senza carta di credito).
+                </p>
+              </div>
+
+              {submitResult?.ok ? (
+                <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 space-y-2">
+                  <div className="flex items-center gap-2 font-extrabold text-sm">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                    <span>Sei nella lista prioritaria!</span>
+                  </div>
+                  <p className="text-xs sm:text-sm leading-relaxed">{submitResult.message}</p>
+                </div>
+              ) : (
+                <form onSubmit={handleWaitlistSubmit} className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="waitlist-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      La tua email (genitore o tutor)
+                    </label>
+                    <input
+                      id="waitlist-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="nome@esempio.it"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Per quale percorso ti interessa?
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {SCHOOL_OPTIONS.map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setSchoolLevel(opt)}
+                          className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer text-left ${
+                            schoolLevel === opt
+                              ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {submitResult && !submitResult.ok && (
+                    <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
+                      {submitResult.message}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting || !email.trim()}
+                    className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 disabled:opacity-50 text-white font-extrabold text-sm shadow-md shadow-sky-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Registrazione in corso...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Prenota i tuoi 7 giorni gratis</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+
+                  <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5 flex-shrink-0" />
+                    <span>Zero spam. Useremo la tua email solo per inviarti l&apos;invito a provare Socrate.</span>
+                  </p>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ SECTION */}
+      <section id="faq" className="py-16 sm:py-20">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="text-center space-y-2">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              Domande frequenti
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+              Tutto quello che chiedono i genitori
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-slate-900 dark:text-white cursor-pointer"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🦉</span>
+            <span className="font-bold text-slate-800 dark:text-slate-200">Socrate</span>
+            <span>• Tutor AI Socratico per la Scuola (socratetutor.it)</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              Progettato in Italia
+            </span>
+            <Link href="/app" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+              Area Riservata
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
