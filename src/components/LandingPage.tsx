@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
+import { CookieConsentBanner, openCookiePreferences } from './CookieConsentBanner';
 import {
   ShieldCheck,
   BookOpen,
@@ -102,8 +102,6 @@ const FAQS = [
   },
 ];
 
-const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID?.trim() || '';
-
 function trackClarityEvent(eventName: string) {
   if (typeof window === 'undefined') return;
   const w = window as unknown as { clarity?: (cmd: string, arg: string) => void };
@@ -117,6 +115,7 @@ function trackClarityEvent(eventName: string) {
 export function LandingPage() {
   const [email, setEmail] = useState('');
   const [schoolLevel, setSchoolLevel] = useState(SCHOOL_OPTIONS[0]);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -155,7 +154,7 @@ export function LandingPage() {
 
   const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || submitting) return;
+    if (!email.trim() || !privacyAccepted || submitting) return;
 
     setSubmitting(true);
     setSubmitResult(null);
@@ -168,6 +167,7 @@ export function LandingPage() {
           email: email.trim(),
           schoolLevel,
           source: utmSource,
+          privacyAccepted: true,
         }),
       });
 
@@ -199,12 +199,8 @@ export function LandingPage() {
 
   return (
     <div id="top" className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      {/* Microsoft Clarity — attivo SOLO sulla landing pubblica (mai in /app per privacy studenti) */}
-      {CLARITY_ID && (
-        <Script id="microsoft-clarity" strategy="afterInteractive">
-          {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${CLARITY_ID}");`}
-        </Script>
-      )}
+      {/* Cookie Banner conforme al Garante Privacy (carica Microsoft Clarity SOLO previo consenso) */}
+      <CookieConsentBanner />
       {/* NAVBAR */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -726,6 +722,28 @@ export function LandingPage() {
                     </div>
                   </div>
 
+                  {/* Explicit GDPR Consent Checkbox (not pre-checked) */}
+                  <label className="flex items-start gap-2.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={privacyAccepted}
+                      onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                      className="mt-0.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500 flex-shrink-0"
+                    />
+                    <span>
+                      Dichiaro di essere maggiorenne, di aver letto l&apos;
+                      <Link href="/privacy" className="text-sky-600 dark:text-sky-400 underline font-semibold">
+                        Informativa Privacy
+                      </Link>{' '}
+                      e i{' '}
+                      <Link href="/termini" className="text-sky-600 dark:text-sky-400 underline font-semibold">
+                        Termini d&apos;Uso
+                      </Link>
+                      , e acconsento a ricevere l&apos;invito ai 7 giorni gratuiti.
+                    </span>
+                  </label>
+
                   {submitResult && !submitResult.ok && (
                     <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
                       {submitResult.message}
@@ -734,7 +752,7 @@ export function LandingPage() {
 
                   <button
                     type="submit"
-                    disabled={submitting || !email.trim()}
+                    disabled={submitting || !email.trim() || !privacyAccepted}
                     className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 disabled:opacity-50 text-white font-extrabold text-sm shadow-md shadow-sky-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     {submitting ? (
@@ -813,7 +831,23 @@ export function LandingPage() {
             <span className="font-bold text-slate-800 dark:text-slate-200">Socrate</span>
             <span>• Tutor AI Socratico per lo Studio</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link href="/privacy" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/cookie" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              Cookie Policy
+            </Link>
+            <Link href="/termini" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              Termini d&apos;Uso
+            </Link>
+            <button
+              type="button"
+              onClick={openCookiePreferences}
+              className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+            >
+              Gestisci cookie
+            </button>
             <span className="inline-flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               Progettato in Italia

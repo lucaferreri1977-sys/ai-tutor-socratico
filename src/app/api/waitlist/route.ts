@@ -20,12 +20,20 @@ export async function POST(req: Request) {
       schoolLevel?: string;
       note?: string;
       source?: string;
+      privacyAccepted?: boolean;
     };
 
     const rawEmail = (body.email || '').trim().toLowerCase();
     if (!isValidEmail(rawEmail)) {
       return new Response(
         JSON.stringify({ error: 'Inserisci un indirizzo email valido.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (body.privacyAccepted !== true) {
+      return new Response(
+        JSON.stringify({ error: 'Per proseguire devi accettare l’Informativa Privacy.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -65,6 +73,8 @@ export async function POST(req: Request) {
       schoolLevel,
       note: note || null,
       source,
+      privacyAccepted: true,
+      privacyAcceptedAt: now,
       createdAt: now,
       updatedAt: now,
     });
