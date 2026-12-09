@@ -5,19 +5,39 @@ import type { InfographicData } from '@/components/InfographicRenderer';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-function compactCompleteLabel(text: string, maxWords = 8): string {
+const TRAILING_DANGLING_IT = new Set([
+  'a', 'ad', 'al', 'allo', 'alla', 'ai', 'agli', 'alle',
+  'da', 'dal', 'dallo', 'dalla', 'dai', 'dagli', 'dalle',
+  'di', 'del', 'dello', 'della', 'dei', 'degli', 'delle',
+  'in', 'nel', 'nello', 'nella', 'nei', 'negli', 'nelle',
+  'su', 'sul', 'sullo', 'sulla', 'sui', 'sugli', 'sulle',
+  'con', 'per', 'tra', 'fra', 'e', 'ed', 'o', 'od', 'ma', 'che',
+  'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una',
+  'priva', 'privo', 'privi', 'prive', 'senza', 'verso', 'contro',
+]);
+
+function cleanCompletePhrase(text: string, maxWords = 18): string {
   const cleaned = String(text || '')
     .replace(/\s+/g, ' ')
     .trim();
   const words = cleaned.split(' ');
   if (words.length <= maxWords) return cleaned;
-  return words.slice(0, maxWords).join(' ').replace(/[,;:\-(]+$/, '');
+
+  const sliced = words.slice(0, maxWords);
+  // Non lasciare mai preposizioni, articoli o congiunzioni appese a fine frase
+  while (
+    sliced.length > 3 &&
+    TRAILING_DANGLING_IT.has(sliced[sliced.length - 1].toLowerCase().replace(/[,;:\-(.'"]+$/, ''))
+  ) {
+    sliced.pop();
+  }
+  return sliced.join(' ').replace(/[,;:\-(]+$/, '');
 }
 
 function buildEditorialInfographicPrompt(data: InfographicData, subjectLabel?: string): string {
   const highlightsText = (data.highlights || [])
     .slice(0, 4)
-    .map((h) => `- ${compactCompleteLabel(h.label, 4)}: ${compactCompleteLabel(h.value, 5)}`)
+    .map((h) => `- ${cleanCompletePhrase(h.label, 8)}: ${cleanCompletePhrase(h.value, 10)}`)
     .join('\n');
 
   const sectionsText = (data.sections || [])
@@ -25,23 +45,23 @@ function buildEditorialInfographicPrompt(data: InfographicData, subjectLabel?: s
     .map((s, idx) => {
       const topPoints = (s.points || [])
         .slice(0, 3)
-        .map((p) => compactCompleteLabel(p, 7))
-        .join(' • ');
-      return `${idx + 1}. ${compactCompleteLabel(s.title, 6)}${s.pages ? ` (${s.pages})` : ''}: ${topPoints}`;
+        .map((p) => cleanCompletePhrase(p, 18))
+        .join(' | ');
+      return `${idx + 1}. ${cleanCompletePhrase(s.title, 10)}${s.pages ? ` (${s.pages})` : ''}: ${topPoints}`;
     })
     .join('\n');
 
   const timelineText = (data.timeline || [])
     .slice(0, 5)
-    .map((t) => `${compactCompleteLabel(t.when, 4)}: ${compactCompleteLabel(t.event, 6)}`)
+    .map((t) => `${cleanCompletePhrase(t.when, 6)}: ${cleanCompletePhrase(t.event, 14)}`)
     .join(' | ');
 
   return `Create a stunning, publication-grade EDUCATIONAL POSTER INFOGRAPHIC in Italian (16:9 widescreen landscape layout), designed in the classic modern flat-vector editorial infographic style (inspired by National Geographic / NotebookLM / vintage-modern data visualization posters).
 
 CRITICAL TYPOGRAPHY & TEXT COMPLETENESS RULES:
-- Use ONLY SHORT, COMPLETE Italian labels (2 to 6 words maximum per caption under each illustration).
-- NEVER write long paragraphs or multi-line sentences under small icons.
-- NEVER cut off, clip, or truncate any word or sentence — every single word and phrase MUST be 100% complete, spelled accurately in Italian, large enough to read effortlessly, and surrounded by clean breathing space.
+- Distill each fact below into a SHORT, GRAMMATICALLY COMPLETE Italian caption (3 to 8 words per caption under each illustration).
+- NEVER write long paragraphs or multi-line walls of text under small icons.
+- NEVER cut off, clip, or truncate any sentence mid-phrase — NEVER end a caption on a dangling preposition or article (like "di", "del", "dello", "priva di", "per", "con", "a", "da", "in"). Every single caption MUST be a complete, natural Italian thought, spelled accurately, large enough to read effortlessly, and surrounded by clean breathing space.
 - Prefer visual storytelling (illustrations, labeled diagrams, pie/bar charts, big bold numbers) over dense text.
 
 VISUAL STYLE & COMPOSITION:

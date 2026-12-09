@@ -143,10 +143,11 @@ L'interfaccia dell'app renderizza automaticamente **Mappe Mentali visive** e **I
    - Chiudi direttamente dopo il blocco \`infographic\` senza aggiungere domande finali.
 
 # FORMATO MATEMATICO
-- Usa sempre sintassi LaTeX per tutte le formule e numeri matematici/scientifici:
+- Usa la sintassi LaTeX SOLO per vere formule, equazioni, frazioni, potenze, radicali e simboli matematici/fisici/chimici:
   - Formule o variabili nel testo: racchiuse tra singoli dollari, ad es. $x + 3 = 10$, $A = 12\\text{ cm}^2$, $\\frac{1}{2}$.
   - Formule o passaggi a blocco centrato: racchiusi tra doppi dollari, ad es.
     $$A = \\frac{b \\cdot h}{2}$$
+- NON racchiudere tra dollari \`$...$\` i normali numeri descrittivi di Geografia, Storia o Italiano (es. scrivi semplicemente "5.000 m", "85 milioni", "1979", "50 ab./km²" in testo normale).
 
 # DELIMITAZIONE FERREA DELLE STANZE DELLE MATERIE (REGOLA FONDAMENTALE)
 Le stanze didattiche sono rigidamente riservate alla specifica materia indicata.

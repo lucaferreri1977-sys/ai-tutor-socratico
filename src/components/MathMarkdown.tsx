@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { Loader2, Network, LayoutGrid } from 'lucide-react';
@@ -128,7 +129,7 @@ export function MathMarkdown({ content, className = '', subjectLabel }: MathMark
         return (
           <ReactMarkdown
             key={idx}
-            remarkPlugins={[remarkMath]}
+            remarkPlugins={[remarkGfm, remarkMath]}
             rehypePlugins={[rehypeKatex]}
             components={{
               p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
@@ -147,6 +148,32 @@ export function MathMarkdown({ content, className = '', subjectLabel }: MathMark
                 <code className="bg-slate-100 dark:bg-slate-800 text-pink-600 dark:text-pink-400 px-1.5 py-0.5 rounded text-sm font-mono">
                   {children}
                 </code>
+              ),
+              table: ({ children }) => (
+                <div className="my-4 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                  <table className="w-full border-collapse text-sm text-left">{children}</table>
+                </div>
+              ),
+              thead: ({ children }) => (
+                <thead className="bg-sky-50 dark:bg-slate-800/80 text-sky-900 dark:text-sky-200">
+                  {children}
+                </thead>
+              ),
+              tbody: ({ children }) => (
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">{children}</tbody>
+              ),
+              tr: ({ children }) => (
+                <tr className="even:bg-slate-50/60 dark:even:bg-slate-800/30">{children}</tr>
+              ),
+              th: ({ children }) => (
+                <th className="px-3.5 py-2.5 font-bold border-b border-slate-200 dark:border-slate-700">
+                  {children}
+                </th>
+              ),
+              td: ({ children }) => (
+                <td className="px-3.5 py-2.5 align-top text-slate-700 dark:text-slate-200">
+                  {children}
+                </td>
               ),
             }}
           >

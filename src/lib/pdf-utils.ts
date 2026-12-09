@@ -66,13 +66,30 @@ function escapeHtml(str: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function absolutizeCssUrls(cssText: string, baseHref: string): string {
+  return cssText.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g, (match, quote, rawUrl) => {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return match;
+    }
+    try {
+      const abs = new URL(trimmed, baseHref).href;
+      return `url(${quote || '"'}${abs}${quote || '"'})`;
+    } catch {
+      return match;
+    }
+  });
+}
+
 /**
  * Estrae SOLO gli stylesheet di KaTeX (per le formule matematiche) escludendo
  * completamente gli stili Tailwind dark-mode che rovinerebbero i colori di stampa.
+ * Risolve gli URL relativi dei font KaTeX in URL assoluti per funzionare nell'iframe di stampa.
  */
 function extractKatexStylesOnly(): string {
   let katexCss = '';
   for (const sheet of Array.from(document.styleSheets)) {
+    const baseHref = sheet.href || window.location.href;
     try {
       if (sheet.href && sheet.href.toLowerCase().includes('katex')) {
         katexCss += `<link rel="stylesheet" href="${sheet.href}" />\n`;
@@ -83,7 +100,12 @@ function extractKatexStylesOnly(): string {
         for (const rule of Array.from(sheet.cssRules)) {
           const txt = rule.cssText;
           if (txt.includes('.katex') || txt.includes('KaTeX_')) {
-            matched.push(txt);
+            // Riscrive gli URL relativi dei @font-face in URL assoluti e forza font-display: swap
+            let fixed = absolutizeCssUrls(txt, baseHref);
+            if (fixed.startsWith('@font-face') && !fixed.includes('font-display')) {
+              fixed = fixed.replace(/\}\s*$/, '; font-display: swap; }');
+            }
+            matched.push(fixed);
           }
         }
         if (matched.length > 0) {
@@ -132,7 +154,7 @@ function openPrintIframe(htmlDoc: string, landscape = false): void {
   iframeDoc.write(htmlDoc);
   iframeDoc.close();
 
-  setTimeout(() => {
+  const triggerPrint = () => {
     try {
       iframe.contentWindow?.focus();
       iframe.contentWindow?.print();
@@ -143,7 +165,18 @@ function openPrintIframe(htmlDoc: string, landscape = false): void {
         }
       }, 2500);
     }
-  }, 350);
+  };
+
+  // Attende il caricamento completo dei font (inclusi i font KaTeX) con timeout di sicurezza
+  const fontsReady =
+    iframeDoc.fonts && typeof iframeDoc.fonts.ready?.then === 'function'
+      ? iframeDoc.fonts.ready
+      : Promise.resolve();
+
+  Promise.race([
+    fontsReady.then(() => new Promise((r) => setTimeout(r, 150))),
+    new Promise((r) => setTimeout(r, 1200)),
+  ]).then(triggerPrint);
 }
 
 /**
@@ -166,6 +199,7 @@ export function exportSummaryElementToPdf(element: HTMLElement, options: PdfExpo
 <html lang="it">
 <head>
   <meta charset="utf-8" />
+  <base href="${escapeHtml(window.location.origin)}/" />
   <title>${safeTitle}</title>
   ${katexStyles}
   <style>
@@ -234,10 +268,55 @@ export function exportSummaryElementToPdf(element: HTMLElement, options: PdfExpo
     }
     .summary-body .katex {
       font-size: 1.02em; line-height: 1.4; display: inline-block;
-      vertical-align: middle; padding: 2px 1px; color: #0f172a;
+      vertical-align: baseline; padding: 1px 1px; color: #0f172a !important;
+      font-family: KaTeX_Main, "Times New Roman", Georgia, serif;
+    }
+    .summary-body .katex * { color: #0f172a !important; }
+    .summary-body .katex-mathml {
+      position: absolute !important;
+      clip: rect(1px, 1px, 1px, 1px) !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      border: 0 !important;
     }
     .summary-body .katex-display { display: block; margin: 10px 0; text-align: center; }
     .summary-body .katex .mfrac { margin: 0 2px; vertical-align: middle; }
+
+    .summary-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .summary-body thead {
+      background: #e0f2fe !important;
+      color: #0c4a6e !important;
+    }
+    .summary-body th {
+      text-align: left;
+      font-weight: 800;
+      color: #0c4a6e !important;
+      padding: 8px 10px;
+      border: 1px solid #bae6fd;
+    }
+    .summary-body td {
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      color: #1e293b !important;
+      vertical-align: top;
+    }
+    .summary-body tbody tr:nth-child(even) {
+      background: #f8fafc !important;
+    }
+    .summary-body tr {
+      break-inside: avoid;
+    }
 
     .doc-footer {
       margin-top: 22px; padding-top: 8px; border-top: 1px solid #e2e8f0;
