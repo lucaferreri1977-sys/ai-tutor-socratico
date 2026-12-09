@@ -114,11 +114,18 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div id="top" className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* NAVBAR */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-2.5 group cursor-pointer"
+          >
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
               🦉
             </div>
@@ -130,7 +137,7 @@ export function LandingPage() {
                 Il tuo tutor AI per lo studio
               </span>
             </div>
-          </Link>
+          </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
             <a href="#perche-socrate" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
@@ -604,16 +611,13 @@ export function LandingPage() {
           <div className="flex items-center gap-2">
             <span className="text-base">🦉</span>
             <span className="font-bold text-slate-800 dark:text-slate-200">Socrate</span>
-            <span>• Tutor AI Socratico per la Scuola (socratetutor.it)</span>
+            <span>• Tutor AI Socratico per lo Studio</span>
           </div>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               Progettato in Italia
             </span>
-            <Link href="/app" className="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
-              Area Riservata
-            </Link>
           </div>
         </div>
       </footer>
