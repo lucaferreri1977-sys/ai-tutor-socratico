@@ -45,7 +45,7 @@ const FAQS = [
   },
   {
     q: 'Quanto costa dopo i 7 giorni di prova gratuita?',
-    a: 'L’accesso anticipato per le famiglie prevede 7 giorni gratuiti senza carta di credito, poi 7,90 €/mese tutto incluso (tutte le materie, PDF illimitati e Pannello Genitori), disdicibile in qualsiasi momento con un clic. Meno di mezz’ora di ripetizioni private.',
+    a: 'L’accesso anticipato prevede 7 giorni gratuiti senza carta di credito, poi 9,90 €/mese per 1 studente (tutte le materie, riassunti e mappe PDF, infografiche, verifiche miste e Pannello Genitori), disdicibile in qualsiasi momento con un clic. Meno di mezz’ora di ripetizioni private.',
   },
 ];
 
@@ -431,13 +431,13 @@ export function LandingPage() {
             <div className="md:col-span-5 p-6 sm:p-8 bg-gradient-to-br from-sky-600 via-indigo-600 to-violet-700 text-white flex flex-col justify-between space-y-6">
               <div className="space-y-3">
                 <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wider">
-                  Accesso Anticipato Famiglie
+                  Accesso Anticipato • 1 Studente
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black leading-tight">
-                  7 giorni gratis, poi 7,90 €/mese
+                  7 giorni gratis, poi 9,90 €/mese
                 </h2>
                 <p className="text-xs sm:text-sm text-sky-100 leading-relaxed">
-                  Meno di mezz&apos;ora di ripetizioni private, per avere un tutor disponibile ogni pomeriggio su tutte le materie.
+                  Meno di mezz&apos;ora di ripetizioni private, per dare a tuo figlio un tutor personale disponibile ogni pomeriggio su tutte le materie.
                 </p>
               </div>
 

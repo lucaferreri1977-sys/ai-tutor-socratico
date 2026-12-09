@@ -16,7 +16,7 @@ export default function HomePage() {
           'Tutor AI italiano con metodo socratico per studenti di scuola media e superiore: guida allo studio senza fornire risposte pronte, genera Riassunti PDF, Mappe Mentali a raggiera, Infografiche illustrate e Verifiche Miste dal libro di testo con Pannello Genitori.',
         offers: {
           '@type': 'Offer',
-          price: '7.90',
+          price: '9.90',
           priceCurrency: 'EUR',
           availability: 'https://schema.org/PreOrder',
         },
