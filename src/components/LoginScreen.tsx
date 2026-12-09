@@ -29,8 +29,8 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password.trim()) {
-      setError('Inserisci la password o il PIN di accesso per continuare.');
+    if (!username.trim() || !password.trim()) {
+      setError('Inserisci sia il nome utente che la password per continuare.');
       return;
     }
 
@@ -42,7 +42,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: username.trim() || undefined,
+          username: username.trim(),
           password: password.trim(),
         }),
       });
@@ -118,6 +118,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
                   id="socrate-username"
                   type="text"
                   autoComplete="username"
+                  required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Inserisci il tuo nome utente"
@@ -177,7 +178,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
 
             <button
               type="submit"
-              disabled={loading || !password.trim()}
+              disabled={loading || !username.trim() || !password.trim()}
               className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (

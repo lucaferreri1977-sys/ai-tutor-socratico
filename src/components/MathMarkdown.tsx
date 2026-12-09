@@ -73,7 +73,7 @@ export function MathMarkdown({ content, className = '', subjectLabel }: MathMark
   const segments = useMemo(() => splitVisualBlocks(cleanContent), [cleanContent]);
 
   return (
-    <div className={`prose prose-slate dark:prose-invert max-w-none text-base leading-relaxed ${className}`}>
+    <div className={`prose prose-slate dark:prose-invert max-w-none text-base leading-relaxed break-words [overflow-wrap:anywhere] ${className}`}>
       {segments.map((seg, idx) => {
         if (seg.type === 'mindmap') {
           if (!seg.complete) {

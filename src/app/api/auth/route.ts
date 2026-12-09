@@ -19,12 +19,18 @@ export async function POST(req: Request) {
     const expectedParent = (process.env.PARENT_PIN || '1488').trim();
 
     let resolvedRole: UserRole | undefined = role;
-    if (!resolvedRole && normalizedUser) {
+    if (!resolvedRole) {
+      if (!normalizedUser) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Inserisci sia il nome utente che la password.' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
       if (normalizedUser === 'alessio') {
         resolvedRole = 'alessio';
       } else if (normalizedUser === 'mattia') {
         resolvedRole = 'mattia';
-      } else if (['genitori', 'genitore', 'parent', 'admin', 'luca'].includes(normalizedUser)) {
+      } else if (normalizedUser === 'genitori') {
         resolvedRole = 'parent';
       } else {
         // Non rivelare mai se uno username esiste o no
@@ -84,39 +90,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // Auto-detect by password if role not explicitly given
-    if (providedPassword === expectedAlessio) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          user: { role: 'alessio', name: 'Alessio', avatar: '👦', token: `token-alessio-${Date.now()}` },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (providedPassword === expectedMattia) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          user: { role: 'mattia', name: 'Mattia', avatar: '🧒', token: `token-mattia-${Date.now()}` },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (providedPassword === expectedParent) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          user: { role: 'parent', name: 'Genitori', avatar: '👨‍👩‍👦', token: `token-parent-${Date.now()}` },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-
     return new Response(
-      JSON.stringify({ success: false, error: 'Credenziali non valide.' }),
+      JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
       { status: 401, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (error) {

@@ -347,10 +347,10 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                       {isAssistant ? '🦉 Socrate (Tutor):' : `👤 ${viewingSession.studentName}:`}
                     </div>
                     {rawText ? (
-                      <div className="text-slate-800 dark:text-slate-100">
+                      <div className="text-slate-800 dark:text-slate-100 break-words [overflow-wrap:anywhere] overflow-hidden">
                         <MathMarkdown
                           content={rawText}
-                          className="text-xs sm:text-sm"
+                          className="text-xs sm:text-sm break-words [overflow-wrap:anywhere]"
                           subjectLabel={SUBJECTS[viewingSession.subject as SubjectId]?.name || viewingSession.subject}
                         />
                       </div>
