@@ -325,6 +325,15 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
             <div className="space-y-3 pt-2">
               {viewingSession.messages?.map((msg: any, idx: number) => {
                 const isAssistant = msg.role === 'assistant';
+                const rawText =
+                  typeof msg.content === 'string' && msg.content.trim()
+                    ? msg.content
+                    : Array.isArray(msg.parts)
+                    ? msg.parts
+                        .filter((p: any) => p?.type === 'text' && typeof p.text === 'string')
+                        .map((p: any) => p.text)
+                        .join('\n')
+                    : '';
                 return (
                   <div
                     key={idx}
@@ -334,12 +343,21 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                         : 'bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/50 ml-4'
                     }`}
                   >
-                    <div className="font-bold text-xs mb-1 text-slate-600 dark:text-slate-300">
+                    <div className="font-bold text-xs mb-1.5 text-slate-600 dark:text-slate-300">
                       {isAssistant ? '🦉 Socrate (Tutor):' : `👤 ${viewingSession.studentName}:`}
                     </div>
+                    {rawText ? (
+                      <div className="text-slate-800 dark:text-slate-100">
+                        <MathMarkdown
+                          content={rawText}
+                          className="text-xs sm:text-sm"
+                          subjectLabel={SUBJECTS[viewingSession.subject as SubjectId]?.name || viewingSession.subject}
+                        />
+                      </div>
+                    ) : null}
                     {(msg.imageUrl || (msg.imageUrls && msg.imageUrls.length > 0)) && (
-                      <div className="mt-2 text-xs text-sky-600 font-semibold">
-                        📷 [{(msg.imageUrls?.length || 1) > 1 ? `${msg.imageUrls?.length} foto allegate dallo studente` : 'Foto del compito caricata dallo studente'}]
+                      <div className="mt-2 text-xs text-sky-600 dark:text-sky-400 font-semibold">
+                        📷 [{(msg.imageUrls?.length || 1) > 1 ? `${msg.imageUrls?.length} allegati caricati dallo studente` : 'Allegato del compito caricato dallo studente'}]
                       </div>
                     )}
                   </div>

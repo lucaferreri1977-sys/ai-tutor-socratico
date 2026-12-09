@@ -1,61 +1,36 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UserRole, AuthSession } from '@/lib/types';
-import { Lock, ArrowLeft, Eye, EyeOff, ShieldCheck, Sparkles, KeyRound } from 'lucide-react';
+import Link from 'next/link';
+import { AuthSession } from '@/lib/types';
+import {
+  Lock,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  Sparkles,
+  User,
+  KeyRound,
+  ArrowRight,
+} from 'lucide-react';
 
 interface LoginScreenProps {
   onLoginSuccess: (session: AuthSession) => void;
 }
 
 export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
-  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [remember, setRemember] = useState(true);
 
-  const profiles = [
-    {
-      role: 'alessio' as UserRole,
-      name: 'Alessio',
-      avatar: '👦',
-      color: 'from-sky-500 to-blue-600',
-      subtitle: 'Accedi al tuo spazio studio con Socrate',
-    },
-    {
-      role: 'mattia' as UserRole,
-      name: 'Mattia',
-      avatar: '🧒',
-      color: 'from-indigo-500 to-purple-600',
-      subtitle: 'Accedi al tuo spazio studio con Socrate',
-    },
-    {
-      role: 'parent' as UserRole,
-      name: 'Genitori',
-      avatar: '👨‍👩‍👦',
-      color: 'from-amber-500 to-orange-600',
-      subtitle: 'Monitoraggio compiti e statistiche',
-    },
-  ];
-
-  const handleSelectRole = (role: UserRole) => {
-    setSelectedRole(role);
-    setPassword('');
-    setError(null);
-  };
-
-  const handleBack = () => {
-    setSelectedRole(null);
-    setPassword('');
-    setError(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedRole || !password.trim()) {
-      setError('Inserisci la password per continuare.');
+    if (!password.trim()) {
+      setError('Inserisci la password o il PIN di accesso per continuare.');
       return;
     }
 
@@ -66,7 +41,10 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
       const res = await fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: selectedRole, password: password.trim() }),
+        body: JSON.stringify({
+          username: username.trim() || undefined,
+          password: password.trim(),
+        }),
       });
 
       const data = await res.json();
@@ -76,7 +54,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
           role: data.user.role,
           name: data.user.name,
           avatar: data.user.avatar,
-          token: password.trim(), // password usata come token autenticato per le API
+          token: password.trim(),
         };
 
         if (remember) {
@@ -85,7 +63,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
 
         onLoginSuccess(session);
       } else {
-        setError(data.error || 'Password errata. Riprova!');
+        setError(data.error || 'Credenziali non valide. Controlla i dati inseriti.');
       }
     } catch {
       setError('Errore di connessione. Controlla la rete e riprova.');
@@ -94,125 +72,140 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
     }
   };
 
-  const activeProfile = profiles.find((p) => p.role === selectedRole);
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-100 via-white to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/40 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-sky-100 dark:border-slate-800 space-y-6 text-center animate-in fade-in zoom-in-95">
-        {/* Brand Socrate */}
-        <div className="space-y-2">
-          <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-sky-400 to-indigo-600 mx-auto flex items-center justify-center text-3xl shadow-lg shadow-sky-500/25 select-none">
-            🦉
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-              AI Tutor Socratico
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Impara a ragionare con Socrate
-            </p>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-sky-100 via-white to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/40 flex flex-col items-center justify-center p-4">
+      <div className="max-w-md w-full space-y-4">
+        {/* Back to Landing Page */}
+        <div className="flex justify-start">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200/80 dark:border-slate-800 shadow-xs transition-all"
+          >
+            <ArrowLeft className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            <span>Torna alla home</span>
+          </Link>
         </div>
 
-        {!selectedRole ? (
-          /* Profile Selection Cards */
-          <div className="space-y-2.5 pt-2">
-            {profiles.map((p) => (
-              <button
-                key={p.role}
-                type="button"
-                onClick={() => handleSelectRole(p.role)}
-                className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 hover:bg-sky-50/80 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-600 transition-all flex items-center gap-3.5 group cursor-pointer text-left shadow-2xs hover:scale-101"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform flex-shrink-0">
-                  {p.avatar}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-bold text-base text-slate-900 dark:text-slate-100">
-                      {p.name}
-                    </h2>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                    {p.subtitle}
-                  </p>
-                </div>
-              </button>
-            ))}
+        {/* Neutral Login Card (Zero private names exposed) */}
+        <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-sky-100 dark:border-slate-800 space-y-6 animate-in fade-in zoom-in-95">
+          {/* Brand Socrate */}
+          <div className="space-y-2 text-center">
+            <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-sky-400 to-indigo-600 mx-auto flex items-center justify-center text-3xl shadow-lg shadow-sky-500/25 select-none">
+              🦉
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                Accedi a Socrate
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Area riservata studenti e genitori
+              </p>
+            </div>
           </div>
-        ) : (
-          /* Password Input Form for Chosen Profile */
-          <div className="space-y-4 pt-1 animate-in fade-in slide-in-from-right duration-200">
-            <div className="flex items-center gap-2.5 pb-2">
-              <button
-                type="button"
-                onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold border border-slate-200/80 dark:border-slate-700 shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all cursor-pointer touch-manipulation select-none"
-                aria-label="Cambia profilo"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
-                <span>Cambia profilo</span>
-              </button>
 
-              <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 shadow-2xs">
-                <span className="text-sm sm:text-base select-none">{activeProfile?.avatar}</span>
-                <span className="font-semibold">{activeProfile?.name}</span>
+          <form onSubmit={handleSubmit} className="space-y-4 text-left">
+            {/* Username / Email */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="socrate-username"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >
+                Nome utente o Email
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="socrate-username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Inserisci il tuo nome utente"
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm text-slate-900 dark:text-slate-100 transition-all"
+                />
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Password / PIN */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="socrate-password"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >
+                Password o PIN di accesso
+              </label>
               <div className="relative">
+                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
+                  id="socrate-password"
                   type={showPassword ? 'text' : 'password'}
-                  autoFocus
+                  autoComplete="current-password"
+                  required
                   value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setError(null);
-                  }}
-                  placeholder={selectedRole === 'parent' ? 'PIN a 4 cifre' : 'La tua password'}
-                  className="w-full text-base py-3 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition-all text-slate-800 dark:text-slate-100 placeholder:text-slate-400 pr-11"
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Inserisci password o PIN"
+                  className="w-full pl-10 pr-11 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm text-slate-900 dark:text-slate-100 transition-all"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  aria-label={showPassword ? 'Nascondi password' : 'Mostra password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+            </div>
 
-              {/* Error feedback */}
-              {error && (
-                <div className="text-xs text-rose-600 dark:text-rose-400 font-medium animate-in fade-in">
-                  {error}
-                </div>
-              )}
+            {/* Remember me */}
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none pt-0.5">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+              />
+              <span>Resta connesso su questo dispositivo</span>
+            </label>
 
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={loading || !password.trim()}
-                className="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-bold text-sm transition-all shadow-md shadow-sky-600/30 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {loading ? 'Verifica in corso...' : 'Entra'}
-              </button>
-
-              {/* Remember checkbox */}
-              <div className="pt-1">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                    className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-                  />
-                  <span>Resta collegato su questo dispositivo</span>
-                </label>
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
+                <Lock className="w-4 h-4 flex-shrink-0" />
+                <span>{error}</span>
               </div>
-            </form>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || !password.trim()}
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {loading ? (
+                <span>Verifica in corso...</span>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Entra nell&apos;Aula Studio</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* CTA for new parents/visitors */}
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-center space-y-2">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Non hai ancora un account Socrate?
+            </p>
+            <Link
+              href="/#lista-attesa"
+              className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Richiedi 7 giorni di prova gratuita</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

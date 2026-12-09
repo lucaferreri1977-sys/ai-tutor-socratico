@@ -4,23 +4,42 @@ export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
   try {
-    const { role, password, pin } = (await req.json()) as {
+    const { role, username, password, pin } = (await req.json()) as {
       role?: UserRole;
+      username?: string;
       password?: string;
       pin?: string;
     };
 
     const providedPassword = (password || pin || '').trim();
+    const normalizedUser = (username || '').trim().toLowerCase();
 
     const expectedAlessio = (process.env.PASSWORD_ALESSIO || 'Alessio07!').trim();
     const expectedMattia = (process.env.PASSWORD_MATTIA || 'Mattia06!').trim();
     const expectedParent = (process.env.PARENT_PIN || '1488').trim();
 
-    // Support direct role verification
-    if (role === 'alessio') {
+    let resolvedRole: UserRole | undefined = role;
+    if (!resolvedRole && normalizedUser) {
+      if (normalizedUser === 'alessio') {
+        resolvedRole = 'alessio';
+      } else if (normalizedUser === 'mattia') {
+        resolvedRole = 'mattia';
+      } else if (['genitori', 'genitore', 'parent', 'admin', 'luca'].includes(normalizedUser)) {
+        resolvedRole = 'parent';
+      } else {
+        // Non rivelare mai se uno username esiste o no
+        return new Response(
+          JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    // Support direct role verification (messaggio generico per non esporre nomi)
+    if (resolvedRole === 'alessio') {
       if (providedPassword !== expectedAlessio) {
         return new Response(
-          JSON.stringify({ success: false, error: 'Password di Alessio non corretta. Riprova!' }),
+          JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
           { status: 401, headers: { 'Content-Type': 'application/json' } }
         );
       }
@@ -33,10 +52,10 @@ export async function POST(req: Request) {
       );
     }
 
-    if (role === 'mattia') {
+    if (resolvedRole === 'mattia') {
       if (providedPassword !== expectedMattia) {
         return new Response(
-          JSON.stringify({ success: false, error: 'Password di Mattia non corretta. Riprova!' }),
+          JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
           { status: 401, headers: { 'Content-Type': 'application/json' } }
         );
       }
@@ -49,10 +68,10 @@ export async function POST(req: Request) {
       );
     }
 
-    if (role === 'parent') {
+    if (resolvedRole === 'parent') {
       if (providedPassword !== expectedParent) {
         return new Response(
-          JSON.stringify({ success: false, error: 'PIN Genitori non corretto. Riprova!' }),
+          JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
           { status: 401, headers: { 'Content-Type': 'application/json' } }
         );
       }
