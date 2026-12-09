@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Script from 'next/script';
 import {
   ShieldCheck,
   BookOpen,
@@ -101,6 +102,18 @@ const FAQS = [
   },
 ];
 
+const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID?.trim() || '';
+
+function trackClarityEvent(eventName: string) {
+  if (typeof window === 'undefined') return;
+  const w = window as unknown as { clarity?: (cmd: string, arg: string) => void };
+  try {
+    w.clarity?.('event', eventName);
+  } catch {
+    // ignore
+  }
+}
+
 export function LandingPage() {
   const [email, setEmail] = useState('');
   const [schoolLevel, setSchoolLevel] = useState(SCHOOL_OPTIONS[0]);
@@ -167,6 +180,7 @@ export function LandingPage() {
             'Iscrizione confermata! Riceverai l’invito prioritario con 7 giorni di prova gratuita.',
         });
         setEmail('');
+        trackClarityEvent('waitlist_submit_success');
       } else {
         setSubmitResult({
           ok: false,
@@ -185,6 +199,12 @@ export function LandingPage() {
 
   return (
     <div id="top" className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      {/* Microsoft Clarity — attivo SOLO sulla landing pubblica (mai in /app per privacy studenti) */}
+      {CLARITY_ID && (
+        <Script id="microsoft-clarity" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${CLARITY_ID}");`}
+        </Script>
+      )}
       {/* NAVBAR */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -243,6 +263,7 @@ export function LandingPage() {
             </Link>
             <a
               href="#lista-attesa"
+              onClick={() => trackClarityEvent('cta_nav_click')}
               className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all"
             >
               <span>Prova Gratis</span>
@@ -283,6 +304,7 @@ export function LandingPage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
               <a
                 href="#lista-attesa"
+                onClick={() => trackClarityEvent('cta_hero_click')}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all"
               >
                 <Sparkles className="w-4 h-4" />
@@ -534,7 +556,10 @@ export function LandingPage() {
             {REAL_EXAMPLES.slice(0, 3).map((ex, idx) => (
               <div
                 key={ex.id}
-                onClick={() => setActiveExampleIdx(idx)}
+                onClick={() => {
+                  setActiveExampleIdx(idx);
+                  trackClarityEvent(`example_open_${ex.id}`);
+                }}
                 className="group cursor-pointer rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col"
               >
                 {/* Protected Preview Thumbnail */}
