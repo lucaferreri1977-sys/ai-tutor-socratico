@@ -17,7 +17,59 @@ import {
   Lock,
   Loader2,
   ChevronDown,
+  ZoomIn,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
 } from 'lucide-react';
+
+const REAL_EXAMPLES = [
+  {
+    id: 'infografica',
+    badge: 'INFOGRAFICA ILLUSTRATA',
+    title: "L'Universo e il Sistema Solare",
+    meta: 'Scienze 3ª Media • 20 pagine → 1 poster A4',
+    description:
+      'Sintesi visiva illustrata con spaccato del Sole, Big Bang, leggi di Keplero, pianeti e linea del tempo pronta per il ripasso.',
+    src: '/examples/scienze-infografica.jpg',
+    aspect: 'landscape' as const,
+    accent: 'emerald',
+  },
+  {
+    id: 'mappa',
+    badge: 'MAPPA MENTALE A RAGGIERA',
+    title: "Mappa Mentale — L'Universo",
+    meta: 'Scienze 3ª Media • 20 pagine → 1 pagina A4',
+    description:
+      'Diagramma vettoriale ad alto contrasto con 6 rami colorati e riferimento esatto alle pagine del libro (ideale anche per DSA/BES).',
+    src: '/examples/scienze-mappa-mentale.jpg',
+    aspect: 'landscape' as const,
+    accent: 'indigo',
+  },
+  {
+    id: 'riassunto-1',
+    badge: 'DISPENSA / RIASSUNTO A4',
+    title: 'Dispensa Completa — Pag. 1 di 8',
+    meta: 'Copertura verificata: 20 pagine su 20',
+    description:
+      'Indice iniziale di verifica copertura pagina per pagina e spiegazione chiara con concetti chiave evidenziati.',
+    src: '/examples/scienze-riassunto-p1.jpg',
+    aspect: 'portrait' as const,
+    accent: 'sky',
+  },
+  {
+    id: 'riassunto-6',
+    badge: 'DISPENSA / FORMULE NITIDE',
+    title: 'Dispensa Completa — Pag. 6 di 8',
+    meta: 'Leggi di Keplero e formule matematiche',
+    description:
+      'Impaginazione editoriale pronta per la stampa con formule matematiche e fisiche perfettamente formattate.',
+    src: '/examples/scienze-riassunto-p6.jpg',
+    aspect: 'portrait' as const,
+    accent: 'sky',
+  },
+];
 
 const SCHOOL_OPTIONS = [
   'Scuola Media (1ª - 3ª)',
@@ -57,6 +109,24 @@ export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [hasExistingSession, setHasExistingSession] = useState(false);
   const [utmSource, setUtmSource] = useState('direct');
+  const [activeExampleIdx, setActiveExampleIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (activeExampleIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveExampleIdx(null);
+      if (e.key === 'ArrowRight') {
+        setActiveExampleIdx((i) => (i === null ? null : (i + 1) % REAL_EXAMPLES.length));
+      }
+      if (e.key === 'ArrowLeft') {
+        setActiveExampleIdx((i) =>
+          i === null ? null : (i - 1 + REAL_EXAMPLES.length) % REAL_EXAMPLES.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeExampleIdx]);
 
   useEffect(() => {
     try {
@@ -146,6 +216,7 @@ export function LandingPage() {
             {[
               { id: 'perche-socrate', label: 'Perché Socrate' },
               { id: 'funzioni', label: 'Funzionalità' },
+              { id: 'esempi-reali', label: 'Esempi reali' },
               { id: 'lista-attesa', label: 'Prezzi' },
               { id: 'faq', label: 'Domande frequenti' },
             ].map((item) => (
@@ -439,6 +510,101 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* REAL EXAMPLES SHOWCASE (NON-DOWNLOADABLE PROTECTED PREVIEWS) */}
+      <section
+        id="esempi-reali"
+        className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-t border-slate-200/80 dark:border-slate-800 select-none"
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+              <Eye className="w-3.5 h-3.5" />
+              Esempi reali generati da Socrate
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
+              Guarda cosa crea Socrate da 20 pagine di un vero libro di Scienze
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              Abbiamo caricato un intero capitolo di 3ª Media (<em>&ldquo;L&apos;Universo e il Sistema Solare&rdquo;</em>, 20 pagine). Ecco l&apos;Infografica, la Mappa Mentale e la Dispensa generati in autonomia — clicca per ingrandire l&apos;anteprima.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {REAL_EXAMPLES.slice(0, 3).map((ex, idx) => (
+              <div
+                key={ex.id}
+                onClick={() => setActiveExampleIdx(idx)}
+                className="group cursor-pointer rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col"
+              >
+                {/* Protected Preview Thumbnail */}
+                <div className="relative aspect-[16/11] bg-white overflow-hidden border-b border-slate-200 dark:border-slate-800">
+                  <img
+                    src={ex.src}
+                    alt={`${ex.badge} — ${ex.title}`}
+                    draggable={false}
+                    loading="lazy"
+                    className={`w-full h-full pointer-events-none select-none transition-transform duration-300 group-hover:scale-[1.03] ${
+                      ex.aspect === 'portrait' ? 'object-cover object-top' : 'object-contain bg-white p-1.5'
+                    }`}
+                  />
+                  {/* Transparent anti-save shield */}
+                  <div
+                    className="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity flex items-end justify-between p-3"
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-xs">
+                      <Lock className="w-3 h-3" />
+                      Solo anteprima
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-[11px] font-extrabold shadow-sm">
+                      <ZoomIn className="w-3.5 h-3.5 text-sky-600" />
+                      Ingrandisci
+                    </span>
+                  </div>
+                </div>
+
+                {/* Card Meta */}
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                  <div className="space-y-1.5">
+                    <span
+                      className={`inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                        ex.accent === 'emerald'
+                          ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                          : ex.accent === 'indigo'
+                          ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300'
+                          : 'bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300'
+                      }`}
+                    >
+                      {ex.badge}
+                    </span>
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                      {ex.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      {ex.description}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    <span>{ex.meta}</span>
+                    <span className="text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform">
+                      Apri →
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-slate-400" />
+            <span>
+              Anteprime protette e non scaricabili. Con l&apos;abbonamento Socrate, tuo figlio genera e stampa i PDF puliti (senza filigrana) dai propri libri scolastici.
+            </span>
+          </p>
+        </div>
+      </section>
+
       {/* PRICING + WAITLIST CTA SECTION */}
       <section id="lista-attesa" className="py-16 sm:py-24 bg-gradient-to-b from-sky-50/80 to-indigo-50/70 dark:from-slate-900 dark:to-slate-950 border-y border-sky-200/70 dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
@@ -630,6 +796,113 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* PROTECTED EXAMPLE LIGHTBOX (NO DOWNLOAD, CONTEXT MENU BLOCKED) */}
+      {activeExampleIdx !== null && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 select-none"
+          onClick={() => setActiveExampleIdx(null)}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <div
+            className="relative w-full max-w-5xl max-h-[92dvh] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Bar */}
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+                    {REAL_EXAMPLES[activeExampleIdx].badge}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                    <Lock className="w-3 h-3" />
+                    Solo anteprima • Non scaricabile
+                  </span>
+                </div>
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate mt-0.5">
+                  {REAL_EXAMPLES[activeExampleIdx].title} — {REAL_EXAMPLES[activeExampleIdx].meta}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveExampleIdx(null)}
+                aria-label="Chiudi anteprima"
+                className="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer flex-shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Protected Image Viewport */}
+            <div className="relative flex-1 overflow-auto bg-slate-100 dark:bg-slate-950 p-3 sm:p-5 flex items-start justify-center">
+              <div className="relative inline-block max-w-full rounded-xl overflow-hidden shadow-lg bg-white">
+                <img
+                  src={REAL_EXAMPLES[activeExampleIdx].src}
+                  alt={REAL_EXAMPLES[activeExampleIdx].title}
+                  draggable={false}
+                  className="block max-w-full h-auto max-h-[68dvh] object-contain pointer-events-none select-none"
+                />
+                {/* Transparent anti-right-click & anti-drag shield */}
+                <div
+                  className="absolute inset-0 z-10"
+                  onContextMenu={(e) => e.preventDefault()}
+                />
+              </div>
+            </div>
+
+            {/* Bottom Switcher */}
+            <div className="px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {REAL_EXAMPLES.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveExampleIdx(idx)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      idx === activeExampleIdx
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                    }`}
+                  >
+                    {idx === 0
+                      ? 'Infografica'
+                      : idx === 1
+                      ? 'Mappa Mentale'
+                      : idx === 2
+                      ? 'Riassunto (Pag. 1)'
+                      : 'Riassunto (Pag. 6)'}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveExampleIdx(
+                      (activeExampleIdx - 1 + REAL_EXAMPLES.length) % REAL_EXAMPLES.length
+                    )
+                  }
+                  aria-label="Esempio precedente"
+                  className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveExampleIdx((activeExampleIdx + 1) % REAL_EXAMPLES.length)
+                  }
+                  aria-label="Esempio successivo"
+                  className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
