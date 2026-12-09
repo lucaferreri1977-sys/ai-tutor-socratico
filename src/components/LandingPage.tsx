@@ -122,6 +122,9 @@ export function LandingPage() {
             href="#top"
             onClick={(e) => {
               e.preventDefault();
+              if (window.location.hash) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              }
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="flex items-center gap-2.5 group cursor-pointer"
@@ -140,18 +143,24 @@ export function LandingPage() {
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
-            <a href="#perche-socrate" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              Perché Socrate
-            </a>
-            <a href="#funzioni" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              Funzionalità
-            </a>
-            <a href="#lista-attesa" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              Prezzi
-            </a>
-            <a href="#faq" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              Domande frequenti
-            </a>
+            {[
+              { id: 'perche-socrate', label: 'Perché Socrate' },
+              { id: 'funzioni', label: 'Funzionalità' },
+              { id: 'lista-attesa', label: 'Prezzi' },
+              { id: 'faq', label: 'Domande frequenti' },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
