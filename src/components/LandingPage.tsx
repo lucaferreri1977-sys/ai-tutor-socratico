@@ -464,22 +464,22 @@ export function LandingPage() {
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                 Zero risposte copiate
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                Nessuna carta richiesta per la prova
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                100% solo studio
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                Pannello Genitori incluso
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                Senza carta
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                100% solo studio (zero svago)
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                Pannello Genitori
               </span>
             </div>
           </div>
