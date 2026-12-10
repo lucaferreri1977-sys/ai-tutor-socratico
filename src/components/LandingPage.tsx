@@ -396,7 +396,7 @@ export function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-xs font-bold">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
               <SocrateLogo className="w-5 h-5 rounded-md" />
               <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA</span>
             </div>
@@ -569,6 +569,74 @@ export function LandingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS IN 3 STEPS + REAL NUMBERS TRUST STRIP */}
+      <section className="py-12 sm:py-16 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/70 dark:border-slate-800/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              Semplice fin dal primo pomeriggio
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+              Come funziona Socrate in 3 passi
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2.5">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700/60 text-amber-700 dark:text-amber-300 font-black text-sm flex items-center justify-center">
+                1
+              </div>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Fotografi il libro o carichi il PDF
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Tuo figlio entra nella stanza della materia e carica le pagine del suo vero libro scolastico (fino a 50 MB).
+              </p>
+            </div>
+
+            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2.5">
+              <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-700/60 text-sky-700 dark:text-sky-300 font-black text-sm flex items-center justify-center">
+                2
+              </div>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Studia guidato, senza copiare
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Socrate spiega passo dopo passo senza dare soluzioni pronte e genera Riassunti PDF, Mappe Mentali, Infografiche e Verifiche.
+              </p>
+            </div>
+
+            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2.5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300 font-black text-sm flex items-center justify-center">
+                3
+              </div>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Tu controlli in 30 secondi
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Dal tuo Pannello Genitori vedi materie studiate, voti delle verifiche, trascrizioni complete e personalizzi le materie.
+              </p>
+            </div>
+          </div>
+
+          {/* Real usage trust strip */}
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 pt-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-amber-400" />
+              Oltre 100 sessioni di studio già svolte
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-sky-400" />
+              Oltre 80 verifiche simulate corrette
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              0 risposte copiate
+            </span>
           </div>
         </div>
       </section>
@@ -849,34 +917,46 @@ export function LandingPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="rounded-3xl bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-sky-800 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
             {/* Left Pricing Info */}
-            <div className="md:col-span-5 p-6 sm:p-8 bg-gradient-to-br from-sky-600 via-indigo-600 to-violet-700 text-white flex flex-col justify-between space-y-6">
+            <div className="md:col-span-5 p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-900 text-white flex flex-col justify-between space-y-6">
               <div className="space-y-3">
-                <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wider">
-                  Accesso Anticipato • 1 Studente
+                <span className="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-extrabold uppercase tracking-wider">
+                  7 giorni gratis • Senza carta
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black leading-tight">
-                  7 giorni gratis, poi 9,90 €/mese
+                  9,90 €/mese
+                  <span className="block text-sm font-semibold text-sky-200 mt-1">
+                    dopo 7 giorni di prova gratuita • 1 studente
+                  </span>
                 </h2>
-                <p className="text-xs sm:text-sm text-sky-100 leading-relaxed">
-                  Meno di mezz&apos;ora di ripetizioni private, per dare a tuo figlio un tutor personale disponibile ogni pomeriggio su tutte le materie.
-                </p>
+
+                {/* Visual price anchor vs private tutoring */}
+                <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-2 text-xs">
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>1 ora di ripetizioni private</span>
+                    <span className="line-through font-bold">20–30 €</span>
+                  </div>
+                  <div className="flex items-center justify-between text-amber-300 font-extrabold text-sm">
+                    <span>Socrate (1 mese intero, tutte le materie)</span>
+                    <span>9,90 €</span>
+                  </div>
+                </div>
               </div>
 
               <ul className="space-y-2.5 text-xs sm:text-sm text-sky-50">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
                   <span>Tutte le materie (Medie e Superiori)</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
                   <span>Riassunti, Mappe e Infografiche PDF</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
                   <span>Verifiche Miste + Pannello Genitori</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
                   <span>Nessun vincolo, disdici quando vuoi</span>
                 </li>
               </ul>
