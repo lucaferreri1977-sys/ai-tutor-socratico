@@ -234,7 +234,7 @@ export function LandingPage() {
               <span className="font-black text-lg tracking-tight text-slate-900 dark:text-white block whitespace-nowrap">
                 Socrate
               </span>
-              <span className="hidden sm:block text-[11px] font-semibold text-sky-600 dark:text-sky-400 -mt-0.5 whitespace-nowrap">
+              <span className="block text-[10px] sm:text-[11px] font-semibold text-sky-600 dark:text-sky-400 -mt-0.5 whitespace-nowrap">
                 Il tuo tutor AI per lo studio
               </span>
             </div>
