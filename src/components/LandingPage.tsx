@@ -76,70 +76,166 @@ const REAL_EXAMPLES = [
   },
 ];
 
-const HERO_CHAT_EXAMPLES = [
+type HeroSlide =
+  | {
+      id: string;
+      kind: 'chat';
+      badge: string;
+      messages: { role: 'user' | 'assistant'; text: string }[];
+    }
+  | {
+      id: string;
+      kind: 'artifact';
+      badge: string;
+      fileName: string;
+      actionLabel: string;
+      socrateIntro: string;
+      previewSrc: string;
+      previewAlt: string;
+      cardTitle: string;
+      cardMeta: string;
+      ctaLabel: string;
+      accent: 'sky' | 'indigo' | 'emerald';
+      lightboxIdx: number;
+    }
+  | {
+      id: string;
+      kind: 'quiz';
+      badge: string;
+      userText: string;
+      socrateIntro: string;
+      questionLabel: string;
+      questionText: string;
+      hintText: string;
+      scoreLabel: string;
+      recoveryLabel: string;
+    };
+
+const HERO_CHAT_EXAMPLES: HeroSlide[] = [
   {
     id: 'matematica',
+    kind: 'chat',
     badge: '📐 Matematica',
     messages: [
-      { role: 'user' as const, text: 'Non ho capito le equazioni… mi risolvi 3x + 5 = 20?' },
+      { role: 'user', text: 'Non ho capito le equazioni… mi risolvi 3x + 5 = 20?' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Partiamo senza salti: quale numero sommato a 5 fa 20?',
       },
-      { role: 'user' as const, text: '15!' },
+      { role: 'user', text: '15!' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Esatto! Quindi 3x = 15. Quale numero per 3 fa 15?',
       },
     ],
   },
   {
     id: 'storia',
+    kind: 'chat',
     badge: '🏛️ Storia',
     messages: [
-      { role: 'user' as const, text: 'Non ricordo le cause della Rivoluzione Francese!' },
+      { role: 'user', text: 'Non ricordo le cause della Rivoluzione Francese!' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Nel 1789 chi pagava tutte le tasse mentre nobili e clero ne erano esentati?',
       },
-      { role: 'user' as const, text: 'Il Terzo Stato!' },
+      { role: 'user', text: 'Il Terzo Stato!' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Esatto! Con tasse ingiuste e carestia, cosa esplose nel luglio 1789?',
       },
     ],
   },
   {
     id: 'italiano',
+    kind: 'chat',
     badge: '✍️ Italiano',
     messages: [
-      { role: 'user' as const, text: 'Mi scrivi un tema sullo smartphone a scuola?' },
+      { role: 'user', text: 'Mi scrivi un tema sullo smartphone a scuola?' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Lo scrivi tu, ma facciamo insieme la scaletta! Sei favorevole o contrario?',
       },
-      { role: 'user' as const, text: 'Contrario, perché distrae troppo.' },
+      { role: 'user', text: 'Contrario, perché distrae troppo.' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Ottima tesi! Quale esempio concreto in classe puoi usare per dimostrarlo?',
       },
     ],
   },
   {
     id: 'focus',
+    kind: 'chat',
     badge: '🛡️ Anti-distrazione',
     messages: [
-      { role: 'user' as const, text: 'Che trucco mi consigli per vincere su Fortnite?' },
+      { role: 'user', text: 'Che trucco mi consigli per vincere su Fortnite?' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Qui siamo concentrati al 100% sulla scuola! Da quale argomento ripartiamo?',
       },
-      { role: 'user' as const, text: 'Ok… ripassiamo il Present Perfect in Inglese?' },
+      { role: 'user', text: 'Ok… ripassiamo il Present Perfect in Inglese?' },
       {
-        role: 'assistant' as const,
+        role: 'assistant',
         text: 'Volentieri! Per un’esperienza senza data precisa, usi “I have been” o “I went”?',
       },
     ],
+  },
+  {
+    id: 'riassunto-chat',
+    kind: 'artifact',
+    badge: '📄 Riassunto PDF',
+    fileName: 'Scienze_Universo_20pag.pdf',
+    actionLabel: 'Riassunto completo',
+    socrateIntro: 'Ho analizzato 20 pagine su 20. Ecco la tua dispensa pronta:',
+    previewSrc: '/examples/scienze-riassunto-p1.jpg',
+    previewAlt: 'Anteprima reale di un Riassunto PDF generato in chat da Socrate',
+    cardTitle: 'Dispensa Completa A4 (8 pagine)',
+    cardMeta: 'Copertura verificata 20/20 • Formule nitide',
+    ctaLabel: 'Scarica Riassunto PDF',
+    accent: 'sky',
+    lightboxIdx: 2,
+  },
+  {
+    id: 'mappa-chat',
+    kind: 'artifact',
+    badge: '🧠 Mappa Mentale',
+    fileName: 'Scienze_Universo_20pag.pdf',
+    actionLabel: 'Mappa Mentale',
+    socrateIntro: 'Ho organizzato i 6 temi principali in una mappa ad alto contrasto:',
+    previewSrc: '/examples/scienze-mappa-mentale.jpg',
+    previewAlt: 'Anteprima reale di una Mappa Mentale generata in chat da Socrate',
+    cardTitle: 'Mappa Mentale a Raggiera (A4)',
+    cardMeta: '6 rami colorati • Ideale anche per DSA/BES',
+    ctaLabel: 'Crea PDF della Mappa',
+    accent: 'indigo',
+    lightboxIdx: 1,
+  },
+  {
+    id: 'infografica-chat',
+    kind: 'artifact',
+    badge: '🎨 Infografica',
+    fileName: 'Scienze_Universo_20pag.pdf',
+    actionLabel: 'Infografica',
+    socrateIntro: 'Ecco il poster visivo illustrato per memorizzare tutto a colpo d’occhio:',
+    previewSrc: '/examples/scienze-infografica.jpg',
+    previewAlt: 'Anteprima reale di una Infografica generata in chat da Socrate',
+    cardTitle: 'Infografica Illustrata — L’Universo',
+    cardMeta: 'Poster A4 visivo • Date, schemi e collegamenti',
+    ctaLabel: 'Crea PDF Infografica',
+    accent: 'emerald',
+    lightboxIdx: 0,
+  },
+  {
+    id: 'verifica-chat',
+    kind: 'quiz',
+    badge: '📝 Verifica Simulata',
+    userText: 'Mettiamoci alla prova! Avvia una Verifica Simulata su queste pagine.',
+    socrateIntro: 'Verifica mista pronta (70% scelta multipla + 30% risposta aperta):',
+    questionLabel: 'Domanda 14/20 • Risposta aperta',
+    questionText: 'Spiega a parole tue cosa afferma la seconda legge di Keplero.',
+    hintText: '💡 Suggerimento guidato: pensa alla velocità del pianeta vicino al Sole…',
+    scoreLabel: 'Voto finale: 8,5 / 10',
+    recoveryLabel: '🔁 Mini-Test di Rivincita sui 3 errori',
   },
 ];
 
@@ -508,34 +604,156 @@ export function LandingPage() {
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat Carousel — Balanced height with left Hero column */}
-              <div className="h-[296px] sm:h-[305px] flex flex-col justify-center">
-                <div
-                  key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
-                  className="w-full flex flex-col gap-3 text-sm sm:text-[15px] animate-in fade-in duration-300"
-                >
-                  {HERO_CHAT_EXAMPLES[heroSlideIdx].messages.map((msg, mIdx) =>
-                    msg.role === 'user' ? (
+              {/* Simulated Socratic Chat & Real Workflow Carousel — Fixed height */}
+              <div className="h-[296px] sm:h-[305px] flex flex-col justify-center overflow-hidden">
+                {(() => {
+                  const slide = HERO_CHAT_EXAMPLES[heroSlideIdx];
+                  if (slide.kind === 'chat') {
+                    return (
                       <div
-                        key={mIdx}
-                        className="ml-auto max-w-[90%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
+                        key={slide.id}
+                        className="w-full flex flex-col gap-3 text-sm sm:text-[15px] animate-in fade-in duration-300"
                       >
-                        {msg.text}
+                        {slide.messages.map((msg, mIdx) =>
+                          msg.role === 'user' ? (
+                            <div
+                              key={mIdx}
+                              className="ml-auto max-w-[90%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
+                            >
+                              {msg.text}
+                            </div>
+                          ) : (
+                            <div
+                              key={mIdx}
+                              className="max-w-[95%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
+                            >
+                              <span className="inline-flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
+                                <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
+                                <span>Socrate:</span>
+                              </span>
+                              <span>{msg.text}</span>
+                            </div>
+                          )
+                        )}
                       </div>
-                    ) : (
+                    );
+                  }
+
+                  if (slide.kind === 'artifact') {
+                    const accentBadge =
+                      slide.accent === 'emerald'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                        : slide.accent === 'indigo'
+                        ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                        : 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+
+                    return (
                       <div
-                        key={mIdx}
-                        className="max-w-[95%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
+                        key={slide.id}
+                        className="w-full flex flex-col gap-2.5 animate-in fade-in duration-300"
                       >
-                        <span className="inline-flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
-                          <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
-                          <span>Socrate:</span>
-                        </span>
-                        <span>{msg.text}</span>
+                        {/* Real in-chat user bubble with attached PDF + 1-tap action */}
+                        <div className="ml-auto max-w-[92%] px-3.5 py-2 rounded-2xl rounded-tr-sm bg-sky-600 text-white shadow-xs space-y-1">
+                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/15 text-[11px] font-semibold max-w-full">
+                            <Paperclip className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{slide.fileName}</span>
+                          </div>
+                          <div className="text-xs sm:text-sm font-semibold leading-snug">
+                            Crea subito: <span className="underline decoration-white/60">{slide.actionLabel}</span>
+                          </div>
+                        </div>
+
+                        {/* Socrate response with real generated document preview */}
+                        <div className="w-full p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+                          <div className="text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 leading-snug">
+                            <span className="inline-flex items-center gap-1 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
+                              <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
+                              <span>Socrate:</span>
+                            </span>
+                            <span>{slide.socrateIntro}</span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveExampleIdx(slide.lightboxIdx)}
+                            className="group w-full text-left rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-sky-400 dark:hover:border-sky-500 transition-colors cursor-pointer"
+                            title="Clicca per ingrandire l'anteprima reale"
+                          >
+                            <div className="relative h-24 sm:h-[104px] w-full overflow-hidden bg-slate-950">
+                              <img
+                                src={slide.previewSrc}
+                                alt={slide.previewAlt}
+                                className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                              />
+                              <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/75 text-white text-[10px] font-bold backdrop-blur-xs">
+                                <ZoomIn className="w-3 h-3" />
+                                <span>Ingrandisci</span>
+                              </span>
+                            </div>
+                            <div className="px-2.5 py-2 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                                  {slide.cardTitle}
+                                </div>
+                                <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                  {slide.cardMeta}
+                                </div>
+                              </div>
+                              <span className={`px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap shrink-0 ${accentBadge}`}>
+                                {slide.ctaLabel}
+                              </span>
+                            </div>
+                          </button>
+                        </div>
                       </div>
-                    )
-                  )}
-                </div>
+                    );
+                  }
+
+                  // slide.kind === 'quiz'
+                  return (
+                    <div
+                      key={slide.id}
+                      className="w-full flex flex-col gap-2.5 animate-in fade-in duration-300"
+                    >
+                      <div className="ml-auto max-w-[92%] px-3.5 py-2 rounded-2xl rounded-tr-sm bg-sky-600 text-white text-xs sm:text-sm font-medium leading-snug shadow-xs">
+                        {slide.userText}
+                      </div>
+
+                      <div className="w-full p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+                        <div className="text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 leading-snug">
+                          <span className="inline-flex items-center gap-1 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
+                            <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
+                            <span>Socrate:</span>
+                          </span>
+                          <span>{slide.socrateIntro}</span>
+                        </div>
+
+                        <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                            <span>{slide.questionLabel}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800">
+                              Valutata sul concetto
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                            {slide.questionText}
+                          </p>
+                          <div className="px-2.5 py-1.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-200 leading-snug">
+                            {slide.hintText}
+                          </div>
+                          <div className="pt-1 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 dark:border-slate-800">
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">
+                              {slide.scoreLabel}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+                              {slide.recoveryLabel}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Decorative input bar matching the real ChatInput UI */}
@@ -564,7 +782,7 @@ export function LandingPage() {
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {HERO_CHAT_EXAMPLES.map((example, idx) => (
                     <button
                       key={example.id}
@@ -573,7 +791,7 @@ export function LandingPage() {
                       aria-label={`Mostra esempio ${example.badge}`}
                       className={`h-2 rounded-full transition-all cursor-pointer ${
                         idx === heroSlideIdx
-                          ? 'w-7 bg-sky-600 dark:bg-sky-400'
+                          ? 'w-5 bg-sky-600 dark:bg-sky-400'
                           : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
                       }`}
                     />
