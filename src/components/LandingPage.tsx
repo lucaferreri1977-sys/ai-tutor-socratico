@@ -73,6 +73,73 @@ const REAL_EXAMPLES = [
   },
 ];
 
+const HERO_CHAT_EXAMPLES = [
+  {
+    id: 'matematica',
+    badge: '📐 Matematica',
+    messages: [
+      { role: 'user' as const, text: 'Non ho capito le equazioni in classe… mi risolvi 3x + 5 = 20?' },
+      {
+        role: 'assistant' as const,
+        text: 'Partiamo dal ragionamento, senza salti: se ti chiedessi “quale numero sommato a 5 fa 20?”, cosa risponderesti?',
+      },
+      { role: 'user' as const, text: '15!' },
+      {
+        role: 'assistant' as const,
+        text: 'Esatto! Quindi ora sai che 3x = 15. Quale numero moltiplicato per 3 fa 15?',
+      },
+    ],
+  },
+  {
+    id: 'storia',
+    badge: '🏛️ Storia',
+    messages: [
+      { role: 'user' as const, text: 'Domani ho l’interrogazione sulla Rivoluzione Francese, non ricordo le cause!' },
+      {
+        role: 'assistant' as const,
+        text: 'Ripassiamole dal tuo capitolo: nel 1789 chi pagava tutte le tasse in Francia, mentre nobili e clero ne erano esentati?',
+      },
+      { role: 'user' as const, text: 'Il Terzo Stato!' },
+      {
+        role: 'assistant' as const,
+        text: 'Perfetto! Unendo tasse ingiuste, carestia e debiti del re, quale evento esplose nel luglio 1789?',
+      },
+    ],
+  },
+  {
+    id: 'italiano',
+    badge: '✍️ Italiano',
+    messages: [
+      { role: 'user' as const, text: 'Mi scrivi un tema argomentativo sull’uso dello smartphone a scuola?' },
+      {
+        role: 'assistant' as const,
+        text: 'Il tema lo scrivi tu, ma prepariamo insieme la scaletta! Prima dimmi: sei più favorevole o contrario all’uso in classe?',
+      },
+      { role: 'user' as const, text: 'Contrario, perché distrae troppo.' },
+      {
+        role: 'assistant' as const,
+        text: 'Ottima tesi! Qual è un esempio concreto che hai vissuto in classe per sostenere questo punto?',
+      },
+    ],
+  },
+  {
+    id: 'focus',
+    badge: '🛡️ Anti-distrazione',
+    messages: [
+      { role: 'user' as const, text: 'Che strategia mi consigli per vincere su Fortnite?' },
+      {
+        role: 'assistant' as const,
+        text: 'Qui siamo concentrati al 100% sulla scuola! Prima finiamo i compiti, prima potrai giocare sereno. Da quale esercizio partiamo?',
+      },
+      { role: 'user' as const, text: 'Ok… mi aiuti con il Teorema di Pitagora?' },
+      {
+        role: 'assistant' as const,
+        text: 'Volentieri! In un triangolo rettangolo, come riconosci l’ipotenusa rispetto ai due cateti?',
+      },
+    ],
+  },
+];
+
 const SCHOOL_OPTIONS = [
   'Scuola Media',
   'Scuola Superiore',
@@ -126,6 +193,16 @@ export function LandingPage() {
   const [utmSource, setUtmSource] = useState('direct');
   const [activeExampleIdx, setActiveExampleIdx] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  useEffect(() => {
+    if (heroPaused) return;
+    const timer = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % HERO_CHAT_EXAMPLES.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [heroPaused]);
 
   const navItems = [
     { id: 'perche-socrate', label: 'Perché Socrate' },
@@ -375,46 +452,103 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Right Interactive Product Showcase Card */}
+          {/* Right Interactive Product Showcase Card (Fixed-size Carousel) */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-lg">
+            <div
+              onMouseEnter={() => setHeroPaused(true)}
+              onMouseLeave={() => setHeroPaused(false)}
+              className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-lg shrink-0">
                     🦉
                   </div>
-                  <div>
-                    <div className="text-sm font-extrabold text-slate-900 dark:text-white">Socrate • Aula Studio</div>
-                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                      Socrate • Aula Studio
+                    </div>
+                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">
                       ● Metodo Socratico attivo
                     </div>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                  Anti-copia
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">
+                  {HERO_CHAT_EXAMPLES[heroSlideIdx].badge}
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat */}
-              <div className="space-y-2.5 text-xs sm:text-sm">
-                <div className="ml-auto max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium">
-                  Non ho capito le equazioni in classe… mi risolvi 3x + 5 = 20?
+              {/* Simulated Socratic Chat Carousel — Fixed height & width across all slides */}
+              <div className="relative h-[305px] sm:h-[315px] overflow-hidden">
+                <div
+                  className="flex h-full transition-transform duration-500 ease-out"
+                  style={{ transform: `translateX(-${heroSlideIdx * 100}%)` }}
+                >
+                  {HERO_CHAT_EXAMPLES.map((example) => (
+                    <div
+                      key={example.id}
+                      className="w-full shrink-0 h-full flex flex-col justify-between py-0.5 text-xs sm:text-[13px]"
+                    >
+                      {example.messages.map((msg, mIdx) =>
+                        msg.role === 'user' ? (
+                          <div
+                            key={mIdx}
+                            className="ml-auto max-w-[88%] px-3.5 py-2 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug"
+                          >
+                            {msg.text}
+                          </div>
+                        ) : (
+                          <div
+                            key={mIdx}
+                            className="max-w-[94%] px-3 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-0.5"
+                          >
+                            <p className="font-semibold text-sky-700 dark:text-sky-400 text-[11px]">🦉 Socrate:</p>
+                            <p className="leading-snug">{msg.text}</p>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  ))}
                 </div>
-                <div className="max-w-[94%] p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
-                  <p className="font-semibold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
-                  <p className="leading-relaxed">
-                    Partiamo dal ragionamento, senza salti: se ti chiedessi &ldquo;quale numero sommato a 5 fa 20?&rdquo;, cosa risponderesti?
-                  </p>
+              </div>
+
+              {/* Carousel Controls */}
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setHeroSlideIdx((prev) => (prev - 1 + HERO_CHAT_EXAMPLES.length) % HERO_CHAT_EXAMPLES.length)
+                  }
+                  aria-label="Esempio precedente"
+                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  {HERO_CHAT_EXAMPLES.map((example, idx) => (
+                    <button
+                      key={example.id}
+                      type="button"
+                      onClick={() => setHeroSlideIdx(idx)}
+                      aria-label={`Mostra esempio ${example.badge}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        idx === heroSlideIdx
+                          ? 'w-6 bg-sky-600 dark:bg-sky-400'
+                          : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
+                      }`}
+                    />
+                  ))}
                 </div>
-                <div className="ml-auto w-fit px-3.5 py-2 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-semibold">
-                  15!
-                </div>
-                <div className="max-w-[94%] p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
-                  <p className="font-semibold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
-                  <p className="leading-relaxed">
-                    Esatto! Quindi ora sai che <strong>3x = 15</strong>. Quale numero moltiplicato per 3 fa 15?
-                  </p>
-                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setHeroSlideIdx((prev) => (prev + 1) % HERO_CHAT_EXAMPLES.length)}
+                  aria-label="Esempio successivo"
+                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
 
               {/* Generated Study Assets Preview Strip */}
