@@ -39,3 +39,4 @@ export function getFirestoreDb() {
 export const TUTOR_SESSIONS_COLLECTION = 'tutor_sessions';
 export const TUTOR_QUIZZES_COLLECTION = 'tutor_quizzes';
 export const TUTOR_FAMILIES_COLLECTION = 'tutor_families';
+export const TUTOR_ACTIVE_SESSIONS_COLLECTION = 'tutor_active_sessions';

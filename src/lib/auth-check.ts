@@ -1,5 +1,6 @@
 import { DEFAULT_FAMILY_ID, UserRole } from './types';
 import { verifyAuthToken } from './auth-token';
+import { isActiveSessionValid } from './active-session';
 
 export interface AuthorizedUser {
   role: UserRole;
@@ -10,6 +11,7 @@ export interface AuthorizedUser {
   studentId?: string;
   schoolLevel?: 'media' | 'superiore';
   gradeLabel?: string;
+  sid?: string;
   isAdmin: boolean;
   isParent: boolean;
   isStudent: boolean;
@@ -32,6 +34,7 @@ export function getAuthorizedUser(req: Request): AuthorizedUser | null {
         userId: payload.userId,
         username: payload.username,
         name: payload.name,
+        sid: payload.sid,
         isAdmin: true,
         isParent: false,
         isStudent: false,
@@ -45,6 +48,7 @@ export function getAuthorizedUser(req: Request): AuthorizedUser | null {
         userId: payload.userId,
         username: payload.username,
         name: payload.name,
+        sid: payload.sid,
         isAdmin: false,
         isParent: true,
         isStudent: false,
@@ -60,6 +64,7 @@ export function getAuthorizedUser(req: Request): AuthorizedUser | null {
       studentId: payload.studentId || payload.userId,
       schoolLevel: payload.schoolLevel || 'media',
       gradeLabel: payload.gradeLabel,
+      sid: payload.sid,
       isAdmin: false,
       isParent: false,
       isStudent: true,
@@ -125,4 +130,32 @@ export function isParentAuthorized(req: Request): boolean {
 export function isAdminAuthorized(req: Request): boolean {
   const user = getAuthorizedUser(req);
   return !!user && user.isAdmin;
+}
+
+/**
+ * Verifica sia la validità del token sia che sia l'UNICA sessione attiva per questo utente.
+ * Se un altro dispositivo ha effettuato login con lo stesso account, restituisce replaced: true.
+ */
+export async function verifyAuthorizedSession(
+  req: Request
+): Promise<{ user: AuthorizedUser | null; replaced: boolean }> {
+  const user = getAuthorizedUser(req);
+  if (!user) return { user: null, replaced: false };
+
+  const valid = await isActiveSessionValid(user.familyId, user.userId, user.sid);
+  if (!valid) {
+    return { user: null, replaced: true };
+  }
+
+  return { user, replaced: false };
+}
+
+export function sessionReplacedResponse() {
+  return new Response(
+    JSON.stringify({
+      error: 'Sessione terminata: è stato effettuato un nuovo accesso con questo utente da un altro dispositivo.',
+      code: 'SESSION_REPLACED',
+    }),
+    { status: 401, headers: { 'Content-Type': 'application/json' } }
+  );
 }

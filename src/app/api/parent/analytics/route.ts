@@ -1,5 +1,5 @@
 import { getFirestoreDb, TUTOR_SESSIONS_COLLECTION } from '@/lib/firebase-admin';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { getFamilyStudentsForDisplay } from '@/lib/families';
 import { DEFAULT_FAMILY_ID } from '@/lib/types';
 
@@ -13,7 +13,8 @@ function belongsToFamily(docFamilyId: unknown, targetFamilyId: string): boolean 
 }
 
 export async function GET(req: Request) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user || (!user.isParent && !user.isAdmin)) {
     return new Response(
       JSON.stringify({ error: 'Accesso riservato ai genitori autorizzati.' }),

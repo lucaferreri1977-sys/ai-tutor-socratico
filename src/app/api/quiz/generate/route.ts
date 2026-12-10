@@ -1,7 +1,7 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { streamText } from 'ai';
 import { SubjectId, getSubjectMeta, QuizQuestion, StudentId, QuizTestRecord, ReinforcementRecapPoint } from '@/lib/types';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { getFirestoreDb, TUTOR_QUIZZES_COLLECTION } from '@/lib/firebase-admin';
 import { cleanTopicInput } from '@/lib/topic-utils';
 import { parseQuizJson, shuffleQuizOptions } from '@/lib/quiz-parser';
@@ -12,7 +12,8 @@ export const maxDuration = 60;
 
 export async function POST(req: Request) {
   try {
-    const user = getAuthorizedUser(req);
+    const { user, replaced } = await verifyAuthorizedSession(req);
+    if (replaced) return sessionReplacedResponse();
     if (!user) {
       return new Response(JSON.stringify({ error: 'Accesso protetto: effettua il login per generare le verifiche.' }), {
         status: 401,

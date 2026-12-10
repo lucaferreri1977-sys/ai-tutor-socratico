@@ -1,6 +1,6 @@
 import { getFirestoreDb, TUTOR_SESSIONS_COLLECTION } from '@/lib/firebase-admin';
 import { DEFAULT_FAMILY_ID } from '@/lib/types';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 
 export const runtime = 'nodejs';
 
@@ -15,7 +15,8 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), { status: 401 });
   }

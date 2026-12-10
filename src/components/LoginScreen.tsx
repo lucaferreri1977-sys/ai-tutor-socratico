@@ -17,13 +17,14 @@ import {
 
 interface LoginScreenProps {
   onLoginSuccess: (session: AuthSession) => void;
+  initialNotice?: string | null;
 }
 
-export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
+export function LoginScreen({ onLoginSuccess, initialNotice = null }: LoginScreenProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialNotice);
   const [loading, setLoading] = useState(false);
   const [remember, setRemember] = useState(true);
 

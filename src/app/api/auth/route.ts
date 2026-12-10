@@ -3,6 +3,7 @@ import {
   MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
 } from '@/lib/types';
 import { signAuthToken, verifyPassword } from '@/lib/auth-token';
+import { registerActiveSession } from '@/lib/active-session';
 import { ensureDefaultFamilyRecord, findAccountByUsername, normalizeUsername } from '@/lib/families';
 
 export const runtime = 'nodejs';
@@ -35,6 +36,12 @@ export async function POST(req: Request) {
           { status: 401, headers: { 'Content-Type': 'application/json' } }
         );
       }
+      const sid = await registerActiveSession({
+        familyId: '__admin__',
+        userId: 'admin',
+        username: adminUsername,
+        role: 'admin',
+      });
       const token = signAuthToken({
         role: 'admin',
         familyId: '__admin__',
@@ -42,6 +49,7 @@ export async function POST(req: Request) {
         username: adminUsername,
         name: 'Amministratore',
         avatar: '🛡️',
+        sid,
       });
       return new Response(
         JSON.stringify({
@@ -112,6 +120,12 @@ export async function POST(req: Request) {
     }
 
     if (found.type === 'parent' && found.parent) {
+      const sid = await registerActiveSession({
+        familyId: family.id,
+        userId: found.parent.id,
+        username: found.parent.username,
+        role: 'parent',
+      });
       const token = signAuthToken({
         role: 'parent',
         familyId: family.id,
@@ -120,6 +134,7 @@ export async function POST(req: Request) {
         name: found.parent.name,
         avatar: '👨‍👩‍👦',
         expiresAt: family.expiresAt || null,
+        sid,
       });
 
       return new Response(
@@ -144,6 +159,12 @@ export async function POST(req: Request) {
 
     if (found.type === 'student' && found.student) {
       const s = found.student;
+      const sid = await registerActiveSession({
+        familyId: family.id,
+        userId: s.id,
+        username: s.username,
+        role: 'student',
+      });
       const token = signAuthToken({
         role: 'student',
         familyId: family.id,
@@ -155,6 +176,7 @@ export async function POST(req: Request) {
         schoolLevel: s.schoolLevel || 'media',
         gradeLabel: s.gradeLabel,
         expiresAt: family.expiresAt || null,
+        sid,
       });
 
       return new Response(

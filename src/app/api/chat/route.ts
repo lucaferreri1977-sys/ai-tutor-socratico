@@ -2,7 +2,7 @@ import { streamText } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { buildSocraticSystemPrompt } from '@/lib/socratic-prompts';
 import { SubjectId } from '@/lib/types';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { isValidGeminiFileUri, parseAttachment } from '@/lib/gemini-upload';
 
 export const runtime = 'nodejs';
@@ -26,8 +26,11 @@ export async function POST(req: Request) {
       studentName?: string;
     };
 
-    // 1. Verifica autenticazione (Alessio, Mattia o Genitori)
-    const user = getAuthorizedUser(req);
+    // 1. Verifica autenticazione e singola sessione attiva
+    const { user, replaced } = await verifyAuthorizedSession(req);
+    if (replaced) {
+      return sessionReplacedResponse();
+    }
     if (!user) {
       return new Response(
         JSON.stringify({

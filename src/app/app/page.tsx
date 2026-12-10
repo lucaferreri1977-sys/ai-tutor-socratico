@@ -18,6 +18,7 @@ import { AlertCircle } from 'lucide-react';
 export default function Home() {
   const [currentUser, setCurrentUser] = useState<AuthSession | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
 
   // Student State (Alessio vs Mattia)
   const [currentStudent, setCurrentStudent] = useState<StudentId>('alessio');
@@ -121,6 +122,7 @@ export default function Home() {
 
   // Login handler
   const handleLoginSuccess = (session: AuthSession) => {
+    setSessionNotice(null);
     setCurrentUser(session);
     if (session.studentId) {
       setCurrentStudent(session.studentId);
@@ -130,10 +132,11 @@ export default function Home() {
   };
 
   // Logout / Switch User
-  const handleLogout = () => {
+  const handleLogout = useCallback((notice?: string) => {
     try {
       localStorage.removeItem('socrate_auth_session');
     } catch {}
+    setSessionNotice(notice || null);
     setCurrentUser(null);
     setCurrentSubject(null);
     setCurrentSessionId(null);
@@ -142,7 +145,54 @@ export default function Home() {
     setQuizzes([]);
     setIsTestHistoryOpen(false);
     setIsQuizModalOpen(false);
-  };
+  }, []);
+
+  // Controllo singola sessione attiva: se lo stesso utente accede da un altro dispositivo, scollega questo
+  useEffect(() => {
+    if (!currentUser?.token) return;
+    let cancelled = false;
+
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/auth/session', {
+          headers: { 'x-user-auth': currentUser.token },
+        });
+        if (cancelled) return;
+        if (res.status === 401) {
+          let msg = 'Sessione scaduta. Effettua nuovamente il login.';
+          try {
+            const data = await res.json();
+            if (data?.code === 'SESSION_REPLACED') {
+              msg =
+                'Sei stato disconnesso perché questo account ha effettuato l’accesso da un altro dispositivo. È consentita una sola sessione attiva per utente.';
+            } else if (data?.error) {
+              msg = data.error;
+            }
+          } catch {}
+          handleLogout(msg);
+        }
+      } catch {
+        // Ignora errori temporanei di rete
+      }
+    };
+
+    checkSession();
+    const interval = setInterval(checkSession, 25000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        checkSession();
+      }
+    };
+    window.addEventListener('focus', checkSession);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      window.removeEventListener('focus', checkSession);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
+  }, [currentUser?.token, handleLogout]);
 
   // Switch student
   const handleSelectStudent = (studentId: StudentId) => {
@@ -454,7 +504,7 @@ export default function Home() {
 
   // If not logged in, show LoginScreen
   if (!currentUser) {
-    return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
+    return <LoginScreen onLoginSuccess={handleLoginSuccess} initialNotice={sessionNotice} />;
   }
 
   // Se l'utente autenticato è l'Admin, mostra il Pannello di Amministrazione completo

@@ -13,6 +13,7 @@ export interface SignedTokenPayload {
   schoolLevel?: 'media' | 'superiore';
   gradeLabel?: string;
   expiresAt?: string | null; // Scadenza della prova della famiglia (ISO)
+  sid?: string; // ID univoco della singola sessione attiva per questo utente
   iat: number;
   exp: number; // Scadenza del token di sessione (unix sec)
 }

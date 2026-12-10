@@ -1,7 +1,7 @@
 import { getFirestoreDb, TUTOR_QUIZZES_COLLECTION } from '@/lib/firebase-admin';
 import { DEFAULT_FAMILY_ID, StudentId, QuizTestRecord } from '@/lib/types';
 import { NextRequest } from 'next/server';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 
 export const runtime = 'nodejs';
 
@@ -13,7 +13,8 @@ function belongsToFamily(docFamilyId: unknown, targetFamilyId: string): boolean 
 }
 
 export async function GET(req: NextRequest) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), { status: 401 });
   }
@@ -79,7 +80,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: Request) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), { status: 401 });
   }
@@ -130,7 +132,8 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), { status: 401 });
   }
