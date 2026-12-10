@@ -29,7 +29,15 @@ export default function HomePage() {
             name: 'Socrate fa i compiti al posto dello studente?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. Socrate applica il metodo socratico: non fornisce mai soluzioni pronte o temi svolti, ma guida lo studente passo dopo passo a ragionare fino al risultato.',
+              text: 'No. Socrate applica il metodo socratico fisso lato server: non fornisce mai soluzioni pronte o temi svolti, ma guida lo studente passo dopo passo a ragionare fino al risultato.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Che differenza c’è tra Socrate, ChatGPT modalità Studio e NotebookLM?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Su ChatGPT un ragazzo può disattivare la modalità Studio in un clic e NotebookLM fornisce subito le risposte pronte. Socrate ha il blocco anti-copia non disattivabile, il Pannello Genitori con PIN, le Verifiche Miste col voto in decimi e Mini-Test di Rivincita, e stanze scolastiche anti-distrazione.',
             },
           },
           {

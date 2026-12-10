@@ -82,7 +82,11 @@ const SCHOOL_OPTIONS = [
 const FAQS = [
   {
     q: 'Come faccio a essere sicuro che Socrate non faccia i compiti al posto di mio figlio?',
-    a: 'Socrate è programmato con una regola didattica rigorosa: rifiuta sempre di fornire soluzioni pronte, calcoli finali o temi svolti. Quando tuo figlio carica un esercizio, Socrate lo guida un micro-passaggio alla volta con domande mirate finché non arriva al risultato con la propria testa.',
+    a: 'Socrate è programmato con una regola didattica fissa lato server (non disattivabile): rifiuta sempre di fornire soluzioni pronte, calcoli finali o temi svolti. Quando tuo figlio carica un esercizio, Socrate lo guida un micro-passaggio alla volta con domande mirate finché non arriva al risultato con la propria testa.',
+  },
+  {
+    q: 'Che differenza c’è rispetto a ChatGPT (anche in modalità Studio) o NotebookLM?',
+    a: 'NotebookLM e ChatGPT sono strumenti nati per adulti, non per ragazzi di 11–18 anni: su ChatGPT un ragazzo può spegnere la "modalità Studio" in un clic (o aprire una nuova chat per farsi risolvere subito l’esercizio), e NotebookLM fornisce direttamente le risposte pronte se richieste. Nessuno dei due offre il Pannello Genitori con PIN per vedere voti, materie e trascrizioni, né le Verifiche Miste col voto in decimi e Mini-Test di Rivincita sugli errori, né un’aula studio divisa per materie con blocco anti-distrazioni. Socrate unisce tutto in un unico ambiente protetto pensato apposta per far studiare tuo figlio in autonomia.',
   },
   {
     q: 'Funziona davvero con i libri di testo cartacei di mio figlio?',
@@ -393,44 +397,48 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* COMPARISON: CHATGPT vs SOCRATE */}
+      {/* COMPARISON: CHATGPT / NOTEBOOKLM vs SOCRATE */}
       <section id="perche-socrate" className="py-16 sm:py-20 bg-white dark:bg-slate-900/50 border-y border-slate-200/80 dark:border-slate-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
             <span className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              Il problema reale di oggi
+              Il confronto reale
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
-              Perché ChatGPT da solo non basta per la scuola
+              Perché ChatGPT (anche modalità Studio) e NotebookLM non bastano per tuo figlio
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              L&apos;Intelligenza Artificiale è uno strumento straordinario, ma lasciata senza regole trasforma i compiti in un semplice copia-e-incolla.
+              Sono strumenti straordinari per gli adulti, ma lasciati in mano a un ragazzo non sono progettati per impedirgli di copiare né per farti seguire i suoi progressi.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* ChatGPT Card */}
+            {/* Generic AI Card */}
             <div className="p-6 sm:p-7 rounded-3xl bg-rose-50/50 dark:bg-rose-950/20 border-2 border-rose-200/80 dark:border-rose-900/60 space-y-4">
               <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-400 font-extrabold text-base">
                 <XCircle className="w-5 h-5" />
-                <span>AI generiche (es. ChatGPT)</span>
+                <span>ChatGPT (mod. Studio) e NotebookLM</span>
               </div>
               <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
                 <li className="flex items-start gap-2.5">
                   <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
-                  <span>Danno subito l&apos;esercizio risolto o il tema già pronto da copiare.</span>
+                  <span><strong>Modalità Studio aggirabile in 1 clic:</strong> su ChatGPT basta spegnerla o aprire una nuova chat per farsi dare subito esercizio risolto o tema pronto.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
-                  <span>Il giorno della verifica in classe il ragazzo si blocca perché non ha capito il metodo.</span>
+                  <span><strong>NotebookLM dà risposte pronte:</strong> ottimo per riassunti tra adulti, ma se un ragazzo chiede la soluzione gliela scrive subito senza farlo ragionare.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
-                  <span>Nessun blocco alle distrazioni: basta una domanda per finire a parlare di videogiochi.</span>
+                  <span><strong>Nessun Pannello Genitori:</strong> non puoi vedere quali materie ha studiato, quali errori ha commesso né leggere le trascrizioni.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
-                  <span>Il genitore non sa cosa ha studiato il figlio né dove fa più fatica.</span>
+                  <span><strong>Niente verifiche scolastiche complete:</strong> nessuna simulazione col voto in decimi, correzione AI di risposte aperte o ripasso mirato sugli errori.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <XCircle className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" />
+                  <span><strong>Zero protezioni anti-distrazione:</strong> basta una domanda per passare dallo studio a videogiochi, meme o argomenti a caso.</span>
                 </li>
               </ul>
             </div>
@@ -439,24 +447,28 @@ export function LandingPage() {
             <div className="p-6 sm:p-7 rounded-3xl bg-emerald-50/60 dark:bg-emerald-950/20 border-2 border-emerald-300 dark:border-emerald-800 space-y-4 shadow-sm">
               <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 font-extrabold text-base">
                 <CheckCircle2 className="w-5 h-5" />
-                <span>Socrate — Tutor AI Socratico</span>
+                <span>Socrate — Aula Studio Protetta</span>
               </div>
               <ul className="space-y-3 text-sm text-slate-800 dark:text-slate-200">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Politica Zero-Soluzioni:</strong> guida con domande mirate un passo alla volta fino al risultato.</span>
+                  <span><strong>Blocco Anti-Copia non disattivabile:</strong> il metodo socratico è fisso — tuo figlio non può spegnerlo né ottenere risposte pronte.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Studio sul vero libro:</strong> crea Riassunti PDF, Mappe Mentali A4 e Infografiche da foto o PDF fino a 50 MB.</span>
+                  <span><strong>Tutto integrato dal vero libro:</strong> un solo PDF o foto (fino a 50 MB) crea Tutor guidato, Riassunto PDF con verifica <em>20/20</em>, Mappa Mentale A4 e Infografica.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Verifiche Miste + Rivincita:</strong> allena con domande chiuse e aperte corrette dall&apos;AI per arrivare pronto all&apos;interrogazione.</span>
+                  <span><strong>Pannello Genitori separato con PIN:</strong> controlli materie, media voti, trascrizioni complete e lacune recuperate dal tuo telefono.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Pannello Genitori protetto da PIN:</strong> monitori materie, voti, risposte scritte e lacune recuperate.</span>
+                  <span><strong>Verifiche Miste + Mini-Test di Rivincita:</strong> 70% domande chiuse + 30% aperte valutate sul significato, voto in decimi e ripasso mirato sugli errori.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                  <span><strong>Stanze per materia e zero distrazioni:</strong> ambiente 100% scolastico che riporta subito il ragazzo sui compiti se prova a divagare.</span>
                 </li>
               </ul>
             </div>
