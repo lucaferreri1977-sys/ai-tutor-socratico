@@ -1249,33 +1249,53 @@ export function LandingPage() {
 
       {/* FOOTER */}
       <footer className="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-2">
-            <SocrateLogo className="w-6 h-6 rounded-lg" />
-            <span className="font-bold text-slate-800 dark:text-slate-200">Socrate</span>
-            <span>• Tutor AI Socratico per lo Studio</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link href="/privacy" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/cookie" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              Cookie Policy
-            </Link>
-            <Link href="/termini" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-              Termini d&apos;Uso
-            </Link>
-            <button
-              type="button"
-              onClick={openCookiePreferences}
-              className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
-            >
-              Gestisci cookie
-            </button>
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              Progettato in Italia
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 text-xs text-slate-500 dark:text-slate-400">
+          {/* Guide SEO/GEO links */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+            <span className="font-extrabold uppercase tracking-wider text-[11px] text-slate-700 dark:text-slate-300 shrink-0">
+              Guide allo studio
             </span>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link href="/guide/metodo-socratico-ai" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                Metodo Socratico con l&apos;AI
+              </Link>
+              <Link href="/guide/studiare-con-ai-medie-superiori" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                Studiare con l&apos;AI alle Medie e Superiori
+              </Link>
+              <Link href="/guide/ai-studio-dsa-bes" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                AI e supporto DSA / BES
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <SocrateLogo className="w-6 h-6 rounded-lg" />
+              <span className="font-bold text-slate-800 dark:text-slate-200">Socrate</span>
+              <span>• Tutor AI Socratico per lo Studio</span>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <Link href="/privacy" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="/cookie" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                Cookie Policy
+              </Link>
+              <Link href="/termini" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                Termini d&apos;Uso
+              </Link>
+              <button
+                type="button"
+                onClick={openCookiePreferences}
+                className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+              >
+                Gestisci cookie
+              </button>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                Progettato in Italia
+              </span>
+            </div>
           </div>
         </div>
       </footer>

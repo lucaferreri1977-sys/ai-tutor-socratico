@@ -29,6 +29,11 @@ Socrate è particolarmente utile come strumento compensativo di metodo di studio
 - **Prova gratuita**: 7 giorni gratuiti, senza carta di credito e senza obbligo di rinnovo.
 - **Abbonamento**: 9,90 €/mese (IVA inclusa) per 1 studente, con accesso completo a tutte le materie, riassunti PDF, mappe mentali, infografiche, verifiche simulate e Pannello Genitori. Disdicibile in qualsiasi momento.
 
+## Guide allo studio (approfondimenti per genitori e studenti)
+- Metodo Socratico con l'AI (studiare senza copiare): https://www.socratetutor.it/guide/metodo-socratico-ai
+- Come studiare con l'AI alle Medie e Superiori dal libro di testo: https://www.socratetutor.it/guide/studiare-con-ai-medie-superiori
+- AI e supporto allo studio per ragazzi con DSA e BES: https://www.socratetutor.it/guide/ai-studio-dsa-bes
+
 ## Pagine legali e privacy
 - Privacy Policy: https://www.socratetutor.it/privacy
 - Cookie Policy: https://www.socratetutor.it/cookie
