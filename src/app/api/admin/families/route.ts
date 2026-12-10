@@ -59,14 +59,54 @@ export async function GET(req: NextRequest) {
     await ensureDefaultFamilyRecord();
     const [families, sessionsSnap, quizzesSnap] = await Promise.all([
       listAllFamilies(),
-      db.collection(TUTOR_SESSIONS_COLLECTION).select('familyId', 'studentId').get(),
+      db.collection(TUTOR_SESSIONS_COLLECTION).select('familyId', 'studentId', 'messages').get(),
       db.collection(TUTOR_QUIZZES_COLLECTION).select('familyId', 'studentId').get(),
     ]);
 
     const sessionsByFamily: Record<string, number> = {};
+    const summariesByFamily: Record<string, number> = {};
+    const infographicsByFamily: Record<string, number> = {};
+    const mindMapsByFamily: Record<string, number> = {};
+
     sessionsSnap.docs.forEach((doc) => {
-      const fid = (doc.data().familyId as string) || 'default';
+      const data = doc.data();
+      const fid = (data.familyId as string) || 'default';
       sessionsByFamily[fid] = (sessionsByFamily[fid] || 0) + 1;
+
+      const msgs = Array.isArray(data.messages) ? data.messages : [];
+      let hasDocInChat = false;
+      let lastUserText = '';
+
+      for (const m of msgs) {
+        if (!m || typeof m !== 'object') continue;
+        const content = typeof m.content === 'string' ? m.content : '';
+        if (m.role === 'user') {
+          lastUserText = content;
+          if (m.imageUrl || (Array.isArray(m.imageUrls) && m.imageUrls.length > 0) || m.hasAttachments) {
+            hasDocInChat = true;
+          }
+        } else if (m.role === 'assistant' && content.trim()) {
+          const isMindMap =
+            content.includes('```mindmap') ||
+            /\b(mappa\s+mentale|mappa\s+concettuale)\b/i.test(lastUserText);
+          const isInfographic =
+            content.includes('```infographic') ||
+            /\b(infografica|scheda\s+visiva)\b/i.test(lastUserText);
+          const askedForSummary = /\b(riassunt\w*|sintes\w*|schem\w*|riassumi\w*|dispens\w*)\b/i.test(
+            lastUserText
+          );
+          const hasSummaryMarker =
+            /copertura verificata|verifica di copertura|sintesi didattica|dispensa completa/i.test(content);
+
+          if (isMindMap) {
+            mindMapsByFamily[fid] = (mindMapsByFamily[fid] || 0) + 1;
+          } else if (isInfographic) {
+            infographicsByFamily[fid] = (infographicsByFamily[fid] || 0) + 1;
+          } else if (hasSummaryMarker || (hasDocInChat && askedForSummary) || (askedForSummary && content.length > 600)) {
+            summariesByFamily[fid] = (summariesByFamily[fid] || 0) + 1;
+          }
+        }
+      }
     });
 
     const quizzesByFamily: Record<string, number> = {};
@@ -80,6 +120,9 @@ export async function GET(req: NextRequest) {
       isBuiltIn: f.id === 'default',
       sessionCount: sessionsByFamily[f.id] || 0,
       quizCount: quizzesByFamily[f.id] || 0,
+      summaryCount: summariesByFamily[f.id] || 0,
+      infographicCount: infographicsByFamily[f.id] || 0,
+      mindMapCount: mindMapsByFamily[f.id] || 0,
     }));
 
     return new Response(

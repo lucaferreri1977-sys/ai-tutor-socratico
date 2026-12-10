@@ -57,6 +57,9 @@ interface AdminFamilySummary {
   isBuiltIn?: boolean;
   sessionCount: number;
   quizCount: number;
+  summaryCount?: number;
+  infographicCount?: number;
+  mindMapCount?: number;
   parents: Array<{ id: string; username: string; name: string }>;
   students: Array<{
     id: string;
@@ -668,6 +671,9 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                             {fam.email && <span>📧 {fam.email}</span>}
                             <span>💬 {fam.sessionCount} chat</span>
                             <span>📝 {fam.quizCount} verifiche</span>
+                            <span>📄 {fam.summaryCount ?? 0} riassunti</span>
+                            <span>🎨 {fam.infographicCount ?? 0} infografiche</span>
+                            <span>🧠 {fam.mindMapCount ?? 0} mappe mentali</span>
                             {fam.expiresAt && <span>⏳ Scade: {formatDateTime(fam.expiresAt)}</span>}
                           </div>
                         </div>
