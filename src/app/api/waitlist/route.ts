@@ -255,13 +255,6 @@ export async function POST(req: Request) {
         },
         { merge: true }
       );
-      await sendWaitlistNotificationEmail({
-        email: rawEmail,
-        schoolLevel,
-        source,
-        createdAt: now,
-        alreadyRegistered: true,
-      });
       return new Response(
         JSON.stringify({
           success: true,
