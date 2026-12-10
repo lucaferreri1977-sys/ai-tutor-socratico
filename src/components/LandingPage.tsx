@@ -1019,6 +1019,7 @@ export function LandingPage() {
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-slate-900 dark:text-white cursor-pointer"
                   >
@@ -1029,11 +1030,15 @@ export function LandingPage() {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
-                      {item.a}
-                    </div>
-                  )}
+                  <div
+                    className={
+                      isOpen
+                        ? 'px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3'
+                        : 'hidden'
+                    }
+                  >
+                    {item.a}
+                  </div>
                 </div>
               );
             })}
