@@ -78,15 +78,15 @@ const HERO_CHAT_EXAMPLES = [
     id: 'matematica',
     badge: '📐 Matematica',
     messages: [
-      { role: 'user' as const, text: 'Non ho capito le equazioni in classe… mi risolvi 3x + 5 = 20?' },
+      { role: 'user' as const, text: 'Non ho capito le equazioni… mi risolvi 3x + 5 = 20?' },
       {
         role: 'assistant' as const,
-        text: 'Partiamo dal ragionamento, senza salti: se ti chiedessi “quale numero sommato a 5 fa 20?”, cosa risponderesti?',
+        text: 'Partiamo senza salti: quale numero sommato a 5 fa 20?',
       },
       { role: 'user' as const, text: '15!' },
       {
         role: 'assistant' as const,
-        text: 'Esatto! Quindi ora sai che 3x = 15. Quale numero moltiplicato per 3 fa 15?',
+        text: 'Esatto! Quindi 3x = 15. Quale numero per 3 fa 15?',
       },
     ],
   },
@@ -94,15 +94,15 @@ const HERO_CHAT_EXAMPLES = [
     id: 'storia',
     badge: '🏛️ Storia',
     messages: [
-      { role: 'user' as const, text: 'Domani ho l’interrogazione sulla Rivoluzione Francese, non ricordo le cause!' },
+      { role: 'user' as const, text: 'Non ricordo le cause della Rivoluzione Francese!' },
       {
         role: 'assistant' as const,
-        text: 'Ripassiamole dal tuo capitolo: nel 1789 chi pagava tutte le tasse in Francia, mentre nobili e clero ne erano esentati?',
+        text: 'Nel 1789 chi pagava tutte le tasse mentre nobili e clero ne erano esentati?',
       },
       { role: 'user' as const, text: 'Il Terzo Stato!' },
       {
         role: 'assistant' as const,
-        text: 'Perfetto! Unendo tasse ingiuste, carestia e debiti del re, quale evento esplose nel luglio 1789?',
+        text: 'Esatto! Con tasse ingiuste e carestia, cosa esplose nel luglio 1789?',
       },
     ],
   },
@@ -110,15 +110,15 @@ const HERO_CHAT_EXAMPLES = [
     id: 'italiano',
     badge: '✍️ Italiano',
     messages: [
-      { role: 'user' as const, text: 'Mi scrivi un tema argomentativo sull’uso dello smartphone a scuola?' },
+      { role: 'user' as const, text: 'Mi scrivi un tema sullo smartphone a scuola?' },
       {
         role: 'assistant' as const,
-        text: 'Il tema lo scrivi tu, ma prepariamo insieme la scaletta! Prima dimmi: sei più favorevole o contrario all’uso in classe?',
+        text: 'Lo scrivi tu, ma facciamo insieme la scaletta! Sei favorevole o contrario?',
       },
       { role: 'user' as const, text: 'Contrario, perché distrae troppo.' },
       {
         role: 'assistant' as const,
-        text: 'Ottima tesi! Qual è un esempio concreto che hai vissuto in classe per sostenere questo punto?',
+        text: 'Ottima tesi! Quale esempio concreto in classe puoi usare per dimostrarlo?',
       },
     ],
   },
@@ -126,15 +126,15 @@ const HERO_CHAT_EXAMPLES = [
     id: 'focus',
     badge: '🛡️ Anti-distrazione',
     messages: [
-      { role: 'user' as const, text: 'Che strategia mi consigli per vincere su Fortnite?' },
+      { role: 'user' as const, text: 'Che trucco mi consigli per vincere su Fortnite?' },
       {
         role: 'assistant' as const,
-        text: 'Qui siamo concentrati al 100% sulla scuola! Prima finiamo i compiti, prima potrai giocare sereno. Da quale esercizio partiamo?',
+        text: 'Qui siamo concentrati al 100% sulla scuola! Da quale esercizio ripartiamo?',
       },
-      { role: 'user' as const, text: 'Ok… mi aiuti con il Teorema di Pitagora?' },
+      { role: 'user' as const, text: 'Ok… mi aiuti con Pitagora?' },
       {
         role: 'assistant' as const,
-        text: 'Volentieri! In un triangolo rettangolo, come riconosci l’ipotenusa rispetto ai due cateti?',
+        text: 'Volentieri! In un triangolo rettangolo, qual è l’ipotenusa?',
       },
     ],
   },
@@ -478,8 +478,8 @@ export function LandingPage() {
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat Carousel — Fixed height & width across all slides */}
-              <div className="relative h-[305px] sm:h-[315px] overflow-hidden">
+              {/* Simulated Socratic Chat Carousel — Compact fixed height & width across all slides */}
+              <div className="relative h-[228px] sm:h-[236px] overflow-hidden">
                 <div
                   className="flex h-full transition-transform duration-500 ease-out"
                   style={{ transform: `translateX(-${heroSlideIdx * 100}%)` }}
@@ -487,20 +487,20 @@ export function LandingPage() {
                   {HERO_CHAT_EXAMPLES.map((example) => (
                     <div
                       key={example.id}
-                      className="w-full shrink-0 h-full flex flex-col justify-between py-0.5 text-xs sm:text-[13px]"
+                      className="w-full shrink-0 h-full flex flex-col justify-between py-0.5 text-xs"
                     >
                       {example.messages.map((msg, mIdx) =>
                         msg.role === 'user' ? (
                           <div
                             key={mIdx}
-                            className="ml-auto max-w-[88%] px-3.5 py-2 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug"
+                            className="ml-auto max-w-[88%] px-3 py-1.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug"
                           >
                             {msg.text}
                           </div>
                         ) : (
                           <div
                             key={mIdx}
-                            className="max-w-[94%] px-3 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-0.5"
+                            className="max-w-[94%] px-3 py-2 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-0.5"
                           >
                             <p className="font-semibold text-sky-700 dark:text-sky-400 text-[11px]">🦉 Socrate:</p>
                             <p className="leading-snug">{msg.text}</p>
