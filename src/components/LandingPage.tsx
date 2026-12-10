@@ -129,12 +129,12 @@ const HERO_CHAT_EXAMPLES = [
       { role: 'user' as const, text: 'Che trucco mi consigli per vincere su Fortnite?' },
       {
         role: 'assistant' as const,
-        text: 'Qui siamo concentrati al 100% sulla scuola! Da quale esercizio ripartiamo?',
+        text: 'Qui siamo concentrati al 100% sulla scuola! Da quale argomento ripartiamo?',
       },
-      { role: 'user' as const, text: 'Ok… mi aiuti con Pitagora?' },
+      { role: 'user' as const, text: 'Ok… ripassiamo il Present Perfect in Inglese?' },
       {
         role: 'assistant' as const,
-        text: 'Volentieri! In un triangolo rettangolo, qual è l’ipotenusa?',
+        text: 'Volentieri! Per un’esperienza senza data precisa, usi “I have been” o “I went”?',
       },
     ],
   },
