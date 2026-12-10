@@ -489,11 +489,14 @@ export function LandingPage() {
             </Link>
             <a
               href="#lista-attesa"
-              onClick={() => trackClarityEvent('cta_nav_click')}
-              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all whitespace-nowrap shrink-0"
+              onClick={(e) => {
+                e.preventDefault();
+                trackClarityEvent('cta_nav_click');
+                scrollToSection('lista-attesa', true);
+              }}
+              className="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Prova Gratis</span>
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              Prova Gratis
             </a>
             <button
               type="button"
