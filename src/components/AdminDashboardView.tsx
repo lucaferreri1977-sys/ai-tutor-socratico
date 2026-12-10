@@ -578,8 +578,8 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
           </div>
         )}
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* KPI Cards: Utenti & Waitlist */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             <p className="text-xs font-semibold text-slate-500">Famiglie totali</p>
             <p className="text-2xl font-black mt-1">{overview?.totalFamilies ?? 0}</p>
@@ -597,35 +597,44 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
             <p className="text-2xl font-black mt-1 text-sky-600 dark:text-sky-400">{waitlistLeads.length}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Richieste dalla landing</p>
           </div>
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">Attività globale</p>
-            <p className="text-2xl font-black mt-1">{overview?.totalSessions ?? 0}</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">{overview?.totalQuizzes ?? 0} verifiche simulate</p>
-          </div>
         </div>
 
-        {/* KPI Globali Materiali di Studio */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        {/* KPI Globali Attività (5 card dedicate) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">📄 Riassunti globali</p>
+            <p className="text-xs font-semibold text-slate-500">💬 Chat</p>
+            <p className="text-2xl font-black mt-1 text-slate-900 dark:text-white">
+              {overview?.totalSessions ?? 0}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Sessioni totali</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-semibold text-slate-500">📝 Verifiche</p>
+            <p className="text-2xl font-black mt-1 text-amber-600 dark:text-amber-400">
+              {overview?.totalQuizzes ?? 0}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Test simulati</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-semibold text-slate-500">📄 Riassunti</p>
             <p className="text-2xl font-black mt-1 text-emerald-600 dark:text-emerald-400">
               {overview?.totalSummaries ?? 0}
             </p>
             <p className="text-[11px] text-slate-400 mt-0.5">Dispense generate</p>
           </div>
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">🎨 Infografiche globali</p>
+            <p className="text-xs font-semibold text-slate-500">🎨 Infografiche</p>
             <p className="text-2xl font-black mt-1 text-indigo-600 dark:text-indigo-400">
               {overview?.totalInfographics ?? 0}
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Schede visive generate</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Schede visive</p>
           </div>
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">🧠 Mappe Mentali globali</p>
+            <p className="text-xs font-semibold text-slate-500">🧠 Mappe Mentali</p>
             <p className="text-2xl font-black mt-1 text-violet-600 dark:text-violet-400">
               {overview?.totalMindMaps ?? 0}
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Diagrammi radiali A4</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Diagrammi A4</p>
           </div>
         </div>
 
