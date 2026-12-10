@@ -443,7 +443,7 @@ export function LandingPage() {
             </blockquote>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Con Socrate tuo figlio <strong>dialoga in chat</strong> su qualsiasi dubbio o esercizio: grazie al <strong>metodo socratico</strong> (domande guidate passo dopo passo, senza mai dare la soluzione pronta) impara a capire davvero. E quando carica il libro di testo, genera <strong>Riassunti PDF</strong>, <strong>Mappe Mentali</strong>, <strong>Infografiche</strong> e <strong>Verifiche simulate</strong> — tutto sotto il tuo controllo.
+              Con Socrate tuo figlio <strong>dialoga in chat</strong> su qualsiasi dubbio o esercizio: grazie al <strong>metodo socratico</strong> (domande guidate passo dopo passo, senza mai dare la soluzione pronta) impara a capire davvero. E quando carica le pagine del libro (foto o PDF), genera <strong>Riassunti PDF</strong>, <strong>Mappe Mentali</strong>, <strong>Infografiche</strong> e <strong>Verifiche simulate</strong> — tutto sotto il tuo controllo.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
