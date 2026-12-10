@@ -74,19 +74,63 @@ export async function GET(req: NextRequest) {
 
     const enrichedFamilies = families.map((f) => ({
       ...sanitizeFamilyForAdmin(f),
+      isBuiltIn: false,
       sessionCount: sessionsByFamily[f.id] || 0,
       quizCount: quizzesByFamily[f.id] || 0,
     }));
 
+    // Includi anche la Famiglia di default integrata (Alessio & Mattia) così è sempre visibile nel Pannello Admin
+    const builtInDefaultFamily = {
+      id: 'default',
+      name: 'Famiglia Ferreri (Principale)',
+      email: 'info@socratetutor.it',
+      plan: 'founder' as const,
+      status: 'active' as const,
+      expiresAt: null,
+      notes: 'Famiglia principale configurata tramite variabili d’ambiente.',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: new Date().toISOString(),
+      isBuiltIn: true,
+      sessionCount: sessionsByFamily['default'] || 0,
+      quizCount: quizzesByFamily['default'] || 0,
+      parents: [
+        { id: 'parent-default', username: 'genitori', name: 'Genitori' },
+      ],
+      students: [
+        {
+          id: 'alessio',
+          username: 'alessio',
+          name: 'Alessio',
+          avatar: '👦',
+          schoolLevel: 'media' as const,
+          gradeLabel: '3ª Media',
+          subjects: MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
+        },
+        {
+          id: 'mattia',
+          username: 'mattia',
+          name: 'Mattia',
+          avatar: '🧒',
+          schoolLevel: 'media' as const,
+          gradeLabel: '3ª Media',
+          subjects: MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
+        },
+      ],
+    };
+
+    const allFamiliesForAdmin = [builtInDefaultFamily, ...enrichedFamilies];
+
     return new Response(
       JSON.stringify({
-        families: enrichedFamilies,
+        families: allFamiliesForAdmin,
         overview: {
-          totalFamilies: families.length,
-          activeFamilies: families.filter(
-            (f) => f.status === 'active' && (!f.expiresAt || new Date(f.expiresAt).getTime() > Date.now())
-          ).length,
-          totalStudents: families.reduce((acc, f) => acc + (f.students?.length || 0), 0),
+          totalFamilies: allFamiliesForAdmin.length,
+          activeFamilies:
+            1 +
+            families.filter(
+              (f) => f.status === 'active' && (!f.expiresAt || new Date(f.expiresAt).getTime() > Date.now())
+            ).length,
+          totalStudents: 2 + families.reduce((acc, f) => acc + (f.students?.length || 0), 0),
           totalSessions: sessionsSnap.size,
           totalQuizzes: quizzesSnap.size,
           defaultFamilySessions: sessionsByFamily['default'] || 0,
