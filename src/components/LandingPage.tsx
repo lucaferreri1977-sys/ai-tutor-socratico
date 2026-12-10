@@ -457,15 +457,15 @@ export function LandingPage() {
             <div
               onMouseEnter={() => setHeroPaused(true)}
               onMouseLeave={() => setHeroPaused(false)}
-              className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4"
+              className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-4 sm:p-5 space-y-3"
             >
-              <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl shrink-0">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-lg shrink-0">
                     🦉
                   </div>
                   <div className="min-w-0">
-                    <div className="text-base font-extrabold text-slate-900 dark:text-white truncate">
+                    <div className="text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">
                       Socrate • Aula Studio
                     </div>
                     <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold truncate">
@@ -473,32 +473,32 @@ export function LandingPage() {
                     </div>
                   </div>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
                   {HERO_CHAT_EXAMPLES[heroSlideIdx].badge}
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat Carousel — Fixed height & width, clean fade transition (zero horizontal clipping) */}
-              <div className="h-[304px] sm:h-[296px] flex flex-col justify-center">
+              {/* Simulated Socratic Chat Carousel — Compact height with full text-sm legibility */}
+              <div className="h-[228px] sm:h-[220px] flex flex-col justify-center">
                 <div
                   key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
-                  className="w-full flex flex-col gap-2.5 text-sm leading-relaxed animate-in fade-in duration-300"
+                  className="w-full flex flex-col gap-1.5 text-sm animate-in fade-in duration-300"
                 >
                   {HERO_CHAT_EXAMPLES[heroSlideIdx].messages.map((msg, mIdx) =>
                     msg.role === 'user' ? (
                       <div
                         key={mIdx}
-                        className="ml-auto max-w-[90%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
+                        className="ml-auto max-w-[92%] px-3.5 py-1.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
                       >
                         {msg.text}
                       </div>
                     ) : (
                       <div
                         key={mIdx}
-                        className="max-w-[95%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 space-y-1"
+                        className="max-w-[96%] px-3.5 py-2 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
                       >
-                        <p className="font-bold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
-                        <p className="leading-snug">{msg.text}</p>
+                        <span className="font-bold text-sky-700 dark:text-sky-400 mr-1.5">🦉 Socrate:</span>
+                        <span>{msg.text}</span>
                       </div>
                     )
                   )}
@@ -506,14 +506,14 @@ export function LandingPage() {
               </div>
 
               {/* Carousel Controls */}
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() =>
                     setHeroSlideIdx((prev) => (prev - 1 + HERO_CHAT_EXAMPLES.length) % HERO_CHAT_EXAMPLES.length)
                   }
                   aria-label="Esempio precedente"
-                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -538,33 +538,33 @@ export function LandingPage() {
                   type="button"
                   onClick={() => setHeroSlideIdx((prev) => (prev + 1) % HERO_CHAT_EXAMPLES.length)}
                   aria-label="Esempio successivo"
-                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Generated Study Assets Preview Strip */}
-              <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-300">
                   <span>DAL PDF DEL LIBRO (20 PAGINE)</span>
                   <span className="text-emerald-600 dark:text-emerald-400">✓ 20/20 analizzate</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-center space-y-1">
-                    <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400 mx-auto" />
-                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Riassunto</div>
-                    <div className="text-xs text-sky-600 dark:text-sky-300 font-semibold">PDF A4</div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="px-2 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-center">
+                    <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400 mx-auto mb-0.5" />
+                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">Riassunto</div>
+                    <div className="text-[11px] text-sky-600 dark:text-sky-300 font-semibold">PDF A4</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-center space-y-1">
-                    <Network className="w-4 h-4 text-indigo-600 dark:text-indigo-400 mx-auto" />
-                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Mappa</div>
-                    <div className="text-xs text-indigo-600 dark:text-indigo-300 font-semibold">A raggiera</div>
+                  <div className="px-2 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-center">
+                    <Network className="w-4 h-4 text-indigo-600 dark:text-indigo-400 mx-auto mb-0.5" />
+                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">Mappa</div>
+                    <div className="text-[11px] text-indigo-600 dark:text-indigo-300 font-semibold">A raggiera</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-center space-y-1">
-                    <LayoutGrid className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mx-auto" />
-                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Infografica</div>
-                    <div className="text-xs text-emerald-600 dark:text-emerald-300 font-semibold">Poster AI</div>
+                  <div className="px-2 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-center">
+                    <LayoutGrid className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mx-auto mb-0.5" />
+                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">Infografica</div>
+                    <div className="text-[11px] text-emerald-600 dark:text-emerald-300 font-semibold">Poster AI</div>
                   </div>
                 </div>
               </div>
