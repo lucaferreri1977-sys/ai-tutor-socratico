@@ -620,12 +620,8 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                           </div>
                         </div>
 
-                        {fam.isBuiltIn ? (
-                          <span className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold border border-indigo-200 dark:border-indigo-800">
-                            🛡️ Account Principale (protetto)
-                          </span>
-                        ) : (
-                          <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {!fam.isBuiltIn && (
                             <button
                               type="button"
                               onClick={() =>
@@ -636,47 +632,51 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                               <Clock className="w-3.5 h-3.5" />
                               <span>+7 gg</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(fam)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                              <span>Modifica</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleQuickPatch(
-                                  fam.id,
-                                  { status: fam.status === 'active' ? 'suspended' : 'active' },
-                                  fam.status === 'active' ? `Famiglia ${fam.name} sospesa.` : `Famiglia ${fam.name} riattivata.`
-                                )
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold cursor-pointer"
-                            >
-                              {fam.status === 'active' ? (
-                                <>
-                                  <PauseCircle className="w-3.5 h-3.5" />
-                                  <span>Sospendi</span>
-                                </>
-                              ) : (
-                                <>
-                                  <PlayCircle className="w-3.5 h-3.5" />
-                                  <span>Riattiva</span>
-                                </>
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteFamily(fam)}
-                              className="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                              title="Elimina famiglia"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        )}
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(fam)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Modifica</span>
+                          </button>
+                          {!fam.isBuiltIn && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleQuickPatch(
+                                    fam.id,
+                                    { status: fam.status === 'active' ? 'suspended' : 'active' },
+                                    fam.status === 'active' ? `Famiglia ${fam.name} sospesa.` : `Famiglia ${fam.name} riattivata.`
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold cursor-pointer"
+                              >
+                                {fam.status === 'active' ? (
+                                  <>
+                                    <PauseCircle className="w-3.5 h-3.5" />
+                                    <span>Sospendi</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <PlayCircle className="w-3.5 h-3.5" />
+                                    <span>Riattiva</span>
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteFamily(fam)}
+                                className="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                                title="Elimina famiglia"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
 
                       {/* Genitori & Figli */}

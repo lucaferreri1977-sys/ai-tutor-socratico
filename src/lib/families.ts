@@ -1,9 +1,11 @@
 import { getFirestoreDb, TUTOR_FAMILIES_COLLECTION } from './firebase-admin';
+import { hashPassword } from './auth-token';
 import {
   DEFAULT_FAMILY_ID,
   FamilyRecord,
   FamilyParentRecord,
   FamilyStudentRecord,
+  MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
   STUDENTS,
   StudentProfile,
   buildStudentProfileFromRecord,
@@ -13,9 +15,73 @@ export function normalizeUsername(username: string): string {
   return username.trim().toLowerCase().replace(/\s+/g, '');
 }
 
-export function getReservedUsernames(): Set<string> {
+export function getReservedUsernames(excludeFamilyId?: string): Set<string> {
   const adminUser = normalizeUsername(process.env.ADMIN_USERNAME || 'admin');
+  if (excludeFamilyId === DEFAULT_FAMILY_ID) {
+    return new Set([adminUser, 'admin']);
+  }
   return new Set([adminUser, 'admin', 'alessio', 'mattia', 'genitori']);
+}
+
+export function buildDefaultFamilySeed(): FamilyRecord {
+  const passAlessio = (process.env.PASSWORD_ALESSIO || 'Alessio07!').trim();
+  const passMattia = (process.env.PASSWORD_MATTIA || 'Mattia06!').trim();
+  const passParent = (process.env.PARENT_PASSWORD || process.env.PARENT_PIN || '1488').trim();
+  const now = new Date().toISOString();
+
+  return {
+    id: DEFAULT_FAMILY_ID,
+    name: 'Famiglia Ferreri (Principale)',
+    email: 'info@socratetutor.it',
+    plan: 'founder',
+    status: 'active',
+    expiresAt: null,
+    notes: 'Famiglia principale.',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: now,
+    parents: [
+      {
+        id: 'parent-default',
+        username: 'genitori',
+        name: 'Genitori',
+        passwordHash: hashPassword(passParent),
+      },
+    ],
+    students: [
+      {
+        id: 'alessio',
+        username: 'alessio',
+        name: 'Alessio',
+        avatar: '👦',
+        passwordHash: hashPassword(passAlessio),
+        schoolLevel: 'media',
+        gradeLabel: '3ª Media',
+        subjects: [...MIDDLE_SCHOOL_DEFAULT_SUBJECTS],
+      },
+      {
+        id: 'mattia',
+        username: 'mattia',
+        name: 'Mattia',
+        avatar: '🧒',
+        passwordHash: hashPassword(passMattia),
+        schoolLevel: 'media',
+        gradeLabel: '3ª Media',
+        subjects: [...MIDDLE_SCHOOL_DEFAULT_SUBJECTS],
+      },
+    ],
+  };
+}
+
+export async function ensureDefaultFamilyRecord(): Promise<FamilyRecord> {
+  const db = getFirestoreDb();
+  const ref = db.collection(TUTOR_FAMILIES_COLLECTION).doc(DEFAULT_FAMILY_ID);
+  const snap = await ref.get();
+  if (snap.exists) {
+    return { id: snap.id, ...(snap.data() as Omit<FamilyRecord, 'id'>) };
+  }
+  const seed = buildDefaultFamilySeed();
+  await ref.set(seed);
+  return seed;
 }
 
 export async function listAllFamilies(): Promise<FamilyRecord[]> {
@@ -24,6 +90,8 @@ export async function listAllFamilies(): Promise<FamilyRecord[]> {
   return snap.docs
     .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<FamilyRecord, 'id'>) }))
     .sort((a, b) => {
+      if (a.id === DEFAULT_FAMILY_ID) return -1;
+      if (b.id === DEFAULT_FAMILY_ID) return 1;
       const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return tB - tA;
@@ -31,7 +99,10 @@ export async function listAllFamilies(): Promise<FamilyRecord[]> {
 }
 
 export async function getFamilyById(familyId: string): Promise<FamilyRecord | null> {
-  if (!familyId || familyId === DEFAULT_FAMILY_ID) return null;
+  if (!familyId) return null;
+  if (familyId === DEFAULT_FAMILY_ID) {
+    return ensureDefaultFamilyRecord();
+  }
   const db = getFirestoreDb();
   const doc = await db.collection(TUTOR_FAMILIES_COLLECTION).doc(familyId).get();
   if (!doc.exists) return null;
@@ -39,12 +110,14 @@ export async function getFamilyById(familyId: string): Promise<FamilyRecord | nu
 }
 
 export async function getFamilyStudentsForDisplay(familyId: string): Promise<StudentProfile[]> {
+  const fam = await getFamilyById(familyId);
+  if (fam && Array.isArray(fam.students) && fam.students.length > 0) {
+    return fam.students.map(buildStudentProfileFromRecord);
+  }
   if (familyId === DEFAULT_FAMILY_ID) {
     return [STUDENTS.alessio, STUDENTS.mattia];
   }
-  const fam = await getFamilyById(familyId);
-  if (!fam) return [];
-  return (fam.students || []).map(buildStudentProfileFromRecord);
+  return [];
 }
 
 export interface FoundAccount {
@@ -76,7 +149,7 @@ export async function checkUsernamesAvailability(
   usernames: string[],
   excludeFamilyId?: string
 ): Promise<{ ok: boolean; conflict?: string }> {
-  const reserved = getReservedUsernames();
+  const reserved = getReservedUsernames(excludeFamilyId);
   const seen = new Set<string>();
 
   for (const u of usernames) {

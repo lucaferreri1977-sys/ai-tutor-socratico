@@ -1,11 +1,9 @@
 import {
-  DEFAULT_FAMILY_ID,
-  STUDENTS,
   buildStudentProfileFromRecord,
   MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
 } from '@/lib/types';
 import { signAuthToken, verifyPassword } from '@/lib/auth-token';
-import { findAccountByUsername, normalizeUsername } from '@/lib/families';
+import { ensureDefaultFamilyRecord, findAccountByUsername, normalizeUsername } from '@/lib/families';
 
 export const runtime = 'nodejs';
 
@@ -63,129 +61,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Famiglia integrata di default (Alessio, Mattia, Genitori)
-    const expectedAlessio = (process.env.PASSWORD_ALESSIO || 'Alessio07!').trim();
-    const expectedMattia = (process.env.PASSWORD_MATTIA || 'Mattia06!').trim();
-    const expectedParent = (process.env.PARENT_PASSWORD || process.env.PARENT_PIN || '1488').trim();
-
-    if (normalizedUser === 'alessio') {
-      if (providedPassword !== expectedAlessio) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
-          { status: 401, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-      const token = signAuthToken({
-        role: 'student',
-        familyId: DEFAULT_FAMILY_ID,
-        userId: 'alessio',
-        username: 'alessio',
-        name: 'Alessio',
-        avatar: '👦',
-        studentId: 'alessio',
-        schoolLevel: 'media',
-        gradeLabel: '3ª Media',
-        expiresAt: null,
-      });
-      return new Response(
-        JSON.stringify({
-          success: true,
-          user: {
-            role: 'alessio',
-            familyId: DEFAULT_FAMILY_ID,
-            familyName: 'Famiglia Ferreri',
-            userId: 'alessio',
-            username: 'alessio',
-            name: 'Alessio',
-            avatar: '👦',
-            studentId: 'alessio',
-            schoolLevel: 'media',
-            gradeLabel: '3ª Media',
-            subjects: MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
-            token,
-          },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (normalizedUser === 'mattia') {
-      if (providedPassword !== expectedMattia) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
-          { status: 401, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-      const token = signAuthToken({
-        role: 'student',
-        familyId: DEFAULT_FAMILY_ID,
-        userId: 'mattia',
-        username: 'mattia',
-        name: 'Mattia',
-        avatar: '🧒',
-        studentId: 'mattia',
-        schoolLevel: 'media',
-        gradeLabel: '3ª Media',
-        expiresAt: null,
-      });
-      return new Response(
-        JSON.stringify({
-          success: true,
-          user: {
-            role: 'mattia',
-            familyId: DEFAULT_FAMILY_ID,
-            familyName: 'Famiglia Ferreri',
-            userId: 'mattia',
-            username: 'mattia',
-            name: 'Mattia',
-            avatar: '🧒',
-            studentId: 'mattia',
-            schoolLevel: 'media',
-            gradeLabel: '3ª Media',
-            subjects: MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
-            token,
-          },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (normalizedUser === 'genitori') {
-      if (providedPassword !== expectedParent) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Credenziali non valide. Controlla i dati inseriti.' }),
-          { status: 401, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-      const token = signAuthToken({
-        role: 'parent',
-        familyId: DEFAULT_FAMILY_ID,
-        userId: 'parent-default',
-        username: 'genitori',
-        name: 'Genitori',
-        avatar: '👨‍👩‍👦',
-        expiresAt: null,
-      });
-      return new Response(
-        JSON.stringify({
-          success: true,
-          user: {
-            role: 'parent',
-            familyId: DEFAULT_FAMILY_ID,
-            familyName: 'Famiglia Ferreri',
-            userId: 'parent-default',
-            username: 'genitori',
-            name: 'Genitori',
-            avatar: '👨‍👩‍👦',
-            students: [STUDENTS.alessio, STUDENTS.mattia],
-            token,
-          },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // 3. Famiglie esterne su Firestore
+    // 2. Assicura che la famiglia principale esista su Firestore e cerca tra tutte le famiglie (inclusa default)
+    await ensureDefaultFamilyRecord();
     const found = await findAccountByUsername(normalizedUser);
     if (!found) {
       return new Response(

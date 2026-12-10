@@ -236,6 +236,12 @@ export async function DELETE(
 
   try {
     const { id } = await params;
+    if (id === 'default') {
+      return new Response(
+        JSON.stringify({ error: 'La famiglia principale non può essere eliminata.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
     const db = getFirestoreDb();
     await db.collection(TUTOR_FAMILIES_COLLECTION).doc(id).delete();
     return new Response(JSON.stringify({ success: true }), {
