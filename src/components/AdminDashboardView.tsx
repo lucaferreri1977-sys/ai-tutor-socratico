@@ -56,6 +56,7 @@ interface AdminFamilySummary {
   updatedAt: string;
   isBuiltIn?: boolean;
   sessionCount: number;
+  messageCount?: number;
   quizCount: number;
   summaryCount?: number;
   infographicCount?: number;
@@ -148,6 +149,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
     activeFamilies: number;
     totalStudents: number;
     totalSessions: number;
+    totalMessages?: number;
     totalQuizzes: number;
     totalSummaries?: number;
     totalInfographics?: number;
@@ -609,42 +611,60 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
           </div>
         </div>
 
-        {/* KPI Globali Attività (5 card dedicate) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">💬 Chat</p>
-            <p className="text-2xl font-black mt-1 text-slate-900 dark:text-white">
-              {overview?.totalSessions ?? 0}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Sessioni totali</p>
+        {/* KPI Globali Attività — Stesso layout live della Home Page */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                In tempo reale
+              </span>
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                Statistiche live di Socrate
+              </h2>
+            </div>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Dati reali aggiornati direttamente dalla piattaforma
+            </span>
           </div>
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">📝 Verifiche</p>
-            <p className="text-2xl font-black mt-1 text-amber-600 dark:text-amber-400">
-              {overview?.totalQuizzes ?? 0}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Test simulati</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">📄 Riassunti</p>
-            <p className="text-2xl font-black mt-1 text-emerald-600 dark:text-emerald-400">
-              {overview?.totalSummaries ?? 0}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Dispense generate</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">🎨 Infografiche</p>
-            <p className="text-2xl font-black mt-1 text-indigo-600 dark:text-indigo-400">
-              {overview?.totalInfographics ?? 0}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Schede visive</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500">🧠 Mappe Mentali</p>
-            <p className="text-2xl font-black mt-1 text-violet-600 dark:text-violet-400">
-              {overview?.totalMindMaps ?? 0}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Diagrammi A4</p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
+                {(overview?.totalSessions ?? 0).toLocaleString('it-IT')}
+              </div>
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">💬 Chat</div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+              <div className="text-2xl sm:text-3xl font-black text-sky-600 dark:text-sky-400 tabular-nums">
+                {(overview?.totalMessages ?? 0).toLocaleString('it-IT')}
+              </div>
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">⚡ Messaggi</div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+              <div className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                {(overview?.totalQuizzes ?? 0).toLocaleString('it-IT')}
+              </div>
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">📝 Verifiche</div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+              <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                {(overview?.totalSummaries ?? 0).toLocaleString('it-IT')}
+              </div>
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">📄 Riassunti</div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+              <div className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
+                {(overview?.totalInfographics ?? 0).toLocaleString('it-IT')}
+              </div>
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">🎨 Infografiche</div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+              <div className="text-2xl sm:text-3xl font-black text-violet-600 dark:text-violet-400 tabular-nums">
+                {(overview?.totalMindMaps ?? 0).toLocaleString('it-IT')}
+              </div>
+              <div className="text-xs font-bold text-slate-600 dark:text-slate-300">🧠 Mappe Mentali</div>
+            </div>
           </div>
         </div>
 
@@ -717,6 +737,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                             {fam.email && <span>📧 {fam.email}</span>}
                             <span>💬 {fam.sessionCount} chat</span>
+                            <span>⚡ {fam.messageCount ?? 0} messaggi</span>
                             <span>📝 {fam.quizCount} verifiche</span>
                             <span>📄 {fam.summaryCount ?? 0} riassunti</span>
                             <span>🎨 {fam.infographicCount ?? 0} infografiche</span>

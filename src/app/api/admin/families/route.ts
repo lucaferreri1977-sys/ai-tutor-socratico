@@ -65,6 +65,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     const sessionsByFamily: Record<string, number> = {};
+    const messagesByFamily: Record<string, number> = {};
     const summariesByFamily: Record<string, number> = {};
     const infographicsByFamily: Record<string, number> = {};
     const mindMapsByFamily: Record<string, number> = {};
@@ -75,6 +76,7 @@ export async function GET(req: NextRequest) {
       sessionsByFamily[fid] = (sessionsByFamily[fid] || 0) + 1;
 
       const msgs = Array.isArray(data.messages) ? data.messages : [];
+      messagesByFamily[fid] = (messagesByFamily[fid] || 0) + msgs.length;
       let hasDocInChat = false;
       let lastUserText = '';
 
@@ -120,12 +122,14 @@ export async function GET(req: NextRequest) {
       ...sanitizeFamilyForAdmin(f),
       isBuiltIn: f.id === 'default',
       sessionCount: sessionsByFamily[f.id] || 0,
+      messageCount: messagesByFamily[f.id] || 0,
       quizCount: quizzesByFamily[f.id] || 0,
       summaryCount: summariesByFamily[f.id] || 0,
       infographicCount: infographicsByFamily[f.id] || 0,
       mindMapCount: mindMapsByFamily[f.id] || 0,
     }));
 
+    const totalMessages = Object.values(messagesByFamily).reduce((a, b) => a + b, 0);
     const totalSummaries = Object.values(summariesByFamily).reduce((a, b) => a + b, 0);
     const totalInfographics = Object.values(infographicsByFamily).reduce((a, b) => a + b, 0);
     const totalMindMaps = Object.values(mindMapsByFamily).reduce((a, b) => a + b, 0);
@@ -140,6 +144,7 @@ export async function GET(req: NextRequest) {
           ).length,
           totalStudents: families.reduce((acc, f) => acc + (f.students?.length || 0), 0),
           totalSessions: sessionsSnap.size,
+          totalMessages,
           totalQuizzes: quizzesSnap.size,
           totalSummaries,
           totalInfographics,
