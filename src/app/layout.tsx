@@ -14,28 +14,50 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://socratetutor.it'),
-  title: 'Socrate — Tutor AI per lo Studio | Riassunti, Mappe Mentali e Verifiche senza copiare',
+  metadataBase: new URL('https://www.socratetutor.it'),
+  title: 'Socrate — Tutor AI per lo Studio | Medie, Superiori e DSA senza copiare',
   description:
-    'Socrate è il tutor AI italiano con metodo socratico per medie e superiori: aiuta tuo figlio a ragionare senza dare risposte pronte e trasforma le pagine del libro in Riassunti PDF, Mappe Mentali, Infografiche e Verifiche Miste con Controllo Genitori.',
+    'Socrate è il tutor AI italiano con metodo socratico per scuola media e scuola superiore: aiuta tuo figlio a ragionare senza dare risposte pronte e trasforma le pagine del libro in Riassunti PDF, Mappe Mentali, Infografiche e Verifiche Miste con Controllo Genitori.',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+    },
+  },
   keywords: [
-    'tutor AI scuola',
+    'tutor AI scuola media',
+    'tutor AI scuola superiore',
     'Socrate tutor',
-    'mappe mentali da libro di testo',
-    'riassunti PDF scuola media',
-    'verifiche simulate terza media',
     'AI per studiare senza copiare',
+    'mappe mentali da libro di testo',
+    'riassunti PDF scuola media e superiore',
+    'verifiche simulate AI',
     'mappe concettuali DSA BES',
+    'strumenti compensativi DSA AI',
     'metodo socratico AI',
+    'alternativa ChatGPT per studiare',
   ],
   openGraph: {
-    title: 'Socrate — L\'Intelligenza Artificiale per studiare, senza mai copiare i compiti',
+    title: 'Socrate — L’Intelligenza Artificiale per studiare, senza mai copiare i compiti',
     description:
-      'Trasforma le foto del libro di scuola in Riassunti PDF, Mappe Mentali, Infografiche illustrate e Verifiche simulate con correzione AI e Pannello Genitori.',
-    url: 'https://socratetutor.it',
+      'Trasforma le foto del libro di scuola in Riassunti PDF, Mappe Mentali, Infografiche illustrate e Verifiche simulate con correzione AI e Pannello Genitori. 7 giorni gratis.',
+    url: 'https://www.socratetutor.it',
     siteName: 'Socrate Tutor',
     locale: 'it_IT',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Socrate — Tutor AI per lo Studio (Medie, Superiori e DSA)',
+    description:
+      'Metodo socratico anti-copia, Riassunti PDF, Mappe Mentali e Infografiche dal libro di testo, Verifiche simulate e Pannello Genitori.',
   },
   icons: {
     icon: [

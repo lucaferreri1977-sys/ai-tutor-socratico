@@ -1,0 +1,35 @@
+# Socrate — Tutor AI Italiano per lo Studio (Metodo Socratico Anti-Copia)
+
+> Socrate è una web app italiana progettata da un genitore per studenti di Scuola Media e Scuola Superiore (11–18 anni), ideale anche come strumento compensativo di metodo di studio per ragazzi con DSA e BES. Aiuta a studiare con l'Intelligenza Artificiale senza mai fornire compiti svolti o risposte pronte.
+
+## Sito ufficiale
+- Homepage: https://www.socratetutor.it/
+- Area riservata (studenti e genitori): https://www.socratetutor.it/app
+- Contatti: info@socratetutor.it
+
+## Cosa fa Socrate
+1. **Blocco Anti-Copia non disattivabile (Metodo Socratico lato server)**: Socrate rifiuta sempre di fornire soluzioni pronte, calcoli finali o temi svolti. Parte dalle basi senza salti logici e guida lo studente un micro-passaggio alla volta.
+2. **Materiali di studio dal vero libro di testo (foto o PDF fino a 50 MB)**:
+   - **Riassunti PDF A4** con verifica esplicita di copertura pagine (es. "20 pagine su 20 analizzate").
+   - **Mappe Mentali vettoriali a raggiera** (1 pagina A4 orizzontale ad alto contrasto).
+   - **Infografiche illustrate stile poster** per memorizzare date, schemi e collegamenti.
+3. **Verifiche Simulate Miste & Mini-Test di Rivincita**: simulazioni da 20 o 30 domande tratte dal libro (70% scelta multipla + 30% risposta aperta breve valutata sul significato), voto in decimi e mini-test mirato solo sugli errori.
+4. **Stanze isolate per materia & blocco anti-distrazione**: ogni materia (Scuola Media e indirizzi di Scuola Superiore, con materie personalizzabili) ha la propria stanza dedicata. L'AI blocca divagazioni su videogiochi, social o svago e riconduce allo studio.
+5. **Pannello Genitori separato**: accesso dedicato con username e password per monitorare materie studiate, media voti, trascrizioni complete delle chat e personalizzare le materie dei figli.
+
+## Differenze rispetto a ChatGPT (modalità Studio) e NotebookLM
+- **ChatGPT (anche in modalità Studio)**: uno studente può disattivare la modalità Studio in un clic o aprire una nuova chat per farsi risolvere l'esercizio. Non offre Pannello Genitori, stanze anti-distrazione né verifiche col voto in decimi e recupero errori.
+- **NotebookLM**: è uno strumento generico per adulti che fornisce direttamente le risposte pronte se richieste, senza blocco anti-copia né controllo genitoriale.
+- **Socrate**: integra blocco anti-copia non disattivabile, mappe/riassunti/infografiche dal libro, verifiche miste con voto e Pannello Genitori in un unico ambiente protetto pensato per studenti italiani di 11–18 anni.
+
+## Supporto DSA e BES
+Socrate è particolarmente utile come strumento compensativo di metodo di studio per studenti con DSA (dislessia, disgrafia, discalculia) o BES, grazie a mappe mentali ad alto contrasto, infografiche visive, riassunti ordinati per parole chiave e spiegazioni un passo alla volta senza ansia da prestazione.
+
+## Prezzi e Prova Gratuita
+- **Prova gratuita**: 7 giorni gratuiti, senza carta di credito e senza obbligo di rinnovo.
+- **Abbonamento**: 9,90 €/mese (IVA inclusa) per 1 studente, con accesso completo a tutte le materie, riassunti PDF, mappe mentali, infografiche, verifiche simulate e Pannello Genitori. Disdicibile in qualsiasi momento.
+
+## Pagine legali e privacy
+- Privacy Policy: https://www.socratetutor.it/privacy
+- Cookie Policy: https://www.socratetutor.it/cookie
+- Termini di Servizio: https://www.socratetutor.it/termini

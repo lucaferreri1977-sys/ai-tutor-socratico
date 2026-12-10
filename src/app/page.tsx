@@ -6,19 +6,55 @@ export default function HomePage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'Organization',
+        '@id': 'https://www.socratetutor.it/#organization',
+        name: 'Socrate Tutor',
+        url: 'https://www.socratetutor.it',
+        email: 'info@socratetutor.it',
+        logo: 'https://www.socratetutor.it/icon.png',
+        description:
+          'Piattaforma italiana di tutoraggio scolastico con Intelligenza Artificiale e metodo socratico anti-copia per Scuola Media, Scuola Superiore e supporto allo studio DSA/BES.',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': 'https://www.socratetutor.it/#website',
+        url: 'https://www.socratetutor.it',
+        name: 'Socrate — Tutor AI per lo Studio',
+        inLanguage: 'it-IT',
+        publisher: { '@id': 'https://www.socratetutor.it/#organization' },
+      },
+      {
         '@type': 'SoftwareApplication',
+        '@id': 'https://www.socratetutor.it/#app',
         name: 'Socrate — Tutor AI per lo Studio',
         applicationCategory: 'EducationalApplication',
         operatingSystem: 'Web, iOS, Android',
-        url: 'https://socratetutor.it',
-        inLanguage: 'it',
+        url: 'https://www.socratetutor.it',
+        inLanguage: 'it-IT',
+        publisher: { '@id': 'https://www.socratetutor.it/#organization' },
+        audience: {
+          '@type': 'EducationalAudience',
+          educationalRole: 'student',
+          audienceType: 'Studenti di Scuola Media, Scuola Superiore e ragazzi con DSA/BES (11-18 anni) e loro genitori',
+        },
         description:
-          'Tutor AI italiano con metodo socratico per studenti di scuola media e superiore: guida allo studio senza fornire risposte pronte, genera Riassunti PDF, Mappe Mentali a raggiera, Infografiche illustrate e Verifiche Miste dal libro di testo con Pannello Genitori.',
+          'Tutor AI italiano con metodo socratico non disattivabile per scuola media e scuola superiore: guida lo studente passo dopo passo senza dare risposte pronte e trasforma foto o PDF del libro di testo in Riassunti PDF A4, Mappe Mentali a raggiera, Infografiche illustrate e Verifiche Miste con Pannello Genitori.',
+        featureList: [
+          'Blocco anti-copia lato server non disattivabile (Metodo Socratico)',
+          'Riassunti PDF A4 dal vero libro di testo con verifica copertura pagine',
+          'Mappe Mentali vettoriali A4 ad alto contrasto (ideali anche per DSA/BES)',
+          'Infografiche illustrate stile poster per lo studio',
+          'Verifiche simulate miste (70% scelta multipla + 30% aperte) con voto in decimi e Mini-Test di Rivincita',
+          'Stanze isolate per ogni materia di Scuola Media e Scuola Superiore con blocco anti-distrazione',
+          'Pannello Genitori separato con statistiche, trascrizioni e gestione materie',
+        ],
         offers: {
           '@type': 'Offer',
           price: '9.90',
           priceCurrency: 'EUR',
-          availability: 'https://schema.org/PreOrder',
+          description: '7 giorni di prova gratuita senza carta di credito, poi 9,90 €/mese per 1 studente (IVA inclusa).',
+          availability: 'https://schema.org/InStock',
+          url: 'https://www.socratetutor.it/#lista-attesa',
         },
       },
       {
@@ -29,7 +65,7 @@ export default function HomePage() {
             name: 'Socrate fa i compiti al posto dello studente?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. Socrate applica il metodo socratico fisso lato server: non fornisce mai soluzioni pronte o temi svolti, ma guida lo studente passo dopo passo a ragionare fino al risultato.',
+              text: 'No. Socrate applica il metodo socratico fisso lato server: non fornisce mai soluzioni pronte o temi svolti, ma guida lo studente passo dopo passo senza salti logici finché non arriva al risultato con la propria testa.',
             },
           },
           {
@@ -37,7 +73,7 @@ export default function HomePage() {
             name: 'Che differenza c’è tra Socrate, ChatGPT modalità Studio e NotebookLM?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Su ChatGPT un ragazzo può disattivare la modalità Studio in un clic e NotebookLM fornisce subito le risposte pronte. Socrate ha il blocco anti-copia non disattivabile, il Pannello Genitori con accesso riservato, le Verifiche Miste col voto in decimi e Mini-Test di Rivincita, e stanze scolastiche anti-distrazione.',
+              text: 'Su ChatGPT un ragazzo può disattivare la modalità Studio in un clic e NotebookLM fornisce subito le risposte pronte. Socrate ha il blocco anti-copia non disattivabile, il Pannello Genitori con accesso riservato, le Verifiche Miste col voto in decimi e Mini-Test di Rivincita, e stanze scolastiche anti-distrazione per Medie e Superiori.',
             },
           },
           {
@@ -45,7 +81,7 @@ export default function HomePage() {
             name: 'Socrate funziona con i libri di testo scolastici cartacei?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Sì, consente di caricare foto delle pagine o PDF fino a 50 MB per generare riassunti PDF completi, mappe mentali vettoriali, infografiche e verifiche simulate basate esattamente sul libro dello studente.',
+              text: 'Sì, consente di caricare foto delle pagine o PDF fino a 50 MB per generare riassunti PDF completi con verifica di copertura pagine, mappe mentali vettoriali, infografiche e verifiche simulate basate esattamente sul libro dello studente.',
             },
           },
           {
@@ -53,7 +89,15 @@ export default function HomePage() {
             name: 'È adatto anche per studenti con DSA o BES?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Sì, crea automaticamente mappe mentali a raggiera ad alto contrasto, infografiche visive e schemi strutturati pronti da stampare in PDF.',
+              text: 'Sì, è uno strumento compensativo di metodo di studio ideale per ragazzi di Medie e Superiori con DSA o BES: trasforma capitoli lunghi in mappe mentali a raggiera ad alto contrasto, infografiche visive e riassunti ordinati per parole chiave, guidando lo studente un passo alla volta senza ansia.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Quanto costa Socrate dopo i 7 giorni di prova gratuita?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'La prova dura 7 giorni gratuiti senza carta di credito. Successivamente l’abbonamento costa 9,90 € al mese (IVA inclusa) per 1 studente, con accesso completo a tutte le materie, materiali PDF e Pannello Genitori, disdicibile in qualsiasi momento.',
             },
           },
         ],
