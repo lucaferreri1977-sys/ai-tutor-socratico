@@ -782,19 +782,69 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 4 CORE FEATURES */}
+      {/* CORE FEATURES: SOCRATIC METHOD + LEARNING REINFORCEMENT + STUDY ASSETS */}
       <section id="funzioni" className="py-16 sm:py-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
             <span className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               Tutto in un&apos;unica aula studio protetta
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
-              Dal libro cartaceo alla preparazione completa in 2 minuti
+              Dal dialogo socratico fino alla verifica: tutto per studiare davvero
             </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              Socrate nasce come tutor di dialogo guidato e si evolve in un laboratorio completo di studio, mappe e verifiche con rinforzo sugli errori.
+            </p>
+          </div>
+
+          {/* Pillar 1 Hero Card: Chat & Metodo Socratico spiegato semplice */}
+          <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-900 text-white border border-sky-500/30 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-3xl">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
+                <SocrateLogo className="w-4 h-4 rounded-sm" />
+                Il cuore di Socrate • Chat con Metodo Socratico
+              </span>
+              <h3 className="text-xl sm:text-2xl font-black leading-tight">
+                Dialoga in chat su qualsiasi dubbio: cos&apos;è il metodo socratico in parole semplici
+              </h3>
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                Il <strong>metodo socratico</strong> è il modo in cui insegna un bravo professore di ripetizioni: invece di scrivere la soluzione pronta, <strong>ti fa le domande giuste un passo alla volta</strong> finché non capisci il &ldquo;perché&rdquo; e arrivi al risultato con la tua testa. Su Socrate tuo figlio può <strong>chattare liberamente su qualsiasi argomento o esercizio</strong> (anche senza caricare pagine del libro), partendo dalle basi senza salti logici.
+              </p>
+            </div>
+            <div className="flex flex-wrap md:flex-col gap-2 shrink-0 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sky-100">
+                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                Domande guidate passo passo
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sky-100">
+                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                Funziona anche solo in chat
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sky-100">
+                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                100% scuola, zero distrazioni
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-violet-200/80 dark:border-violet-800/60 shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 text-[11px] font-extrabold">
+                  Learning Reinforcement
+                </span>
+              </div>
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Verifiche Simulate con Suggerimenti e Rinforzo sugli Errori
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Mettersi alla prova prima del compito in classe con simulazioni miste (70% scelta multipla + 30% <strong>risposta aperta valutata sul significato</strong>) e voto in decimi. Se tuo figlio si blocca può chiedere un <strong>suggerimento mirato durante la verifica</strong>; alla fine Socrate attiva il <strong>Learning Reinforcement</strong>: un ripasso mirato e un <strong>Mini-Test di Rivincita</strong> esclusivamente sugli errori commessi, finché non colma ogni lacuna.
+              </p>
+            </div>
+
             <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                 <FileCheck2 className="w-6 h-6" />
@@ -803,7 +853,7 @@ export function LandingPage() {
                 Riassunti PDF con verifica di copertura pagine
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Carica fino a 50 MB di foto o PDF del capitolo. Socrate elenca esplicitamente tutte le pagine analizzate (<em>&ldquo;20 pagine su 20 analizzate&rdquo;</em>) e genera una dispensa PDF impaginata e pronta da stampare, con formule matematiche nitide e zero tagli.
+                Quando serve preparare un capitolo intero, carica foto o PDF delle pagine del libro (fino a 50 MB). Socrate elenca esplicitamente tutte le pagine analizzate (<em>&ldquo;20 pagine su 20 analizzate&rdquo;</em>) e genera una dispensa PDF impaginata e pronta da stampare, con formule nitide e zero tagli.
               </p>
             </div>
 
@@ -820,18 +870,6 @@ export function LandingPage() {
             </div>
 
             <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-                <GraduationCap className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Verifiche Miste (chiuse + aperte) e Rivincita
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Genera simulazioni realistiche da 20 o 30 domande tratte dal libro: 70% scelta multipla + 30% <strong>risposta aperta breve</strong> valutata istantaneamente sul significato. Alla fine propone il <strong>Mini-Test di Rivincita</strong> solo sugli errori per arrivare al 10/10.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <BarChart3 className="w-6 h-6" />
               </div>
@@ -839,7 +877,7 @@ export function LandingPage() {
                 Pannello Genitori separato con accesso dedicato
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Dal tuo pannello riservato vedi l&apos;andamento per materia, la media dei voti, le risposte scritte da tuo figlio nelle verifiche e se ha completato il ripasso delle lacune. Ambiente privo di pubblicità e distrazioni.
+                Dal tuo pannello riservato vedi l&apos;andamento per materia, la media dei voti, le trascrizioni complete delle chat, le risposte alle verifiche e se ha completato il ripasso delle lacune. In più puoi personalizzare le materie dei tuoi figli in qualsiasi momento.
               </p>
             </div>
           </div>
