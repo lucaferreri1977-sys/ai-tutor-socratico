@@ -23,6 +23,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Menu,
 } from 'lucide-react';
 
 const REAL_EXAMPLES = [
@@ -124,6 +125,15 @@ export function LandingPage() {
   const [hasExistingSession, setHasExistingSession] = useState(false);
   const [utmSource, setUtmSource] = useState('direct');
   const [activeExampleIdx, setActiveExampleIdx] = useState<number | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems = [
+    { id: 'perche-socrate', label: 'Perché Socrate' },
+    { id: 'funzioni', label: 'Funzionalità' },
+    { id: 'esempi-reali', label: 'Esempi reali' },
+    { id: 'lista-attesa', label: 'Prezzi' },
+    { id: 'faq', label: 'Domande frequenti' },
+  ];
 
   useEffect(() => {
     if (activeExampleIdx === null) return;
@@ -215,29 +225,23 @@ export function LandingPage() {
               }
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-2.5 group cursor-pointer"
+            className="flex items-center gap-2.5 group cursor-pointer shrink-0"
           >
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform shrink-0">
               🦉
             </div>
             <div className="leading-tight">
-              <span className="font-black text-lg tracking-tight text-slate-900 dark:text-white block">
+              <span className="font-black text-lg tracking-tight text-slate-900 dark:text-white block whitespace-nowrap">
                 Socrate
               </span>
-              <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 block -mt-0.5">
+              <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 block -mt-0.5 whitespace-nowrap">
                 Il tuo tutor AI per lo studio
               </span>
             </div>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
-            {[
-              { id: 'perche-socrate', label: 'Perché Socrate' },
-              { id: 'funzioni', label: 'Funzionalità' },
-              { id: 'esempi-reali', label: 'Esempi reali' },
-              { id: 'lista-attesa', label: 'Prezzi' },
-              { id: 'faq', label: 'Domande frequenti' },
-            ].map((item) => (
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            {navItems.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -245,30 +249,72 @@ export function LandingPage() {
                   e.preventDefault();
                   document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+                className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer whitespace-nowrap"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="/app"
-              className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
+              className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors whitespace-nowrap shrink-0"
             >
               {hasExistingSession ? 'Vai all’App →' : 'Accedi'}
             </Link>
             <a
               href="#lista-attesa"
               onClick={() => trackClarityEvent('cta_nav_click')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all whitespace-nowrap shrink-0"
             >
               <span>Prova Gratis</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </a>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Chiudi menu' : 'Apri menu'}
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden inline-flex items-center justify-center p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet dropdown menu (< 1024px) */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
+            <nav className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-1">
+              {navItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileMenuOpen(false);
+                    document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a
+                href="#lista-attesa"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  trackClarityEvent('cta_nav_click');
+                }}
+                className="sm:hidden mt-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white text-sm font-bold shadow-md shadow-sky-500/20"
+              >
+                <span>Prova Gratis</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* HERO SECTION */}
