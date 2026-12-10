@@ -479,11 +479,11 @@ export function LandingPage() {
             <div
               onMouseEnter={() => setHeroPaused(true)}
               onMouseLeave={() => setHeroPaused(false)}
-              className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-4 sm:p-5 space-y-3"
+              className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4"
             >
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <SocrateLogo className="w-9 h-9 rounded-xl" />
+              <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-3 min-w-0">
+                  <SocrateLogo className="w-10 h-10 rounded-xl" />
                   <div className="min-w-0">
                     <div className="text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">
                       Socrate • Aula Studio
@@ -493,29 +493,29 @@ export function LandingPage() {
                     </div>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
+                <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
                   {HERO_CHAT_EXAMPLES[heroSlideIdx].badge}
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat Carousel — Compact height with full text-sm legibility */}
-              <div className="h-[228px] sm:h-[220px] flex flex-col justify-center">
+              {/* Simulated Socratic Chat Carousel — Balanced height with left Hero column */}
+              <div className="h-[296px] sm:h-[305px] flex flex-col justify-center">
                 <div
                   key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
-                  className="w-full flex flex-col gap-1.5 text-sm animate-in fade-in duration-300"
+                  className="w-full flex flex-col gap-3 text-sm sm:text-[15px] animate-in fade-in duration-300"
                 >
                   {HERO_CHAT_EXAMPLES[heroSlideIdx].messages.map((msg, mIdx) =>
                     msg.role === 'user' ? (
                       <div
                         key={mIdx}
-                        className="ml-auto max-w-[92%] px-3.5 py-1.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
+                        className="ml-auto max-w-[90%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
                       >
                         {msg.text}
                       </div>
                     ) : (
                       <div
                         key={mIdx}
-                        className="max-w-[96%] px-3.5 py-2 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
+                        className="max-w-[95%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
                       >
                         <span className="inline-flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
                           <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
@@ -528,15 +528,23 @@ export function LandingPage() {
                 </div>
               </div>
 
+              {/* Subtle decorative app input bar */}
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-400 dark:text-slate-500 select-none">
+                <span className="truncate">Scrivi un dubbio o carica le pagine del libro...</span>
+                <span className="px-2 py-0.5 rounded-lg bg-sky-600/15 text-sky-600 dark:text-sky-400 font-bold text-[11px] shrink-0">
+                  📎 PDF / Foto
+                </span>
+              </div>
+
               {/* Carousel Controls */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between pt-0.5">
                 <button
                   type="button"
                   onClick={() =>
                     setHeroSlideIdx((prev) => (prev - 1 + HERO_CHAT_EXAMPLES.length) % HERO_CHAT_EXAMPLES.length)
                   }
                   aria-label="Esempio precedente"
-                  className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -561,7 +569,7 @@ export function LandingPage() {
                   type="button"
                   onClick={() => setHeroSlideIdx((prev) => (prev + 1) % HERO_CHAT_EXAMPLES.length)}
                   aria-label="Esempio successivo"
-                  className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
