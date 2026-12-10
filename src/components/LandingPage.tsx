@@ -196,6 +196,29 @@ export function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [liveStats, setLiveStats] = useState<{
+    totalSessions: number;
+    totalMessages: number;
+    totalQuizzes: number;
+    totalSummaries: number;
+    totalInfographics: number;
+    totalMindMaps: number;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/stats/public')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.totalSessions === 'number') {
+          setLiveStats(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (heroPaused) return;
@@ -591,10 +614,10 @@ export function LandingPage() {
                 1
               </div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Fotografi il libro o carichi il PDF
+                Chatti subito o carichi il libro
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Tuo figlio entra nella stanza della materia e carica le pagine del suo vero libro scolastico (fino a 50 MB).
+                Tuo figlio può iniziare subito a chattare con Socrate su qualsiasi dubbio o argomento, oppure caricare foto o PDF del suo libro scolastico (fino a 50 MB).
               </p>
             </div>
 
@@ -623,20 +646,61 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Real usage trust strip */}
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 pt-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
-            <span className="inline-flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              Oltre 100 sessioni di studio già svolte
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-sky-400" />
-              Oltre 80 verifiche simulate corrette
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              0 risposte copiate
-            </span>
+          {/* Real-time live stats box from Firestore */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  In tempo reale
+                </span>
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                  Statistiche live di Socrate
+                </h3>
+              </div>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Dati reali aggiornati direttamente dalla piattaforma
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
+                  {liveStats ? liveStats.totalSessions.toLocaleString('it-IT') : '—'}
+                </div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-300">💬 Chat</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+                <div className="text-2xl sm:text-3xl font-black text-sky-600 dark:text-sky-400 tabular-nums">
+                  {liveStats ? liveStats.totalMessages.toLocaleString('it-IT') : '—'}
+                </div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-300">⚡ Messaggi</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+                <div className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                  {liveStats ? liveStats.totalQuizzes.toLocaleString('it-IT') : '—'}
+                </div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-300">📝 Verifiche</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+                <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {liveStats ? liveStats.totalSummaries.toLocaleString('it-IT') : '—'}
+                </div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-300">📄 Riassunti</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+                <div className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
+                  {liveStats ? liveStats.totalInfographics.toLocaleString('it-IT') : '—'}
+                </div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-300">🎨 Infografiche</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-center space-y-0.5">
+                <div className="text-2xl sm:text-3xl font-black text-violet-600 dark:text-violet-400 tabular-nums">
+                  {liveStats ? liveStats.totalMindMaps.toLocaleString('it-IT') : '—'}
+                </div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-300">🧠 Mappe Mentali</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -931,13 +995,13 @@ export function LandingPage() {
 
                 {/* Visual price anchor vs private tutoring */}
                 <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-2 text-xs">
-                  <div className="flex items-center justify-between text-slate-300">
+                  <div className="flex items-center justify-between gap-3 text-slate-300">
                     <span>1 ora di ripetizioni private</span>
-                    <span className="line-through font-bold">20–30 €</span>
+                    <span className="line-through font-bold whitespace-nowrap shrink-0">20–30 €</span>
                   </div>
-                  <div className="flex items-center justify-between text-amber-300 font-extrabold text-sm">
-                    <span>Socrate (1 mese intero, tutte le materie)</span>
-                    <span>9,90 €</span>
+                  <div className="flex items-center justify-between gap-3 text-amber-300 font-extrabold text-sm">
+                    <span>Socrate (1 mese, tutte le materie)</span>
+                    <span className="whitespace-nowrap shrink-0">9,90 €</span>
                   </div>
                 </div>
               </div>
