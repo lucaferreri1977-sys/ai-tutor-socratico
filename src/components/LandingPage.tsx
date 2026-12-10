@@ -478,8 +478,8 @@ export function LandingPage() {
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat Carousel — Compact fixed height & width across all slides */}
-              <div className="relative h-[228px] sm:h-[236px] overflow-hidden">
+              {/* Simulated Socratic Chat Carousel — Same text-sm typography as Aula Studio Protetta */}
+              <div className="relative h-[288px] sm:h-[280px] overflow-hidden">
                 <div
                   className="flex h-full transition-transform duration-500 ease-out"
                   style={{ transform: `translateX(-${heroSlideIdx * 100}%)` }}
@@ -487,22 +487,22 @@ export function LandingPage() {
                   {HERO_CHAT_EXAMPLES.map((example) => (
                     <div
                       key={example.id}
-                      className="w-full shrink-0 h-full flex flex-col justify-between py-0.5 text-xs"
+                      className="w-full shrink-0 h-full flex flex-col justify-center gap-2.5 text-sm leading-relaxed"
                     >
                       {example.messages.map((msg, mIdx) =>
                         msg.role === 'user' ? (
                           <div
                             key={mIdx}
-                            className="ml-auto max-w-[88%] px-3 py-1.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug"
+                            className="ml-auto max-w-[90%] px-3.5 py-2 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug"
                           >
                             {msg.text}
                           </div>
                         ) : (
                           <div
                             key={mIdx}
-                            className="max-w-[94%] px-3 py-2 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-0.5"
+                            className="max-w-[95%] px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 space-y-0.5"
                           >
-                            <p className="font-semibold text-sky-700 dark:text-sky-400 text-[11px]">🦉 Socrate:</p>
+                            <p className="font-bold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
                             <p className="leading-snug">{msg.text}</p>
                           </div>
                         )
