@@ -396,17 +396,23 @@ export function LandingPage() {
               </div>
 
               {/* Simulated Socratic Chat */}
-              <div className="space-y-3 text-xs sm:text-sm">
-                <div className="ml-auto max-w-[88%] p-3 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium">
-                  Non ho capito le equazioni in classe… mi risolvi questa? 3x + 5 = 20
+              <div className="space-y-2.5 text-xs sm:text-sm">
+                <div className="ml-auto max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium">
+                  Non ho capito le equazioni in classe… mi risolvi 3x + 5 = 20?
                 </div>
-                <div className="max-w-[95%] p-3.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1.5">
+                <div className="max-w-[94%] p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
                   <p className="font-semibold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
                   <p className="leading-relaxed">
-                    Nessun problema, partiamo dalle basi senza salti! Immagina una <strong>bilancia in equilibrio</strong>: per scoprire quanto vale il &ldquo;pacco misterioso&rdquo; <strong>x</strong>, dobbiamo lasciarlo da solo su un piatto togliendo ciò che ha accanto da entrambi i lati.
+                    Partiamo dal ragionamento, senza salti: se ti chiedessi &ldquo;quale numero sommato a 5 fa 20?&rdquo;, cosa risponderesti?
                   </p>
+                </div>
+                <div className="ml-auto w-fit px-3.5 py-2 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-semibold">
+                  15!
+                </div>
+                <div className="max-w-[94%] p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
+                  <p className="font-semibold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
                   <p className="leading-relaxed">
-                    Ti è chiaro <strong>perché</strong> conviene togliere prima quel <strong>+5</strong>, oppure lo vediamo prima con un esempio ancora più semplice?
+                    Esatto! Quindi ora sai che <strong>3x = 15</strong>. Quale numero moltiplicato per 3 fa 15?
                   </p>
                 </div>
               </div>
