@@ -140,7 +140,7 @@ async function sendParentWelcomeEmail(lead: {
         </div>
 
         <h1 style="font-size:20px;font-weight:800;color:#0f172a;margin:0 0 12px 0;">
-          Richiesta confermata! Sei in lista per i 7 giorni gratuiti 🎉
+          Richiesta confermata! Sei in lista per i 7 giorni <span style="white-space:nowrap;">gratuiti 🎉</span>
         </h1>
 
         <p style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 14px 0;">
