@@ -266,7 +266,7 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/#esempi"
+                href="/#esempi-reali"
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-sm transition-colors"
               >
                 <span>Guarda gli esempi reali</span>
