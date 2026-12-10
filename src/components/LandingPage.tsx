@@ -25,6 +25,8 @@ import {
   ChevronRight,
   Eye,
   Menu,
+  Paperclip,
+  Send,
 } from 'lucide-react';
 
 const REAL_EXAMPLES = [
@@ -528,12 +530,17 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {/* Subtle decorative app input bar */}
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-400 dark:text-slate-500 select-none">
-                <span className="truncate">Scrivi un dubbio o carica le pagine del libro...</span>
-                <span className="px-2 py-0.5 rounded-lg bg-sky-600/15 text-sky-600 dark:text-sky-400 font-bold text-[11px] shrink-0">
-                  📎 PDF / Foto
-                </span>
+              {/* Decorative input bar matching the real ChatInput UI */}
+              <div className="flex items-center gap-2 select-none">
+                <div className="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0">
+                  <Paperclip className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-400 dark:text-slate-400 truncate">
+                  Scrivi qui il tuo dubbio o esercizio...
+                </div>
+                <div className="w-9 h-9 rounded-2xl bg-sky-600/20 dark:bg-sky-900/60 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                  <Send className="w-4 h-4" />
+                </div>
               </div>
 
               {/* Carousel Controls */}
