@@ -80,7 +80,10 @@ export async function sendFamilyActivationEmail(
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:620px;margin:0 auto;padding:20px;color:#0f172a;">
     <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,0.06);">
       <div style="background:linear-gradient(135deg,#0284c7,#4f46e5);padding:24px 28px;color:#ffffff;">
-        <div style="font-size:26px;margin-bottom:6px;">🦉 Socrate</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          <img src="https://www.socratetutor.it/socrate-logo.png?v=2" alt="Socrate" width="46" height="46" style="border-radius:12px;display:block;" />
+          <span style="font-size:24px;font-weight:900;letter-spacing:-0.02em;">Socrate</span>
+        </div>
         <h1 style="margin:0;font-size:21px;line-height:1.3;font-weight:800;">
           Il tuo accesso a Socrate è attivo!
         </h1>

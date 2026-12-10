@@ -61,13 +61,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico?v=socrate_owl', sizes: 'any' },
-      { url: '/icon.png?v=socrate_owl', sizes: '64x64', type: 'image/png' },
-      { url: '/icon.svg?v=socrate_owl', type: 'image/svg+xml' },
+      { url: '/favicon.ico?v=socrate_v2', sizes: 'any' },
+      { url: '/icon.png?v=socrate_v2', sizes: '192x192', type: 'image/png' },
     ],
-    shortcut: '/favicon.ico?v=socrate_owl',
+    shortcut: '/favicon.ico?v=socrate_v2',
     apple: [
-      { url: '/apple-icon.png?v=socrate_owl', sizes: '180x180', type: 'image/png' },
+      { url: '/apple-icon.png?v=socrate_v2', sizes: '180x180', type: 'image/png' },
     ],
   },
 };

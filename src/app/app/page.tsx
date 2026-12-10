@@ -12,6 +12,7 @@ import { TestHistoryModal } from '@/components/TestHistoryModal';
 import { ParentDashboardView } from '@/components/ParentDashboardView';
 import { AdminDashboardView } from '@/components/AdminDashboardView';
 import { LoginScreen } from '@/components/LoginScreen';
+import { SocrateLogo } from '@/components/SocrateLogo';
 import { fireCelebrationConfetti, shouldCelebrate } from '@/lib/confetti';
 import { AlertCircle } from 'lucide-react';
 
@@ -520,9 +521,7 @@ export default function Home() {
   if (isCheckingAuth) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
-        <div className="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-600 flex items-center justify-center text-2xl animate-pulse">
-          🦉
-        </div>
+        <SocrateLogo className="w-14 h-14 rounded-2xl animate-pulse" />
       </div>
     );
   }

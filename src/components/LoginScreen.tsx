@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { AuthSession } from '@/lib/types';
+import { SocrateLogo } from './SocrateLogo';
 import {
   Lock,
   ArrowLeft,
@@ -102,9 +103,7 @@ export function LoginScreen({ onLoginSuccess, initialNotice = null }: LoginScree
         <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-sky-100 dark:border-slate-800 space-y-6 animate-in fade-in zoom-in-95">
           {/* Brand Socrate */}
           <div className="space-y-2 text-center">
-            <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-sky-400 to-indigo-600 mx-auto flex items-center justify-center text-3xl shadow-lg shadow-sky-500/25 select-none">
-              🦉
-            </div>
+            <SocrateLogo className="w-16 h-16 rounded-3xl mx-auto shadow-lg shadow-indigo-950/30" />
             <div>
               <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
                 Accedi a Socrate

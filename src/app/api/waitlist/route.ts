@@ -132,7 +132,7 @@ async function sendParentWelcomeEmail(lead: {
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:580px;margin:0 auto;padding:24px;background:#f8fafc;color:#0f172a;">
       <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px;">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-          <span style="font-size:28px;">🦉</span>
+          <img src="https://www.socratetutor.it/socrate-logo.png?v=2" alt="Socrate" width="44" height="44" style="border-radius:12px;display:block;" />
           <div>
             <div style="font-size:19px;font-weight:800;color:#0f172a;line-height:1.2;">Socrate</div>
             <div style="font-size:12px;color:#0284c7;font-weight:700;">Il tutor AI per studiare senza copiare</div>

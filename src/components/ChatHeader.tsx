@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { StudentId, STUDENTS, AuthSession } from '@/lib/types';
+import { SocrateLogo } from './SocrateLogo';
 import { Menu, LogOut } from 'lucide-react';
 
 interface ChatHeaderProps {
@@ -59,9 +60,7 @@ export function ChatHeader({
             title="Ricarica l'applicazione"
             aria-label="AI Tutor Socratico - Ricarica la pagina"
           >
-            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-xs text-xs sm:text-base select-none flex-shrink-0">
-              🦉
-            </div>
+            <SocrateLogo className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl" />
             <h1 className="font-bold text-slate-900 dark:text-slate-100 text-[12px] sm:text-base leading-tight truncate">
               AI Tutor Socratico
             </h1>

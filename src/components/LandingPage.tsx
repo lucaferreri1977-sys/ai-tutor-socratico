@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CookieConsentBanner, openCookiePreferences } from './CookieConsentBanner';
+import { SocrateLogo } from './SocrateLogo';
 import {
   ShieldCheck,
   BookOpen,
@@ -304,9 +305,7 @@ export function LandingPage() {
             }}
             className="flex items-center gap-2.5 group cursor-pointer shrink-0"
           >
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform shrink-0">
-              🦉
-            </div>
+            <SocrateLogo className="w-10 h-10 rounded-2xl group-hover:scale-105 transition-transform" />
             <div className="leading-tight">
               <span className="font-black text-lg tracking-tight text-slate-900 dark:text-white block whitespace-nowrap">
                 Socrate
@@ -461,9 +460,7 @@ export function LandingPage() {
             >
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-lg shrink-0">
-                    🦉
-                  </div>
+                  <SocrateLogo className="w-9 h-9 rounded-xl" />
                   <div className="min-w-0">
                     <div className="text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">
                       Socrate • Aula Studio
@@ -1050,7 +1047,7 @@ export function LandingPage() {
       <footer className="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <span className="text-base">🦉</span>
+            <SocrateLogo className="w-6 h-6 rounded-lg" />
             <span className="font-bold text-slate-800 dark:text-slate-200">Socrate</span>
             <span>• Tutor AI Socratico per lo Studio</span>
           </div>

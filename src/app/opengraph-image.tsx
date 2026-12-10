@@ -24,20 +24,16 @@ export default function OpenGraphImage() {
         {/* Top brand bar */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
-            <div
+            <img
+              src="https://www.socratetutor.it/socrate-logo.png?v=2"
+              alt="Socrate"
+              width={78}
+              height={78}
               style={{
-                width: '72px',
-                height: '72px',
-                borderRadius: '22px',
-                background: 'linear-gradient(135deg, #38bdf8, #6366f1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '42px',
+                borderRadius: '20px',
+                objectFit: 'cover',
               }}
-            >
-              🦉
-            </div>
+            />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: '36px', fontWeight: 900, letterSpacing: '-0.02em' }}>
                 Socrate
