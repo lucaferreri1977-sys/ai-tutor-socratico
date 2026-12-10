@@ -1014,7 +1014,28 @@ export function LandingPage() {
 
       {/* PRICING + WAITLIST CTA SECTION */}
       <section id="lista-attesa" className="py-16 sm:py-24 bg-gradient-to-b from-sky-50/80 to-indigo-50/70 dark:from-slate-900 dark:to-slate-950 border-y border-sky-200/70 dark:border-slate-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
+          {/* Founder Story & Transparent Pricing Note */}
+          <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-500/30 shadow-sm space-y-3">
+            <div className="flex items-center gap-2.5">
+              <SocrateLogo className="w-8 h-8 rounded-xl" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                Nato in casa, testato sul campo ogni pomeriggio
+              </span>
+            </div>
+            <div className="space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p>
+                &ldquo;Socrate non nasce in un ufficio marketing: l&apos;ho costruito prima di tutto per i miei due figli, migliorandolo giorno dopo giorno sulle loro vere verifiche, sui loro libri di scuola e sulle difficoltà reali del pomeriggio. Dopo mesi di utilizzo e oltre cento sessioni di studio, vedendo quanto li aiutava a ragionare da soli senza copiare, ho deciso di condividerlo anche con altri genitori.
+              </p>
+              <p>
+                Dopo i <strong>7 giorni di prova gratuita</strong>, l&apos;abbonamento è di <strong>9,90 €/mese</strong>: serve a coprire i costi reali dei motori di Intelligenza Artificiale di alta qualità che lavorano dietro le quinte su ogni chat, mappa e verifica, mantenendo Socrate un ambiente <strong>100% pulito, privato e senza pubblicità</strong> per i nostri ragazzi.&rdquo;
+              </p>
+            </div>
+            <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white pt-1">
+              — Luca, <span className="font-normal italic text-slate-500 dark:text-slate-400">papà e creatore di Socrate</span>
+            </p>
+          </div>
+
           <div className="rounded-3xl bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-sky-800 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
             {/* Left Pricing Info */}
             <div className="md:col-span-5 p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-900 text-white flex flex-col justify-between space-y-6">
