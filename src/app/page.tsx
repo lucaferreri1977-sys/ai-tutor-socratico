@@ -78,6 +78,14 @@ export default function HomePage() {
           },
           {
             '@type': 'Question',
+            name: 'Mio figlio può usare Socrate per chiacchierare di videogiochi, social o argomenti non scolastici?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'No. Socrate è un’aula studio protetta e dedicata al 100% alla scuola, non una chat ludica: rifiuta automaticamente qualsiasi divagazione su videogiochi, social, serie TV o chiacchiere personali e riporta subito lo studente sui compiti.',
+            },
+          },
+          {
+            '@type': 'Question',
             name: 'Socrate funziona con i libri di testo scolastici cartacei?',
             acceptedAnswer: {
               '@type': 'Answer',

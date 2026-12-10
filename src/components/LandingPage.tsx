@@ -158,6 +158,10 @@ const FAQS = [
     a: 'NotebookLM e ChatGPT sono strumenti nati per adulti, non per ragazzi di 11–18 anni: su ChatGPT un ragazzo può spegnere la "modalità Studio" in un clic (o aprire una nuova chat per farsi risolvere subito l’esercizio), e NotebookLM fornisce direttamente le risposte pronte se richieste. Nessuno dei due offre il Pannello Genitori con accesso riservato per vedere voti, materie e trascrizioni, né le Verifiche Miste col voto in decimi e Mini-Test di Rivincita sugli errori, né un’aula studio divisa per materie con blocco anti-distrazioni. Socrate unisce tutto in un unico ambiente protetto pensato apposta per far studiare tuo figlio in autonomia.',
   },
   {
+    q: 'Mio figlio può usare Socrate per chiacchierare di videogiochi, social o argomenti non scolastici?',
+    a: 'No. Socrate è un’aula studio protetta e dedicata al 100% alla scuola, non una chat ludica: rifiuta automaticamente qualsiasi divagazione su videogiochi, social, serie TV o chiacchiere personali e riporta subito lo studente sui compiti della materia selezionata.',
+  },
+  {
     q: 'Funziona davvero con i libri di testo cartacei di mio figlio?',
     a: 'Sì! Basta fotografare le pagine del libro o caricare un PDF unico fino a 50 MB (anche 20–30 pagine di un intero capitolo). Socrate legge ogni singola pagina, mostra la verifica di copertura ("20 pagine su 20 analizzate") e basa riassunti, mappe, infografiche e verifiche fedelmente sul libro adottato dal professore.',
   },
@@ -472,6 +476,10 @@ export function LandingPage() {
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                 Pannello Genitori incluso
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                100% solo studio (zero svago)
               </span>
             </div>
           </div>
