@@ -1,7 +1,18 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { AuthSession, QuizTestRecord, StudentProfile, getSubjectMeta } from '@/lib/types';
+import {
+  AuthSession,
+  HIGH_SCHOOL_TRACKS,
+  HighSchoolTrackId,
+  MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
+  QuizTestRecord,
+  SUBJECTS,
+  SchoolLevel,
+  StudentProfile,
+  getSubjectMeta,
+  makeCustomSubjectId,
+} from '@/lib/types';
 import {
   ShieldCheck,
   BarChart3,
@@ -27,7 +38,7 @@ interface ParentDashboardViewProps {
 }
 
 export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardViewProps) {
-  const [activeTab, setActiveTab] = useState<'stats' | 'quizzes' | 'sessions'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'quizzes' | 'sessions' | 'subjects'>('stats');
   const [selectedStudentFilter, setSelectedStudentFilter] = useState<string>('all');
   const [analytics, setAnalytics] = useState<any>(null);
   const [quizzes, setQuizzes] = useState<QuizTestRecord[]>([]);
@@ -35,6 +46,12 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
   const [viewingQuiz, setViewingQuiz] = useState<QuizTestRecord | null>(null);
   const [viewingSession, setViewingSession] = useState<any | null>(null);
   const [loadingSession, setLoadingSession] = useState(false);
+
+  // Stato gestione materie per figlio
+  const [editableStudents, setEditableStudents] = useState<StudentProfile[]>(currentUser.students || []);
+  const [customSubjectInputs, setCustomSubjectInputs] = useState<Record<string, string>>({});
+  const [savingStudentId, setSavingStudentId] = useState<string | null>(null);
+  const [subjectNotice, setSubjectNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Fetch parent analytics and quizzes on mount
   useEffect(() => {
@@ -58,7 +75,12 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
 
         if (analyticsRes.ok) {
           const data = await analyticsRes.json();
-          if (data.stats) setAnalytics(data.stats);
+          if (data.stats) {
+            setAnalytics(data.stats);
+            if (Array.isArray(data.stats.students) && data.stats.students.length > 0) {
+              setEditableStudents(data.stats.students);
+            }
+          }
         }
 
         if (quizRes.ok) {
@@ -93,6 +115,44 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
       console.error('Failed to load session details:', e);
     } finally {
       setLoadingSession(false);
+    }
+  };
+
+  // Salva le materie modificate per un singolo figlio
+  const handleSaveStudentSubjects = async (student: StudentProfile) => {
+    setSavingStudentId(student.id);
+    setSubjectNotice(null);
+    try {
+      const res = await fetch('/api/parent/students', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-auth': currentUser.token,
+        },
+        body: JSON.stringify({
+          studentId: student.id,
+          schoolLevel: student.schoolLevel,
+          highSchoolTrack: student.highSchoolTrack,
+          gradeLabel: student.grade,
+          subjects: student.subjects,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubjectNotice({ type: 'err', text: data.error || 'Errore nel salvataggio delle materie.' });
+        return;
+      }
+      if (Array.isArray(data.students)) {
+        setEditableStudents(data.students);
+      }
+      setSubjectNotice({
+        type: 'ok',
+        text: `Materie aggiornate per ${student.name}! Le nuove stanze sono già attive nel suo profilo.`,
+      });
+    } catch {
+      setSubjectNotice({ type: 'err', text: 'Errore di connessione durante il salvataggio.' });
+    } finally {
+      setSavingStudentId(null);
     }
   };
 
@@ -431,6 +491,22 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Trascrizioni ({filteredSessions.length})</span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('subjects');
+                    setSubjectNotice(null);
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'subjects'
+                      ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 font-bold'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Materie</span>
+                </button>
               </div>
             </div>
 
@@ -720,6 +796,249 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 )}
 
                 {/* TAB 3 FINE */}
+
+                {/* TAB 4: GESTIONE MATERIE DEI FIGLI */}
+                {activeTab === 'subjects' && (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    {subjectNotice && (
+                      <div
+                        className={`p-3.5 rounded-2xl border text-xs sm:text-sm font-semibold ${
+                          subjectNotice.type === 'ok'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                            : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200'
+                        }`}
+                      >
+                        {subjectNotice.text}
+                      </div>
+                    )}
+
+                    {editableStudents.map((stu) => {
+                      const customVal = customSubjectInputs[stu.id] || '';
+                      return (
+                        <div
+                          key={stu.id}
+                          className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                            <div className="flex items-center gap-2.5">
+                              <span className="text-2xl">{stu.avatar || '🎓'}</span>
+                              <div>
+                                <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
+                                  {stu.name}
+                                </h3>
+                                <p className="text-xs text-slate-500">
+                                  Personalizza le stanze delle materie visibili nel profilo di {stu.name}
+                                </p>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled={savingStudentId === stu.id}
+                              onClick={() => handleSaveStudentSubjects(stu)}
+                              className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs cursor-pointer"
+                            >
+                              {savingStudentId === stu.id ? 'Salvataggio...' : 'Salva materie'}
+                            </button>
+                          </div>
+
+                          {/* Scuola Media / Superiore + Preset Indirizzo */}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <select
+                              value={stu.schoolLevel || 'media'}
+                              onChange={(e) => {
+                                const lvl = e.target.value as SchoolLevel;
+                                const track = stu.highSchoolTrack || 'scientifico';
+                                setEditableStudents((prev) =>
+                                  prev.map((row) =>
+                                    row.id === stu.id
+                                      ? {
+                                          ...row,
+                                          schoolLevel: lvl,
+                                          highSchoolTrack: lvl === 'superiore' ? track : undefined,
+                                          grade:
+                                            lvl === 'superiore'
+                                              ? HIGH_SCHOOL_TRACKS[track].label
+                                              : 'Scuola Media',
+                                          subjects:
+                                            lvl === 'superiore'
+                                              ? [...HIGH_SCHOOL_TRACKS[track].defaultSubjects]
+                                              : [...MIDDLE_SCHOOL_DEFAULT_SUBJECTS],
+                                        }
+                                      : row
+                                  )
+                                );
+                              }}
+                              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                            >
+                              <option value="media">Scuola Media</option>
+                              <option value="superiore">Scuola Superiore</option>
+                            </select>
+
+                            {stu.schoolLevel === 'superiore' && (
+                              <select
+                                value={stu.highSchoolTrack || 'scientifico'}
+                                onChange={(e) => {
+                                  const track = e.target.value as HighSchoolTrackId;
+                                  setEditableStudents((prev) =>
+                                    prev.map((row) =>
+                                      row.id === stu.id
+                                        ? {
+                                            ...row,
+                                            highSchoolTrack: track,
+                                            grade: HIGH_SCHOOL_TRACKS[track].label,
+                                            subjects: [...HIGH_SCHOOL_TRACKS[track].defaultSubjects],
+                                          }
+                                        : row
+                                    )
+                                  );
+                                }}
+                                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                              >
+                                {Object.values(HIGH_SCHOOL_TRACKS).map((t) => (
+                                  <option key={t.id} value={t.id}>
+                                    {t.label}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
+
+                            <input
+                              type="text"
+                              value={stu.grade}
+                              onChange={(e) =>
+                                setEditableStudents((prev) =>
+                                  prev.map((row) =>
+                                    row.id === stu.id ? { ...row, grade: e.target.value } : row
+                                  )
+                                )
+                              }
+                              placeholder="Classe (es. 2ª Media, 3ª Scientifico)"
+                              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                            />
+                          </div>
+
+                          {/* Chip materie */}
+                          <div className="space-y-2">
+                            <p className="text-[11px] font-bold text-slate-500">
+                              Materie attive ({stu.subjects.length}) — clicca per aggiungere o rimuovere:
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {Object.values(SUBJECTS).map((subj) => {
+                                const active = stu.subjects.includes(subj.id);
+                                return (
+                                  <button
+                                    key={subj.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setEditableStudents((prev) =>
+                                        prev.map((row) => {
+                                          if (row.id !== stu.id) return row;
+                                          const exists = row.subjects.includes(subj.id);
+                                          const next = exists
+                                            ? row.subjects.filter((id) => id !== subj.id)
+                                            : [...row.subjects, subj.id];
+                                          return { ...row, subjects: next.length > 0 ? next : row.subjects };
+                                        })
+                                      );
+                                    }}
+                                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                                      active
+                                        ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                                    }`}
+                                  >
+                                    {subj.emoji} {subj.name}
+                                  </button>
+                                );
+                              })}
+
+                              {stu.subjects
+                                .filter((id) => !SUBJECTS[id])
+                                .map((customId) => {
+                                  const meta = getSubjectMeta(customId);
+                                  return (
+                                    <button
+                                      key={customId}
+                                      type="button"
+                                      onClick={() => {
+                                        setEditableStudents((prev) =>
+                                          prev.map((row) => {
+                                            if (row.id !== stu.id) return row;
+                                            const next = row.subjects.filter((id) => id !== customId);
+                                            return { ...row, subjects: next.length > 0 ? next : row.subjects };
+                                          })
+                                        );
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 cursor-pointer"
+                                    >
+                                      {meta.emoji} {meta.name} ×
+                                    </button>
+                                  );
+                                })}
+                            </div>
+
+                            {/* Aggiungi materia personalizzata */}
+                            <div className="flex items-center gap-2 pt-2">
+                              <input
+                                type="text"
+                                value={customVal}
+                                onChange={(e) =>
+                                  setCustomSubjectInputs((prev) => ({ ...prev, [stu.id]: e.target.value }))
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    const clean = customVal.trim();
+                                    if (!clean) return;
+                                    const cid = makeCustomSubjectId(clean);
+                                    setEditableStudents((prev) =>
+                                      prev.map((row) =>
+                                        row.id === stu.id && !row.subjects.includes(cid)
+                                          ? { ...row, subjects: [...row.subjects, cid] }
+                                          : row
+                                      )
+                                    );
+                                    setCustomSubjectInputs((prev) => ({ ...prev, [stu.id]: '' }));
+                                  }
+                                }}
+                                placeholder="Manca una materia specifica della tua scuola? Scrivila qui..."
+                                className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const clean = customVal.trim();
+                                  if (!clean) return;
+                                  const cid = makeCustomSubjectId(clean);
+                                  setEditableStudents((prev) =>
+                                    prev.map((row) =>
+                                      row.id === stu.id && !row.subjects.includes(cid)
+                                        ? { ...row, subjects: [...row.subjects, cid] }
+                                        : row
+                                    )
+                                  );
+                                  setCustomSubjectInputs((prev) => ({ ...prev, [stu.id]: '' }));
+                                }}
+                                className="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold cursor-pointer"
+                              >
+                                + Aggiungi
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    <div className="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+                      👨‍👩‍👧‍👦 <strong>Hai un altro figlio da aggiungere?</strong> Ogni profilo studente ha una propria stanza e statistiche dedicate: scrivici a{' '}
+                      <a href="mailto:info@socratetutor.it" className="text-sky-600 dark:text-sky-400 font-bold underline">
+                        info@socratetutor.it
+                      </a>{' '}
+                      per attivare un utente studente aggiuntivo.
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </>

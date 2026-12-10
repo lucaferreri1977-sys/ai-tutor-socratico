@@ -1,14 +1,15 @@
 import { NextRequest } from 'next/server';
 import { getFirestoreDb, TUTOR_FAMILIES_COLLECTION } from '@/lib/firebase-admin';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { getFamilyById } from '@/lib/families';
-import { DEFAULT_FAMILY_ID, buildStudentProfileFromRecord } from '@/lib/types';
+import { HighSchoolTrackId, SchoolLevel, buildStudentProfileFromRecord } from '@/lib/types';
 
 export const runtime = 'nodejs';
 
-// Permette al genitore di personalizzare le materie di uno dei propri figli (es. Scuola Superiore)
+// Permette al genitore di personalizzare le materie (e l'indirizzo) dei propri figli
 export async function PATCH(req: NextRequest) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user || !user.isParent) {
     return new Response(JSON.stringify({ error: 'Accesso riservato ai genitori.' }), {
       status: 401,
@@ -16,17 +17,13 @@ export async function PATCH(req: NextRequest) {
     });
   }
 
-  if (user.familyId === DEFAULT_FAMILY_ID) {
-    return new Response(
-      JSON.stringify({ error: 'La famiglia di default utilizza il set fisso della Scuola Media.' }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } }
-    );
-  }
-
   try {
     const body = (await req.json()) as {
       studentId?: string;
       subjects?: string[];
+      schoolLevel?: SchoolLevel;
+      highSchoolTrack?: HighSchoolTrackId;
+      gradeLabel?: string;
     };
 
     if (!body.studentId || !Array.isArray(body.subjects) || body.subjects.length === 0) {
@@ -56,8 +53,17 @@ export async function PATCH(req: NextRequest) {
       new Set(body.subjects.map((s) => s.trim()).filter(Boolean))
     );
 
+    const prev = family.students[idx];
+    const nextLevel: SchoolLevel =
+      body.schoolLevel === 'superiore' || body.schoolLevel === 'media'
+        ? body.schoolLevel
+        : prev.schoolLevel;
+
     family.students[idx] = {
-      ...family.students[idx],
+      ...prev,
+      schoolLevel: nextLevel,
+      highSchoolTrack: nextLevel === 'superiore' ? body.highSchoolTrack || prev.highSchoolTrack : undefined,
+      gradeLabel: typeof body.gradeLabel === 'string' && body.gradeLabel.trim() ? body.gradeLabel.trim() : prev.gradeLabel,
       subjects: cleanedSubjects,
     };
     family.updatedAt = new Date().toISOString();

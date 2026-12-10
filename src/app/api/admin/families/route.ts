@@ -8,6 +8,7 @@ import {
 import { isAdminAuthorized } from '@/lib/auth-check';
 import { hashPassword } from '@/lib/auth-token';
 import { validateStrongPassword } from '@/lib/password-policy';
+import { sendFamilyActivationEmail } from '@/lib/activation-email';
 import {
   checkUsernamesAvailability,
   ensureDefaultFamilyRecord,
@@ -173,6 +174,7 @@ export async function POST(req: NextRequest) {
       plan?: 'trial' | 'active' | 'founder';
       trialDays?: number | null;
       notes?: string;
+      sendActivationEmail?: boolean;
       parents?: ParentInput[];
       students?: StudentInput[];
     };
@@ -312,10 +314,35 @@ export async function POST(req: NextRequest) {
     const db = getFirestoreDb();
     await db.collection(TUTOR_FAMILIES_COLLECTION).doc(familyId).set(record);
 
+    // Invio email automatica di attivazione al genitore (se richiesta e se presente l'email)
+    let emailStatus: { sent: boolean; error?: string } = { sent: false };
+    if (body.sendActivationEmail !== false && record.email) {
+      emailStatus = await sendFamilyActivationEmail({
+        toEmail: record.email,
+        familyName: record.name,
+        trialDays: body.trialDays && Number(body.trialDays) > 0 ? Number(body.trialDays) : null,
+        parents: parentsInput.map((p, idx) => ({
+          name: p.name.trim(),
+          username: parents[idx].username,
+          password: p.password.trim(),
+        })),
+        students: studentsInput.map((s, idx) => ({
+          name: s.name.trim(),
+          username: students[idx].username,
+          password: s.password.trim(),
+          schoolLevel: students[idx].schoolLevel,
+          gradeLabel: students[idx].gradeLabel,
+          subjects: students[idx].subjects,
+        })),
+      });
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
         family: sanitizeFamilyForAdmin(record),
+        activationEmailSent: emailStatus.sent,
+        activationEmailError: emailStatus.error,
       }),
       { status: 201, headers: { 'Content-Type': 'application/json' } }
     );

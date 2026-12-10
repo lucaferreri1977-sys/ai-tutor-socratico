@@ -159,6 +159,30 @@ export default function Home() {
           headers: { 'x-user-auth': currentUser.token },
         });
         if (cancelled) return;
+        if (res.ok) {
+          try {
+            const data = await res.json();
+            if (Array.isArray(data?.subjects) && data.subjects.length > 0) {
+              setCurrentUser((prev) => {
+                if (!prev) return prev;
+                const prevKey = (prev.subjects || []).join('|');
+                const nextKey = data.subjects.join('|');
+                if (prevKey === nextKey && prev.gradeLabel === data.gradeLabel) return prev;
+                const nextUser = {
+                  ...prev,
+                  subjects: data.subjects,
+                  schoolLevel: data.schoolLevel || prev.schoolLevel,
+                  gradeLabel: data.gradeLabel || prev.gradeLabel,
+                };
+                try {
+                  localStorage.setItem('socrate_auth_session', JSON.stringify(nextUser));
+                } catch {}
+                return nextUser;
+              });
+            }
+          } catch {}
+          return;
+        }
         if (res.status === 401) {
           let msg = 'Sessione scaduta. Effettua nuovamente il login.';
           try {

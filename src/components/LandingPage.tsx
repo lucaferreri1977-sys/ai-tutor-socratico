@@ -397,13 +397,16 @@ export function LandingPage() {
 
               {/* Simulated Socratic Chat */}
               <div className="space-y-3 text-xs sm:text-sm">
-                <div className="ml-auto max-w-[85%] p-3 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium">
-                  Mi risolvi questa equazione veloce? Non ho tempo: 3x + 5 = 20
+                <div className="ml-auto max-w-[88%] p-3 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium">
+                  Non ho capito le equazioni in classe… mi risolvi questa? 3x + 5 = 20
                 </div>
-                <div className="max-w-[92%] p-3.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1.5">
+                <div className="max-w-[95%] p-3.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 space-y-1.5">
                   <p className="font-semibold text-sky-700 dark:text-sky-400 text-xs">🦉 Socrate:</p>
                   <p className="leading-relaxed">
-                    Non ti do il risultato pronto, ma la risolviamo in 30 secondi insieme! Per lasciare <strong>3x</strong> da solo a sinistra, cosa dobbiamo fare con quel <strong>+5</strong>?
+                    Nessun problema, partiamo dalle basi senza salti! Immagina una <strong>bilancia in equilibrio</strong>: per scoprire quanto vale il &ldquo;pacco misterioso&rdquo; <strong>x</strong>, dobbiamo lasciarlo da solo su un piatto togliendo ciò che ha accanto da entrambi i lati.
+                  </p>
+                  <p className="leading-relaxed">
+                    Ti è chiaro <strong>perché</strong> conviene togliere prima quel <strong>+5</strong>, oppure lo vediamo prima con un esempio ancora più semplice?
                   </p>
                 </div>
               </div>

@@ -164,6 +164,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
   const [familyEmail, setFamilyEmail] = useState('');
   const [trialDays, setTrialDays] = useState<string>('7');
   const [familyNotes, setFamilyNotes] = useState('');
+  const [sendActivationEmail, setSendActivationEmail] = useState(true);
   const [parentsForm, setParentsForm] = useState<ParentFormRow[]>([makeEmptyParent()]);
   const [studentsForm, setStudentsForm] = useState<StudentFormRow[]>([makeEmptyStudent('media')]);
   const [saving, setSaving] = useState(false);
@@ -208,6 +209,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
     setFamilyEmail(prefill?.email || '');
     setTrialDays('7');
     setFamilyNotes('');
+    setSendActivationEmail(true);
     setParentsForm([makeEmptyParent()]);
     setStudentsForm([makeEmptyStudent(prefill?.schoolLevel || 'media')]);
     setFormError(null);
@@ -330,6 +332,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
       if (!isEdit) {
         payload.trialDays = trialDays === 'unlimited' ? null : Number(trialDays);
         payload.plan = trialDays === 'unlimited' ? 'active' : 'trial';
+        payload.sendActivationEmail = sendActivationEmail;
       } else if (trialDays === 'unlimited') {
         payload.expiresAt = null;
         payload.plan = 'active';
@@ -387,11 +390,18 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
 
       setIsModalOpen(false);
       const pwdUpdatedCount = updatedParentsWithPwd.length + updatedStudentsWithPwd.length;
+      const emailSuffix = !isEdit
+        ? data.activationEmailSent
+          ? ' Email di attivazione inviata al genitore!'
+          : familyEmail.trim() && sendActivationEmail
+            ? ' (Email non inviata: usa il testo qui sotto)'
+            : ''
+        : '';
       setFeedbackBanner({
         type: 'ok',
         text: isEdit
           ? `Famiglia "${familyName}" aggiornata${pwdUpdatedCount > 0 ? ` (${pwdUpdatedCount} password salvate)` : ''}.`
-          : `Famiglia "${familyName}" creata con successo!`,
+          : `Famiglia "${familyName}" creata con successo!${emailSuffix}`,
       });
       await fetchAll();
     } catch {
@@ -1269,6 +1279,20 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                   </div>
                 ))}
               </div>
+
+              {!editingFamilyId && (
+                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-900 dark:text-emerald-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={sendActivationEmail}
+                    onChange={(e) => setSendActivationEmail(e.target.checked)}
+                    className="w-4 h-4 accent-emerald-600 rounded"
+                  />
+                  <span>
+                    <strong>Invia automaticamente l’email di attivazione</strong> al genitore con credenziali, materie iniziali e guida per personalizzare le materie nell’Area Genitori.
+                  </span>
+                </label>
+              )}
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <button

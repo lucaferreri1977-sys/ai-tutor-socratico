@@ -1,0 +1,173 @@
+import { getSubjectMeta } from './types';
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export interface ActivationEmailParams {
+  toEmail: string;
+  familyName: string;
+  trialDays: number | null;
+  parents: Array<{ name: string; username: string; password: string }>;
+  students: Array<{
+    name: string;
+    username: string;
+    password: string;
+    schoolLevel: 'media' | 'superiore';
+    gradeLabel: string;
+    subjects: string[];
+  }>;
+}
+
+export async function sendFamilyActivationEmail(
+  params: ActivationEmailParams
+): Promise<{ sent: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return { sent: false, error: 'RESEND_API_KEY non configurata.' };
+  }
+
+  const fromEmail =
+    process.env.WAITLIST_FROM_EMAIL?.trim() || 'Socrate <info@socratetutor.it>';
+  const replyTo = process.env.WAITLIST_NOTIFY_EMAIL?.trim() || 'info@socratetutor.it';
+
+  const parentRowsHtml = params.parents
+    .map(
+      (p) => `
+      <tr>
+        <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;">${escapeHtml(p.name)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#0369a1;font-weight:700;">${escapeHtml(p.username)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;color:#0f172a;font-weight:700;">${escapeHtml(p.password)}</td>
+      </tr>`
+    )
+    .join('');
+
+  const studentBlocksHtml = params.students
+    .map((s) => {
+      const subjectNames = (s.subjects || [])
+        .map((id) => {
+          const meta = getSubjectMeta(id);
+          return `${meta.emoji} ${escapeHtml(meta.name)}`;
+        })
+        .join(' &middot; ');
+
+      return `
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:6px;">
+          🎓 ${escapeHtml(s.name)} <span style="font-weight:600;color:#64748b;font-size:12px;">(${s.schoolLevel === 'superiore' ? 'Scuola Superiore' : 'Scuola Media'} &bull; ${escapeHtml(s.gradeLabel)})</span>
+        </div>
+        <div style="font-size:13px;color:#334155;margin-bottom:8px;">
+          Nome utente: <strong style="font-family:monospace;color:#0369a1;">${escapeHtml(s.username)}</strong> &nbsp;|&nbsp;
+          Password: <strong style="font-family:monospace;color:#0f172a;">${escapeHtml(s.password)}</strong>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.5;">
+          <strong>Materie iniziali configurate:</strong><br/>
+          ${subjectNames}
+        </div>
+      </div>`;
+    })
+    .join('');
+
+  const trialBanner = params.trialDays
+    ? `La tua <strong>prova gratuita di ${params.trialDays} giorni</strong> è attiva da subito, senza carta di credito e senza alcun obbligo di rinnovo.`
+    : `Il tuo accesso a <strong>Socrate</strong> è attivo da subito!`;
+
+  const html = `
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:620px;margin:0 auto;padding:20px;color:#0f172a;">
+    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,0.06);">
+      <div style="background:linear-gradient(135deg,#0284c7,#4f46e5);padding:24px 28px;color:#ffffff;">
+        <div style="font-size:26px;margin-bottom:6px;">🦉 Socrate</div>
+        <h1 style="margin:0;font-size:21px;line-height:1.3;font-weight:800;">
+          Il tuo accesso a Socrate è attivo!
+        </h1>
+        <p style="margin:6px 0 0;font-size:14px;opacity:0.92;">
+          Benvenuto in Socrate — ${escapeHtml(params.familyName)}
+        </p>
+      </div>
+
+      <div style="padding:24px 28px;font-size:14px;line-height:1.6;color:#334155;">
+        <p style="margin-top:0;">Ciao! ${trialBanner}</p>
+
+        <div style="text-align:center;margin:20px 0;">
+          <a href="https://www.socratetutor.it/app" style="display:inline-block;background:linear-gradient(135deg,#0284c7,#4f46e5);color:#ffffff;text-decoration:none;font-weight:800;font-size:14px;padding:12px 26px;border-radius:12px;">
+            Accedi a Socrate &rarr;
+          </a>
+        </div>
+
+        <p style="font-size:12px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:10px 12px;border-radius:10px;margin:16px 0;">
+          <strong>Nota importante:</strong> sia il <strong>Nome utente</strong> sia la <strong>Password</strong> distinguono <strong>MAIUSCOLE e minuscole</strong>. Per sicurezza è consentito 1 solo dispositivo connesso alla volta per ciascun utente.
+        </p>
+
+        <h2 style="font-size:15px;color:#0f172a;margin:20px 0 8px;">👨‍👩‍👦 1. Accesso Area Genitori</h2>
+        <p style="margin:0 0 10px;font-size:13px;color:#475569;">
+          Da qui controlli le statistiche di studio, i voti delle verifiche, le trascrizioni delle chat e <strong>puoi personalizzare le materie di tuo figlio in qualsiasi momento</strong> (sezione <strong>Materie</strong>).
+        </p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+          <thead>
+            <tr style="background:#f1f5f9;text-align:left;font-size:11px;text-transform:uppercase;color:#64748b;">
+              <th style="padding:8px 10px;">Genitore</th>
+              <th style="padding:8px 10px;">Nome utente</th>
+              <th style="padding:8px 10px;">Password</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${parentRowsHtml}
+          </tbody>
+        </table>
+
+        <h2 style="font-size:15px;color:#0f172a;margin:22px 0 8px;">🎓 2. Accesso Studente &amp; Materie iniziali</h2>
+        ${studentBlocksHtml}
+
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:13px;color:#0c4a6e;">
+          <div style="font-weight:800;margin-bottom:6px;">📚 Come personalizzare le materie (soprattutto per le Superiori)</div>
+          <ol style="margin:0;padding-left:18px;line-height:1.6;">
+            <li>Accedi su <strong>socratetutor.it/app</strong> con le tue credenziali <strong>Genitore</strong>.</li>
+            <li>Clicca sul tab <strong>Materie</strong> in alto.</li>
+            <li>Scegli l’indirizzo della scuola superiore (o la 2ª lingua alle medie), spunta le materie desiderate oppure aggiungi qualsiasi materia specifica della sua classe e clicca <strong>Salva materie</strong>.</li>
+          </ol>
+        </div>
+
+        <p style="margin:20px 0 0;font-size:13px;color:#475569;">
+          Hai domande, vuoi un consiglio su come iniziare o desideri attivare un profilo aggiuntivo per un secondo figlio? <strong>Rispondi direttamente a questa email</strong>: ti leggo personalmente!
+        </p>
+        <p style="margin:14px 0 0;font-size:13px;color:#0f172a;">
+          Buon studio,<br/>
+          <strong>Luca</strong> &mdash; <em>Papà e creatore di Socrate</em><br/>
+          <a href="https://www.socratetutor.it" style="color:#0284c7;text-decoration:none;">www.socratetutor.it</a>
+        </p>
+      </div>
+    </div>
+  </div>`;
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [params.toEmail],
+        reply_to: replyTo,
+        subject: '🦉 Il tuo accesso a Socrate è attivo! Credenziali e guida rapida',
+        html,
+      }),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      console.error('Resend activation email failed:', txt);
+      return { sent: false, error: 'Invio email fallito via Resend.' };
+    }
+
+    return { sent: true };
+  } catch (err) {
+    console.error('Resend activation email error:', err);
+    return { sent: false, error: 'Errore di rete durante invio email.' };
+  }
+}
