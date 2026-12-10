@@ -37,7 +37,7 @@ export default function HomePage() {
             name: 'Che differenza c’è tra Socrate, ChatGPT modalità Studio e NotebookLM?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Su ChatGPT un ragazzo può disattivare la modalità Studio in un clic e NotebookLM fornisce subito le risposte pronte. Socrate ha il blocco anti-copia non disattivabile, il Pannello Genitori con PIN, le Verifiche Miste col voto in decimi e Mini-Test di Rivincita, e stanze scolastiche anti-distrazione.',
+              text: 'Su ChatGPT un ragazzo può disattivare la modalità Studio in un clic e NotebookLM fornisce subito le risposte pronte. Socrate ha il blocco anti-copia non disattivabile, il Pannello Genitori con accesso riservato, le Verifiche Miste col voto in decimi e Mini-Test di Rivincita, e stanze scolastiche anti-distrazione.',
             },
           },
           {

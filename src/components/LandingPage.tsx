@@ -535,6 +535,36 @@ export function LandingPage() {
               </p>
             </div>
           </div>
+
+          {/* Dedicated DSA / BES Study Support Highlight */}
+          <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-sky-50 via-white to-indigo-50 dark:from-sky-950/40 dark:via-slate-900 dark:to-indigo-950/30 border border-sky-200/80 dark:border-sky-800/60 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-200 text-xs font-extrabold">
+                <Sparkles className="w-3.5 h-3.5" />
+                Supporto ideale anche per ragazzi con DSA / BES
+              </span>
+              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                Strumenti compensativi chiari dal libro di testo, senza sovraccarico
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Per gli studenti delle <strong>Medie e Superiori con DSA o BES</strong>, affrontare capitoli lunghi e fitti di testo è spesso la barriera più grande. Socrate li aiuta a studiare con serenità trasformando le pagine del libro in <strong>Mappe Mentali ad alto contrasto</strong>, <strong>Infografiche visive</strong> e <strong>riassunti ordinati per parole chiave</strong>, guidandoli un micro-passaggio alla volta con indizi progressivi e zero ansia da prestazione.
+              </p>
+            </div>
+            <div className="flex flex-wrap md:flex-col gap-2 shrink-0 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                Mappe visive A4 pronte
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                1 passo alla volta
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                Verifiche guidate senza ansia
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
