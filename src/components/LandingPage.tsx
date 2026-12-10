@@ -428,7 +428,7 @@ export function LandingPage() {
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
               L&apos;Intelligenza Artificiale per studiare,{' '}
-              <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:via-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent">
                 senza mai copiare i compiti.
               </span>
             </h1>
