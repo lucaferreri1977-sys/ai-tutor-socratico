@@ -7,6 +7,7 @@ import {
 } from '@/lib/firebase-admin';
 import { isAdminAuthorized } from '@/lib/auth-check';
 import { hashPassword } from '@/lib/auth-token';
+import { validateStrongPassword } from '@/lib/password-policy';
 import {
   checkUsernamesAvailability,
   ensureDefaultFamilyRecord,
@@ -159,9 +160,10 @@ export async function POST(req: NextRequest) {
           { status: 400, headers: { 'Content-Type': 'application/json' } }
         );
       }
-      if (p.password.trim().length < 4) {
+      const pwdCheck = validateStrongPassword(p.password);
+      if (!pwdCheck.valid) {
         return new Response(
-          JSON.stringify({ error: `La password per il genitore "${p.name}" deve avere almeno 4 caratteri.` }),
+          JSON.stringify({ error: `Password non valida per il genitore "${p.name}": ${pwdCheck.error}` }),
           { status: 400, headers: { 'Content-Type': 'application/json' } }
         );
       }
@@ -174,9 +176,10 @@ export async function POST(req: NextRequest) {
           { status: 400, headers: { 'Content-Type': 'application/json' } }
         );
       }
-      if (s.password.trim().length < 4) {
+      const pwdCheck = validateStrongPassword(s.password);
+      if (!pwdCheck.valid) {
         return new Response(
-          JSON.stringify({ error: `La password per lo studente "${s.name}" deve avere almeno 4 caratteri.` }),
+          JSON.stringify({ error: `Password non valida per lo studente "${s.name}": ${pwdCheck.error}` }),
           { status: 400, headers: { 'Content-Type': 'application/json' } }
         );
       }

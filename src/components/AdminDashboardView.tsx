@@ -33,6 +33,11 @@ import {
   X,
 } from 'lucide-react';
 import { formatDateTime } from '@/lib/date-utils';
+import {
+  PASSWORD_POLICY_DESCRIPTION,
+  validateStrongPassword,
+  generateStrongPassword,
+} from '@/lib/password-policy';
 
 interface AdminDashboardViewProps {
   currentUser: AuthSession;
@@ -252,6 +257,36 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
       return;
     }
 
+    // Validazione criteri di sicurezza password (lato client immediato)
+    for (const p of parentsForm) {
+      const pwd = p.password.trim();
+      if (!p.id && !pwd) {
+        setFormError(`Inserisci una password sicura per il genitore "${p.name || 'nuovo'}".`);
+        return;
+      }
+      if (pwd) {
+        const check = validateStrongPassword(pwd);
+        if (!check.valid) {
+          setFormError(`Password non valida per il genitore "${p.name || p.username}": ${check.error}`);
+          return;
+        }
+      }
+    }
+    for (const s of studentsForm) {
+      const pwd = s.password.trim();
+      if (!s.id && !pwd) {
+        setFormError(`Inserisci una password sicura per lo studente "${s.name || 'nuovo'}".`);
+        return;
+      }
+      if (pwd) {
+        const check = validateStrongPassword(pwd);
+        if (!check.valid) {
+          setFormError(`Password non valida per lo studente "${s.name || s.username}": ${check.error}`);
+          return;
+        }
+      }
+    }
+
     setSaving(true);
     try {
       const headers = {
@@ -309,18 +344,21 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
         return;
       }
 
-      // Se è una nuova creazione, genera subito un messaggio pronto con le credenziali da inviare al genitore
+      // Genera riepilogo credenziali per nuova creazione o se sono state aggiornate password in modifica
+      const updatedParentsWithPwd = parentsForm.filter((p) => p.password.trim().length > 0);
+      const updatedStudentsWithPwd = studentsForm.filter((s) => s.password.trim().length > 0);
+
       if (!isEdit) {
         const lines: string[] = [
-          `Ciao! Ecco le credenziali per provare Socrate gratuitamente (accesso su https://www.socratetutor.it/app):`,
+          `Ciao! Ecco le credenziali per accedere a Socrate (https://www.socratetutor.it/app) — attenzione: Nome utente e Password distinguono MAIUSCOLE e minuscole:`,
           ``,
           `👨‍👩‍👦 Accesso Genitore (Pannello di controllo):`,
-          ...parentsForm.map((p) => `• Nome utente: ${p.username.trim().toLowerCase()} | Password: ${p.password.trim()}`),
+          ...parentsForm.map((p) => `• Nome utente: ${p.username.trim()} | Password: ${p.password.trim()}`),
           ``,
           `🎓 Accesso Studente:`,
           ...studentsForm.map(
             (s) =>
-              `• ${s.name.trim()} — Nome utente: ${s.username.trim().toLowerCase()} | Password: ${s.password.trim()}`
+              `• ${s.name.trim()} — Nome utente: ${s.username.trim()} | Password: ${s.password.trim()}`
           ),
           ``,
           trialDays !== 'unlimited'
@@ -328,12 +366,26 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
             : `Accesso attivo! Buon studio!`,
         ];
         setCreatedCredentialsText(lines.join('\n'));
+      } else if (updatedParentsWithPwd.length > 0 || updatedStudentsWithPwd.length > 0) {
+        const lines: string[] = [
+          `Credenziali aggiornate per ${familyName.trim()} (Nome utente e Password sono case-sensitive):`,
+          ...updatedParentsWithPwd.map(
+            (p) => `• Genitore ${p.name.trim()} — Username: ${p.username.trim()} | Nuova password: ${p.password.trim()}`
+          ),
+          ...updatedStudentsWithPwd.map(
+            (s) => `• Studente ${s.name.trim()} — Username: ${s.username.trim()} | Nuova password: ${s.password.trim()}`
+          ),
+        ];
+        setCreatedCredentialsText(lines.join('\n'));
       }
 
       setIsModalOpen(false);
+      const pwdUpdatedCount = updatedParentsWithPwd.length + updatedStudentsWithPwd.length;
       setFeedbackBanner({
         type: 'ok',
-        text: isEdit ? `Famiglia "${familyName}" aggiornata.` : `Famiglia "${familyName}" creata con successo!`,
+        text: isEdit
+          ? `Famiglia "${familyName}" aggiornata${pwdUpdatedCount > 0 ? ` (${pwdUpdatedCount} password salvate)` : ''}.`
+          : `Famiglia "${familyName}" creata con successo!`,
       });
       await fetchAll();
     } catch {
@@ -813,6 +865,10 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                 </div>
               )}
 
+              <div className="p-3 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/60 text-[11px] text-sky-900 dark:text-sky-200 leading-relaxed">
+                <strong>Sicurezza credenziali:</strong> sia <strong>Username</strong> che <strong>Password</strong> sono <strong>case-sensitive</strong> (distinguono MAIUSCOLE e minuscole). Requisiti password: {PASSWORD_POLICY_DESCRIPTION}
+              </div>
+
               {/* Dati Famiglia */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
@@ -905,9 +961,21 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                             prev.map((row, i) => (i === idx ? { ...row, password: e.target.value } : row))
                           )
                         }
-                        placeholder={p.id ? 'Nuova password (lascia vuoto per mantenere)' : 'Password (min 4 caratteri)'}
-                        className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
+                        placeholder={p.id ? 'Nuova password sicura (vuoto = mantieni)' : 'Password sicura (es. Socrate26!)'}
+                        className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
                       />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setParentsForm((prev) =>
+                            prev.map((row, i) => (i === idx ? { ...row, password: generateStrongPassword() } : row))
+                          )
+                        }
+                        title="Genera password sicura"
+                        className="px-2 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-[11px] font-bold cursor-pointer shrink-0"
+                      >
+                        🔑
+                      </button>
                       {parentsForm.length > 1 && (
                         <button
                           type="button"
@@ -984,18 +1052,32 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                         placeholder="Username login (es. sofia.r)"
                         className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
                       />
-                      <input
-                        type="text"
-                        required={!s.id}
-                        value={s.password}
-                        onChange={(e) =>
-                          setStudentsForm((prev) =>
-                            prev.map((row, i) => (i === idx ? { ...row, password: e.target.value } : row))
-                          )
-                        }
-                        placeholder={s.id ? 'Nuova password (opzionale)' : 'Password (min 4 caratteri)'}
-                        className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          required={!s.id}
+                          value={s.password}
+                          onChange={(e) =>
+                            setStudentsForm((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, password: e.target.value } : row))
+                            )
+                          }
+                          placeholder={s.id ? 'Nuova password sicura (opzionale)' : 'Password sicura (es. Studio26!)'}
+                          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setStudentsForm((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, password: generateStrongPassword() } : row))
+                            )
+                          }
+                          title="Genera password sicura"
+                          className="px-2 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-[11px] font-bold cursor-pointer shrink-0"
+                        >
+                          🔑
+                        </button>
+                      </div>
                     </div>
 
                     {/* Scuola Media vs Superiore */}

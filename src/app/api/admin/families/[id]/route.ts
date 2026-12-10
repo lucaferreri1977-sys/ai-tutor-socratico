@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { getFirestoreDb, TUTOR_FAMILIES_COLLECTION } from '@/lib/firebase-admin';
 import { isAdminAuthorized } from '@/lib/auth-check';
 import { hashPassword } from '@/lib/auth-token';
+import { validateStrongPassword } from '@/lib/password-policy';
 import {
   checkUsernamesAvailability,
   getFamilyById,
@@ -115,17 +116,20 @@ export async function PATCH(
         const p = body.parents[i];
         const prev = p.id ? existingParentsById.get(p.id) : undefined;
         const newPass = (p.password || '').trim();
-        if (!prev && newPass.length < 4) {
+        if (!prev && !newPass) {
           return new Response(
-            JSON.stringify({ error: `Inserisci una password (min. 4 caratteri) per il nuovo genitore "${p.name}".` }),
+            JSON.stringify({ error: `Inserisci una password sicura per il nuovo genitore "${p.name}".` }),
             { status: 400, headers: { 'Content-Type': 'application/json' } }
           );
         }
-        if (newPass && newPass.length < 4) {
-          return new Response(
-            JSON.stringify({ error: `La password per "${p.name}" deve avere almeno 4 caratteri.` }),
-            { status: 400, headers: { 'Content-Type': 'application/json' } }
-          );
+        if (newPass) {
+          const pwdCheck = validateStrongPassword(newPass);
+          if (!pwdCheck.valid) {
+            return new Response(
+              JSON.stringify({ error: `Password non valida per "${p.name}": ${pwdCheck.error}` }),
+              { status: 400, headers: { 'Content-Type': 'application/json' } }
+            );
+          }
         }
 
         nextParents.push({
@@ -151,17 +155,20 @@ export async function PATCH(
         const s = body.students[i];
         const prev = s.id ? existingStudentsById.get(s.id) : undefined;
         const newPass = (s.password || '').trim();
-        if (!prev && newPass.length < 4) {
+        if (!prev && !newPass) {
           return new Response(
-            JSON.stringify({ error: `Inserisci una password (min. 4 caratteri) per il nuovo studente "${s.name}".` }),
+            JSON.stringify({ error: `Inserisci una password sicura per il nuovo studente "${s.name}".` }),
             { status: 400, headers: { 'Content-Type': 'application/json' } }
           );
         }
-        if (newPass && newPass.length < 4) {
-          return new Response(
-            JSON.stringify({ error: `La password per "${s.name}" deve avere almeno 4 caratteri.` }),
-            { status: 400, headers: { 'Content-Type': 'application/json' } }
-          );
+        if (newPass) {
+          const pwdCheck = validateStrongPassword(newPass);
+          if (!pwdCheck.valid) {
+            return new Response(
+              JSON.stringify({ error: `Password non valida per "${s.name}": ${pwdCheck.error}` }),
+              { status: 400, headers: { 'Content-Type': 'application/json' } }
+            );
+          }
         }
 
         const schoolLevel: SchoolLevel = s.schoolLevel === 'superiore' ? 'superiore' : 'media';

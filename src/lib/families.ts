@@ -11,12 +11,13 @@ import {
   buildStudentProfileFromRecord,
 } from './types';
 
+// Case-sensitive: rimuove solo spazi iniziali/finali e interni, preservando MAIUSCOLE e minuscole
 export function normalizeUsername(username: string): string {
-  return username.trim().toLowerCase().replace(/\s+/g, '');
+  return username.trim().replace(/\s+/g, '');
 }
 
 export function getReservedUsernames(excludeFamilyId?: string): Set<string> {
-  const adminUser = normalizeUsername(process.env.ADMIN_USERNAME || 'admin');
+  const adminUser = normalizeUsername(process.env.ADMIN_USERNAME || 'admin').toLowerCase();
   if (excludeFamilyId === DEFAULT_FAMILY_ID) {
     return new Set([adminUser, 'admin']);
   }
@@ -133,6 +134,7 @@ export async function findAccountByUsername(rawUsername: string): Promise<FoundA
 
   const families = await listAllFamilies();
   for (const family of families) {
+    // Confronto STRICT case-sensitive sullo username
     const parent = (family.parents || []).find((p) => normalizeUsername(p.username) === target);
     if (parent) {
       return { type: 'parent', family, parent };
@@ -150,35 +152,36 @@ export async function checkUsernamesAvailability(
   excludeFamilyId?: string
 ): Promise<{ ok: boolean; conflict?: string }> {
   const reserved = getReservedUsernames(excludeFamilyId);
-  const seen = new Set<string>();
+  const seenLower = new Set<string>();
 
   for (const u of usernames) {
     const norm = normalizeUsername(u);
+    const lower = norm.toLowerCase();
     if (!norm || norm.length < 3) {
       return { ok: false, conflict: `Username "${u}" non valido (minimo 3 caratteri, senza spazi).` };
     }
-    if (reserved.has(norm)) {
+    if (reserved.has(lower)) {
       return { ok: false, conflict: `Lo username "${norm}" è riservato dal sistema.` };
     }
-    if (seen.has(norm)) {
+    if (seenLower.has(lower)) {
       return { ok: false, conflict: `Lo username "${norm}" è duplicato nella stessa famiglia.` };
     }
-    seen.add(norm);
+    seenLower.add(lower);
   }
 
   const families = await listAllFamilies();
   for (const fam of families) {
     if (excludeFamilyId && fam.id === excludeFamilyId) continue;
     for (const p of fam.parents || []) {
-      const existing = normalizeUsername(p.username);
-      if (seen.has(existing)) {
-        return { ok: false, conflict: `Lo username "${existing}" è già in uso da un'altra famiglia.` };
+      const existingLower = normalizeUsername(p.username).toLowerCase();
+      if (seenLower.has(existingLower)) {
+        return { ok: false, conflict: `Lo username "${p.username}" è già in uso da un'altra famiglia.` };
       }
     }
     for (const s of fam.students || []) {
-      const existing = normalizeUsername(s.username);
-      if (seen.has(existing)) {
-        return { ok: false, conflict: `Lo username "${existing}" è già in uso da un'altra famiglia.` };
+      const existingLower = normalizeUsername(s.username).toLowerCase();
+      if (seenLower.has(existingLower)) {
+        return { ok: false, conflict: `Lo username "${s.username}" è già in uso da un'altra famiglia.` };
       }
     }
   }
