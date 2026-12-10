@@ -397,7 +397,7 @@ export function LandingPage() {
           {/* Left Copy */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-xs font-bold">
-              <span>🦉</span>
+              <SocrateLogo className="w-5 h-5 rounded-md" />
               <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA</span>
             </div>
 
@@ -494,7 +494,10 @@ export function LandingPage() {
                         key={mIdx}
                         className="max-w-[96%] px-3.5 py-2 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
                       >
-                        <span className="font-bold text-sky-700 dark:text-sky-400 mr-1.5">🦉 Socrate:</span>
+                        <span className="inline-flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
+                          <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
+                          <span>Socrate:</span>
+                        </span>
                         <span>{msg.text}</span>
                       </div>
                     )

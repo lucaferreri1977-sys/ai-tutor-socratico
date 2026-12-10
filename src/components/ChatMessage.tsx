@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { MathMarkdown } from './MathMarkdown';
+import { SocrateLogo } from './SocrateLogo';
 import { StudyDocumentCard, StudyDocType } from './StudyDocumentCard';
 import { User, Copy, Check, ZoomIn, X, FileText, ExternalLink } from 'lucide-react';
 import { isGeminiFileRef, parseAttachment } from '@/lib/gemini-upload';
@@ -110,9 +111,7 @@ export function ChatMessage({
         {/* Avatar */}
         <div className="flex-shrink-0 pt-0.5">
           {isAssistant ? (
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20 text-lg">
-              🦉
-            </div>
+            <SocrateLogo className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl" />
           ) : (
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
               <User className="w-5 h-5" />

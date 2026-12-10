@@ -30,6 +30,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { MathMarkdown } from './MathMarkdown';
+import { SocrateLogo } from './SocrateLogo';
 import { formatDateTime } from '@/lib/date-utils';
 
 interface ParentDashboardViewProps {
@@ -393,8 +394,15 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                         : 'bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/50 ml-4'
                     }`}
                   >
-                    <div className="font-bold text-xs mb-1.5 text-slate-600 dark:text-slate-300">
-                      {isAssistant ? '🦉 Socrate (Tutor):' : `👤 ${viewingSession.studentName}:`}
+                    <div className="font-bold text-xs mb-1.5 text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      {isAssistant ? (
+                        <>
+                          <SocrateLogo className="w-4 h-4 rounded-sm" />
+                          <span>Socrate (Tutor):</span>
+                        </>
+                      ) : (
+                        <span>👤 {viewingSession.studentName}:</span>
+                      )}
                     </div>
                     {rawText ? (
                       <div className="text-slate-800 dark:text-slate-100 break-words [overflow-wrap:anywhere] overflow-hidden">
