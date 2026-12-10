@@ -1017,7 +1017,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                         }}
                         className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
                       >
-                        <option value="media">Scuola Media (1ª - 3ª)</option>
+                        <option value="media">Scuola Media</option>
                         <option value="superiore">Scuola Superiore</option>
                       </select>
 
