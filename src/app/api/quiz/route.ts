@@ -1,9 +1,16 @@
 import { getFirestoreDb, TUTOR_QUIZZES_COLLECTION } from '@/lib/firebase-admin';
-import { StudentId, QuizTestRecord } from '@/lib/types';
+import { DEFAULT_FAMILY_ID, StudentId, QuizTestRecord } from '@/lib/types';
 import { NextRequest } from 'next/server';
 import { getAuthorizedUser } from '@/lib/auth-check';
 
 export const runtime = 'nodejs';
+
+function belongsToFamily(docFamilyId: unknown, targetFamilyId: string): boolean {
+  if (targetFamilyId === DEFAULT_FAMILY_ID) {
+    return !docFamilyId || docFamilyId === DEFAULT_FAMILY_ID;
+  }
+  return docFamilyId === targetFamilyId;
+}
 
 export async function GET(req: NextRequest) {
   const user = getAuthorizedUser(req);
@@ -12,21 +19,32 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const studentId = req.nextUrl.searchParams.get('studentId') as StudentId | null;
+    const requestedStudentId = req.nextUrl.searchParams.get('studentId') as StudentId | null;
+    const effectiveStudentId = user.isStudent ? user.studentId : requestedStudentId;
     const db = getFirestoreDb();
 
     let query: FirebaseFirestore.Query = db.collection(TUTOR_QUIZZES_COLLECTION);
-    if (studentId) {
-      query = query.where('studentId', '==', studentId);
+    if (effectiveStudentId) {
+      query = query.where('studentId', '==', effectiveStudentId);
+    } else if (!user.isAdmin && user.familyId !== DEFAULT_FAMILY_ID) {
+      query = query.where('familyId', '==', user.familyId);
     }
 
     const snapshot = await query.get();
 
     const quizzes = snapshot.docs
+      .filter((doc) => {
+        if (user.isAdmin) return true;
+        const data = doc.data();
+        if (!belongsToFamily(data.familyId, user.familyId)) return false;
+        if (user.isStudent && data.studentId !== user.studentId) return false;
+        return true;
+      })
       .map((doc) => {
         const data = doc.data();
         return {
           id: doc.id,
+          familyId: data.familyId || DEFAULT_FAMILY_ID,
           studentId: data.studentId,
           studentName: data.studentName,
           subject: data.subject,
@@ -70,6 +88,9 @@ export async function POST(req: Request) {
     const body = (await req.json()) as QuizTestRecord;
     const { studentId, studentName, subject, subjectName, topic, score, maxScore, grade, percentage, answers, feedback } = body;
 
+    const effectiveStudentId = user.isStudent ? user.studentId! : studentId;
+    const effectiveStudentName = user.isStudent ? user.name : studentName || effectiveStudentId;
+
     const db = getFirestoreDb();
     const now = new Date().toISOString();
     const quizId = body.id || `quiz-${Date.now()}-${Math.random().toString(36).substring(7)}`;
@@ -78,8 +99,9 @@ export async function POST(req: Request) {
 
     const quizData = {
       id: quizId,
-      studentId,
-      studentName: studentName || (studentId === 'alessio' ? 'Alessio' : 'Mattia'),
+      familyId: user.familyId,
+      studentId: effectiveStudentId,
+      studentName: effectiveStudentName,
       subject,
       subjectName,
       topic: topic || 'Argomento generale',
@@ -121,6 +143,14 @@ export async function PATCH(req: Request) {
 
     const db = getFirestoreDb();
     const quizRef = db.collection(TUTOR_QUIZZES_COLLECTION).doc(id);
+    const existing = await quizRef.get();
+    if (existing.exists && !user.isAdmin) {
+      const data = existing.data();
+      if (!belongsToFamily(data?.familyId, user.familyId)) {
+        return new Response(JSON.stringify({ error: 'Accesso non consentito.' }), { status: 403 });
+      }
+    }
+
     await quizRef.set(
       {
         masteryCompleted: !!masteryCompleted,

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { SubjectId, SUBJECTS, StudentId, QuizQuestion, QuizAnswer, QuizTestRecord, ReinforcementRecapPoint } from '@/lib/types';
+import { SubjectId, getSubjectMeta, StudentId, QuizQuestion, QuizAnswer, QuizTestRecord, ReinforcementRecapPoint } from '@/lib/types';
 import { X, CheckCircle2, XCircle, Award, Sparkles, ArrowRight, RotateCcw, Loader2, ImagePlus, Trash2, Lightbulb, Trophy, Target, FileText, Paperclip } from 'lucide-react';
 import { fireCelebrationConfetti } from '@/lib/confetti';
 import { compressImage } from '@/lib/image-utils';
@@ -132,7 +132,7 @@ export function QuizModal({
 
   if (!isOpen) return null;
 
-  const subjectMeta = SUBJECTS[subject];
+  const subjectMeta = getSubjectMeta(subject);
   const MAX_FILES = 20;
 
   const handleImageFiles = async (files: FileList | null) => {

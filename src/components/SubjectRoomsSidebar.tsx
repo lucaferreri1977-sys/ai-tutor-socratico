@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { SubjectId, SUBJECTS, StudentId, STUDENTS, ChatSessionSummary, QuizTestRecord } from '@/lib/types';
+import { SubjectId, MIDDLE_SCHOOL_DEFAULT_SUBJECTS, getSubjectMeta, StudentId, ChatSessionSummary, QuizTestRecord } from '@/lib/types';
 import { Plus, MessageSquare, Award, ChevronRight, Clock } from 'lucide-react';
 import { formatDateTime } from '@/lib/date-utils';
 
@@ -18,6 +18,7 @@ interface SubjectRoomsSidebarProps {
   onOpenTestHistory: () => void;
   onSelectQuizDetail?: (quiz: QuizTestRecord) => void;
   currentStudent: StudentId;
+  allowedSubjects?: SubjectId[];
   quizzes?: QuizTestRecord[];
 }
 
@@ -34,12 +35,16 @@ export function SubjectRoomsSidebar({
   onOpenTestHistory,
   onSelectQuizDetail,
   currentStudent,
+  allowedSubjects,
   quizzes = [],
 }: SubjectRoomsSidebarProps) {
   const [activeTab, setActiveTab] = useState<'chats' | 'quizzes'>('chats');
 
-  const activeStudentProfile = STUDENTS[currentStudent];
-  const subjectList = Object.values(SUBJECTS);
+  const activeSubjectIds =
+    Array.isArray(allowedSubjects) && allowedSubjects.length > 0
+      ? allowedSubjects
+      : MIDDLE_SCHOOL_DEFAULT_SUBJECTS;
+  const subjectList = activeSubjectIds.map((id) => getSubjectMeta(id));
 
   // Strict filtering: chat and quiz history are visible EXCLUSIVELY when currentSubject is selected
   const visibleSessions = currentSubject
@@ -52,7 +57,7 @@ export function SubjectRoomsSidebar({
     ? studentQuizzes.filter((q) => q.subject === currentSubject)
     : [];
 
-  const currentSubjectMeta = currentSubject ? SUBJECTS[currentSubject] : null;
+  const currentSubjectMeta = currentSubject ? getSubjectMeta(currentSubject) : null;
 
   return (
     <>
@@ -249,7 +254,7 @@ export function SubjectRoomsSidebar({
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                                <span className="text-xs">{SUBJECTS[quiz.subject as SubjectId]?.emoji}</span>
+                                <span className="text-xs">{getSubjectMeta(quiz.subject).emoji}</span>
                                 <span className="truncate">{quiz.topic}</span>
                               </div>
                               {timeFormatted && (

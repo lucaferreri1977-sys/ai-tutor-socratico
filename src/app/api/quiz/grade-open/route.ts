@@ -2,7 +2,7 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { generateText } from 'ai';
 import { getAuthorizedUser } from '@/lib/auth-check';
 import { parseQuizJson } from '@/lib/quiz-parser';
-import { SubjectId, SUBJECTS } from '@/lib/types';
+import { SubjectId, getSubjectMeta } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -64,11 +64,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const subjectMeta = SUBJECTS[subject] || SUBJECTS.matematica;
+    const subjectMeta = getSubjectMeta(subject || 'matematica');
     const google = createGoogleGenerativeAI({ apiKey });
     const modelName = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 
-    const systemPrompt = `Sei Socrate, un professore di 3ª Media giusto, incoraggiante e rigoroso in ${subjectMeta.name}.
+    const schoolLabel =
+      user.schoolLevel === 'superiore'
+        ? `Scuola Superiore (${user.gradeLabel || 'Superiori'})`
+        : `Scuola Media (${user.gradeLabel || 'Medie'})`;
+
+    const systemPrompt = `Sei Socrate, un professore di ${schoolLabel} giusto, incoraggiante e rigoroso in ${subjectMeta.name}.
 Devi valutare la risposta aperta scritta da uno studente confrontandola con la risposta attesa.
 
 CRITERI DI VALUTAZIONE (IMPORTANTE):

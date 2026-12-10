@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { AuthSession, StudentId, QuizTestRecord, SubjectId, SUBJECTS } from '@/lib/types';
+import { AuthSession, QuizTestRecord, StudentProfile, getSubjectMeta } from '@/lib/types';
 import {
   ShieldCheck,
   BarChart3,
@@ -17,7 +17,6 @@ import {
   Sparkles,
   TrendingUp,
   Clock,
-  Mail,
 } from 'lucide-react';
 import { MathMarkdown } from './MathMarkdown';
 import { formatDateTime } from '@/lib/date-utils';
@@ -28,13 +27,10 @@ interface ParentDashboardViewProps {
 }
 
 export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardViewProps) {
-  const [activeTab, setActiveTab] = useState<'stats' | 'quizzes' | 'sessions' | 'waitlist'>('stats');
-  const [selectedStudentFilter, setSelectedStudentFilter] = useState<'all' | 'alessio' | 'mattia'>('all');
+  const [activeTab, setActiveTab] = useState<'stats' | 'quizzes' | 'sessions'>('stats');
+  const [selectedStudentFilter, setSelectedStudentFilter] = useState<string>('all');
   const [analytics, setAnalytics] = useState<any>(null);
   const [quizzes, setQuizzes] = useState<QuizTestRecord[]>([]);
-  const [waitlistLeads, setWaitlistLeads] = useState<
-    Array<{ id: string; email: string; schoolLevel: string; source: string; createdAt: string }>
-  >([]);
   const [loading, setLoading] = useState(true);
   const [viewingQuiz, setViewingQuiz] = useState<QuizTestRecord | null>(null);
   const [viewingSession, setViewingSession] = useState<any | null>(null);
@@ -45,7 +41,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [analyticsRes, quizRes, waitlistRes] = await Promise.all([
+        const [analyticsRes, quizRes] = await Promise.all([
           fetch('/api/parent/analytics', {
             headers: {
               'x-user-auth': currentUser.token,
@@ -53,12 +49,6 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
             },
           }),
           fetch('/api/quiz', {
-            headers: {
-              'x-user-auth': currentUser.token,
-              'x-family-pin': currentUser.token,
-            },
-          }),
-          fetch('/api/waitlist', {
             headers: {
               'x-user-auth': currentUser.token,
               'x-family-pin': currentUser.token,
@@ -74,11 +64,6 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
         if (quizRes.ok) {
           const data = await quizRes.json();
           if (data.quizzes) setQuizzes(data.quizzes);
-        }
-
-        if (waitlistRes.ok) {
-          const data = await waitlistRes.json();
-          if (Array.isArray(data.leads)) setWaitlistLeads(data.leads);
         }
       } catch (err) {
         console.error('Failed to fetch parent dashboard data:', err);
@@ -123,24 +108,29 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
     return q.studentId === selectedStudentFilter;
   });
 
-  // Calculate Average Grades
-  const alessioQuizzes = quizzes.filter((q) => q.studentId === 'alessio');
-  const mattiaQuizzes = quizzes.filter((q) => q.studentId === 'mattia');
+  // Elenco dinamico dei figli della famiglia
+  const familyStudents: StudentProfile[] =
+    (Array.isArray(analytics?.students) && analytics.students.length > 0
+      ? analytics.students
+      : currentUser.students) || [];
 
-  const alessioAvg =
-    alessioQuizzes.length > 0
-      ? (alessioQuizzes.reduce((acc, q) => acc + (q.grade || 0), 0) / alessioQuizzes.length).toFixed(1)
-      : '-';
-
-  const mattiaAvg =
-    mattiaQuizzes.length > 0
-      ? (mattiaQuizzes.reduce((acc, q) => acc + (q.grade || 0), 0) / mattiaQuizzes.length).toFixed(1)
-      : '-';
+  const studentNamesSummary =
+    familyStudents.length > 0
+      ? familyStudents.map((s) => s.name).join(' e ')
+      : 'i tuoi figli';
 
   const overallAvg =
     filteredQuizzes.length > 0
       ? (filteredQuizzes.reduce((acc, q) => acc + (q.grade || 0), 0) / filteredQuizzes.length).toFixed(1)
       : '-';
+
+  const totalMessagesForFilter =
+    selectedStudentFilter === 'all'
+      ? Object.values(analytics?.byStudent || {}).reduce(
+          (acc: number, entry: any) => acc + (entry?.totalMessages || 0),
+          0
+        )
+      : analytics?.byStudent?.[selectedStudentFilter]?.totalMessages || 0;
 
   // Aggregate subject stats
   const subjectFrequency: Record<string, number> = {};
@@ -170,7 +160,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 hidden sm:block">
-                Monitoraggio dello studio e verifiche di Alessio e Mattia
+                Monitoraggio dello studio e verifiche di {studentNamesSummary}
               </p>
             </div>
           </div>
@@ -178,7 +168,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200">
               <span>👨‍👩‍👦</span>
-              <span className="hidden sm:inline">Genitori</span>
+              <span className="hidden sm:inline">{currentUser.name || 'Genitori'}</span>
             </div>
 
             <button
@@ -309,7 +299,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                     {viewingSession.studentName}
                   </span>
                   <span>&bull;</span>
-                  <span>{SUBJECTS[viewingSession.subject as SubjectId]?.name || viewingSession.subject}</span>
+                  <span>{getSubjectMeta(viewingSession.subject).name}</span>
                 </div>
                 <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 mt-0.5">
                   {viewingSession.title}
@@ -351,7 +341,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                         <MathMarkdown
                           content={rawText}
                           className="text-xs sm:text-sm break-words [overflow-wrap:anywhere]"
-                          subjectLabel={SUBJECTS[viewingSession.subject as SubjectId]?.name || viewingSession.subject}
+                          subjectLabel={getSubjectMeta(viewingSession.subject).name}
                         />
                       </div>
                     ) : null}
@@ -371,40 +361,34 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
             {/* Top Toolbar: Student Filter & Tab Switcher */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
               {/* Student Filter Switcher */}
-              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setSelectedStudentFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                    selectedStudentFilter === 'all'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                  }`}
-                >
-                  👥 Entrambi
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedStudentFilter('alessio')}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                    selectedStudentFilter === 'alessio'
-                      ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-2xs'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                  }`}
-                >
-                  👦 Alessio
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedStudentFilter('mattia')}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                    selectedStudentFilter === 'mattia'
-                      ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                  }`}
-                >
-                  🧒 Mattia
-                </button>
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs font-semibold overflow-x-auto">
+                {familyStudents.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedStudentFilter('all')}
+                    className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                      selectedStudentFilter === 'all'
+                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    👥 Tutti ({familyStudents.length})
+                  </button>
+                )}
+                {familyStudents.map((stu) => (
+                  <button
+                    key={stu.id}
+                    type="button"
+                    onClick={() => setSelectedStudentFilter(stu.id)}
+                    className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                      selectedStudentFilter === stu.id
+                        ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {stu.avatar || '🎓'} {stu.name}
+                  </button>
+                ))}
               </div>
 
               {/* Navigation Tabs */}
@@ -446,19 +430,6 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Trascrizioni ({filteredSessions.length})</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('waitlist')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === 'waitlist'
-                      ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 font-bold'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Lista d&apos;Attesa ({waitlistLeads.length})</span>
                 </button>
               </div>
             </div>
@@ -519,92 +490,68 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                           Interazioni Totali
                         </span>
                         <div className="text-3xl sm:text-4xl font-black text-indigo-600 dark:text-indigo-400">
-                          {selectedStudentFilter === 'alessio'
-                            ? analytics?.alessio?.totalMessages || 0
-                            : selectedStudentFilter === 'mattia'
-                            ? analytics?.mattia?.totalMessages || 0
-                            : (analytics?.alessio?.totalMessages || 0) + (analytics?.mattia?.totalMessages || 0)}
+                          {totalMessagesForFilter}
                         </div>
                         <p className="text-[11px] text-slate-400">Domande e risposte con Socrate</p>
                       </div>
                     </div>
 
-                    {/* Breakdown per figlio quando "Entrambi" è selezionato */}
-                    {selectedStudentFilter === 'all' && (
+                    {/* Breakdown dinamico per ogni figlio */}
+                    {selectedStudentFilter === 'all' && familyStudents.length > 0 && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Scheda Alessio */}
-                        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-                          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                            <div className="flex items-center gap-2">
-                              <span className="text-2xl">👦</span>
-                              <div>
-                                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">Alessio</h3>
-                                <p className="text-[11px] text-slate-400">3ª Media</p>
+                        {familyStudents.map((stu) => {
+                          const stuQuizzes = quizzes.filter((q) => q.studentId === stu.id);
+                          const stuAvg =
+                            stuQuizzes.length > 0
+                              ? (
+                                  stuQuizzes.reduce((acc, q) => acc + (q.grade || 0), 0) /
+                                  stuQuizzes.length
+                                ).toFixed(1)
+                              : '-';
+                          const stuStats = analytics?.byStudent?.[stu.id];
+                          return (
+                            <div
+                              key={stu.id}
+                              className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3"
+                            >
+                              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-2xl">{stu.avatar || '🎓'}</span>
+                                  <div>
+                                    <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                                      {stu.name}
+                                    </h3>
+                                    <p className="text-[11px] text-slate-400">{stu.grade}</p>
+                                  </div>
+                                </div>
+                                <span className="px-2.5 py-1 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">
+                                  Media {stuAvg}/10
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                  <span className="text-[10px] text-slate-400 font-medium block">Test</span>
+                                  <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+                                    {stuQuizzes.length}
+                                  </span>
+                                </div>
+                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                  <span className="text-[10px] text-slate-400 font-medium block">Sessioni</span>
+                                  <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+                                    {stuStats?.totalSessions || 0}
+                                  </span>
+                                </div>
+                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                  <span className="text-[10px] text-slate-400 font-medium block">Messaggi</span>
+                                  <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+                                    {stuStats?.totalMessages || 0}
+                                  </span>
+                                </div>
                               </div>
                             </div>
-                            <span className="px-2.5 py-1 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">
-                              Media {alessioAvg}/10
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                              <span className="text-[10px] text-slate-400 font-medium block">Test</span>
-                              <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                {alessioQuizzes.length}
-                              </span>
-                            </div>
-                            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                              <span className="text-[10px] text-slate-400 font-medium block">Sessioni</span>
-                              <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                {analytics?.alessio?.totalSessions || 0}
-                              </span>
-                            </div>
-                            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                              <span className="text-[10px] text-slate-400 font-medium block">Messaggi</span>
-                              <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                {analytics?.alessio?.totalMessages || 0}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Scheda Mattia */}
-                        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-                          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                            <div className="flex items-center gap-2">
-                              <span className="text-2xl">🧒</span>
-                              <div>
-                                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">Mattia</h3>
-                                <p className="text-[11px] text-slate-400">3ª Media</p>
-                              </div>
-                            </div>
-                            <span className="px-2.5 py-1 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 text-xs font-bold">
-                              Media {mattiaAvg}/10
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                              <span className="text-[10px] text-slate-400 font-medium block">Test</span>
-                              <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                {mattiaQuizzes.length}
-                              </span>
-                            </div>
-                            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                              <span className="text-[10px] text-slate-400 font-medium block">Sessioni</span>
-                              <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                {analytics?.mattia?.totalSessions || 0}
-                              </span>
-                            </div>
-                            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                              <span className="text-[10px] text-slate-400 font-medium block">Messaggi</span>
-                              <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                {analytics?.mattia?.totalMessages || 0}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
+                          );
+                        })}
                       </div>
                     )}
 
@@ -622,7 +569,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                       ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-1">
                           {sortedSubjects.map(([subjId, count]) => {
-                            const meta = SUBJECTS[subjId as SubjectId];
+                            const meta = getSubjectMeta(subjId);
                             return (
                               <div
                                 key={subjId}
@@ -663,7 +610,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                       </div>
                     ) : (
                       filteredQuizzes.map((quiz) => {
-                        const subjMeta = SUBJECTS[quiz.subject as SubjectId] || SUBJECTS.matematica;
+                        const subjMeta = getSubjectMeta(quiz.subject);
                         const dateStr = formatDateTime(quiz.completedAt);
 
                         return (
@@ -675,7 +622,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
                                 <span className="font-bold text-slate-800 dark:text-slate-200">
-                                  {quiz.studentName === 'Alessio' ? '👦 Alessio' : '🧒 Mattia'}
+                                  🎓 {quiz.studentName}
                                 </span>
                                 <span>&bull;</span>
                                 <span>
@@ -732,7 +679,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                       </div>
                     ) : (
                       filteredSessions.map((sess: any) => {
-                        const subjMeta = SUBJECTS[sess.subject as SubjectId] || SUBJECTS.matematica;
+                        const subjMeta = getSubjectMeta(sess.subject);
                         const dateStr = formatDateTime(sess.updatedAt || sess.createdAt);
 
                         return (
@@ -744,7 +691,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
                                 <span className="font-bold text-slate-800 dark:text-slate-200">
-                                  {sess.studentName === 'Alessio' ? '👦 Alessio' : '🧒 Mattia'}
+                                  🎓 {sess.studentName}
                                 </span>
                                 <span>&bull;</span>
                                 <span>
@@ -772,59 +719,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                   </div>
                 )}
 
-                {/* TAB 4: WAITLIST LEADS (socratetutor.it) */}
-                {activeTab === 'waitlist' && (
-                  <div className="space-y-3 animate-in fade-in duration-150">
-                    <div className="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 flex items-center justify-between gap-4">
-                      <div>
-                        <h3 className="text-sm font-extrabold text-sky-900 dark:text-sky-200">
-                          Iscritti alla Lista d&apos;Attesa (socratetutor.it)
-                        </h3>
-                        <p className="text-xs text-sky-700 dark:text-sky-300">
-                          Genitori e tutor che hanno lasciato la propria email per provare Socrate gratis.
-                        </p>
-                      </div>
-                      <span className="text-2xl font-black text-sky-600 dark:text-sky-400">
-                        {waitlistLeads.length}
-                      </span>
-                    </div>
-
-                    {waitlistLeads.length === 0 ? (
-                      <div className="text-center py-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
-                        Nessun iscritto ancora. Appena attivi la campagna o condividi il link, gli iscritti appariranno qui in tempo reale!
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {waitlistLeads.map((lead) => (
-                          <div
-                            key={lead.id}
-                            className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                          >
-                            <div className="space-y-0.5">
-                              <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
-                                {lead.email}
-                              </div>
-                              <div className="flex items-center gap-2 text-slate-500 flex-wrap">
-                                <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">
-                                  {lead.schoolLevel}
-                                </span>
-                                {lead.source && lead.source !== 'direct' && (
-                                  <span className="text-[11px] text-slate-400">
-                                    Fonte: {lead.source}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {lead.createdAt ? formatDateTime(lead.createdAt) : '—'}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
+                {/* TAB 3 FINE */}
               </>
             )}
           </>

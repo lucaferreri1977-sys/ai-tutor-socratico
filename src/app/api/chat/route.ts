@@ -58,7 +58,10 @@ export async function POST(req: Request) {
 
     const modelName = process.env.GEMINI_MODEL || 'gemini-flash-latest';
     const effectiveStudentName = studentName || user.name;
-    const systemPrompt = buildSocraticSystemPrompt(subject, effectiveStudentName);
+    const systemPrompt = buildSocraticSystemPrompt(subject, effectiveStudentName, {
+      schoolLevel: user.schoolLevel,
+      gradeLabel: user.gradeLabel,
+    });
 
     // 3. Gestione della memoria didattica, visiva e finestra contestuale:
     // Individuiamo l'ultimo messaggio dell'utente che ha caricato foto nella sessione

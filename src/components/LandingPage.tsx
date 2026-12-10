@@ -86,7 +86,7 @@ const FAQS = [
   },
   {
     q: 'Che differenza c’è rispetto a ChatGPT (anche in modalità Studio) o NotebookLM?',
-    a: 'NotebookLM e ChatGPT sono strumenti nati per adulti, non per ragazzi di 11–18 anni: su ChatGPT un ragazzo può spegnere la "modalità Studio" in un clic (o aprire una nuova chat per farsi risolvere subito l’esercizio), e NotebookLM fornisce direttamente le risposte pronte se richieste. Nessuno dei due offre il Pannello Genitori con PIN per vedere voti, materie e trascrizioni, né le Verifiche Miste col voto in decimi e Mini-Test di Rivincita sugli errori, né un’aula studio divisa per materie con blocco anti-distrazioni. Socrate unisce tutto in un unico ambiente protetto pensato apposta per far studiare tuo figlio in autonomia.',
+    a: 'NotebookLM e ChatGPT sono strumenti nati per adulti, non per ragazzi di 11–18 anni: su ChatGPT un ragazzo può spegnere la "modalità Studio" in un clic (o aprire una nuova chat per farsi risolvere subito l’esercizio), e NotebookLM fornisce direttamente le risposte pronte se richieste. Nessuno dei due offre il Pannello Genitori con accesso riservato per vedere voti, materie e trascrizioni, né le Verifiche Miste col voto in decimi e Mini-Test di Rivincita sugli errori, né un’aula studio divisa per materie con blocco anti-distrazioni. Socrate unisce tutto in un unico ambiente protetto pensato apposta per far studiare tuo figlio in autonomia.',
   },
   {
     q: 'Funziona davvero con i libri di testo cartacei di mio figlio?',
@@ -460,7 +460,7 @@ export function LandingPage() {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Pannello Genitori separato con PIN:</strong> controlli materie, media voti, trascrizioni complete e lacune recuperate dal tuo telefono.</span>
+                  <span><strong>Pannello Genitori con accesso riservato:</strong> controlli materie, media voti, trascrizioni complete e lacune recuperate dal tuo telefono.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
@@ -530,7 +530,7 @@ export function LandingPage() {
                 <BarChart3 className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Pannello Genitori separato e protetto da PIN
+                Pannello Genitori separato con accesso dedicato
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 Dal tuo pannello riservato vedi l&apos;andamento per materia, la media dei voti, le risposte scritte da tuo figlio nelle verifiche e se ha completato il ripasso delle lacune. Ambiente privo di pubblicità e distrazioni.

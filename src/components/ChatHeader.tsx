@@ -20,7 +20,11 @@ export function ChatHeader({
   onLogout,
   onTitleClick,
 }: ChatHeaderProps) {
-  const activeStudentProfile = STUDENTS[currentStudent];
+  const activeStudentProfile = STUDENTS[currentStudent] || {
+    id: currentStudent,
+    name: currentUser.name,
+    avatar: currentUser.avatar || '🎓',
+  };
 
   const handleRefresh = () => {
     if (onTitleClick) {

@@ -1,10 +1,16 @@
 import { getFirestoreDb, TUTOR_SESSIONS_COLLECTION } from '@/lib/firebase-admin';
-import { StudentId, SubjectId } from '@/lib/types';
+import { DEFAULT_FAMILY_ID, StudentId, SubjectId } from '@/lib/types';
 import { NextRequest } from 'next/server';
+import { getAuthorizedUser } from '@/lib/auth-check';
 
 export const runtime = 'nodejs';
 
-import { getAuthorizedUser } from '@/lib/auth-check';
+function belongsToFamily(docFamilyId: unknown, targetFamilyId: string): boolean {
+  if (targetFamilyId === DEFAULT_FAMILY_ID) {
+    return !docFamilyId || docFamilyId === DEFAULT_FAMILY_ID;
+  }
+  return docFamilyId === targetFamilyId;
+}
 
 export async function GET(req: NextRequest) {
   const user = getAuthorizedUser(req);
@@ -13,21 +19,34 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const studentId = req.nextUrl.searchParams.get('studentId') as StudentId | null;
+    const requestedStudentId = req.nextUrl.searchParams.get('studentId') as StudentId | null;
     const db = getFirestoreDb();
 
+    // Uno studente può vedere SOLO le proprie sessioni
+    const effectiveStudentId = user.isStudent ? user.studentId : requestedStudentId;
+
     let query: FirebaseFirestore.Query = db.collection(TUTOR_SESSIONS_COLLECTION);
-    if (studentId) {
-      query = query.where('studentId', '==', studentId);
+    if (effectiveStudentId) {
+      query = query.where('studentId', '==', effectiveStudentId);
+    } else if (!user.isAdmin && user.familyId !== DEFAULT_FAMILY_ID) {
+      query = query.where('familyId', '==', user.familyId);
     }
 
     const snapshot = await query.get();
 
     const sessions = snapshot.docs
+      .filter((doc) => {
+        if (user.isAdmin) return true;
+        const data = doc.data();
+        if (!belongsToFamily(data.familyId, user.familyId)) return false;
+        if (user.isStudent && data.studentId !== user.studentId) return false;
+        return true;
+      })
       .map((doc) => {
         const data = doc.data();
         return {
           id: doc.id,
+          familyId: data.familyId || DEFAULT_FAMILY_ID,
           studentId: data.studentId,
           studentName: data.studentName,
           subject: data.subject,
@@ -71,11 +90,25 @@ export async function POST(req: Request) {
       messages: Array<{ role?: string; content?: string; [key: string]: any }>;
     };
 
+    const effectiveStudentId = user.isStudent ? user.studentId! : studentId;
+    const effectiveStudentName = user.isStudent ? user.name : studentName || effectiveStudentId;
+
     const db = getFirestoreDb();
     const now = new Date().toISOString();
     const sessionId = id || `session-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
     const sessionRef = db.collection(TUTOR_SESSIONS_COLLECTION).doc(sessionId);
+
+    // Se sta aggiornando una sessione esistente, verifica che appartenga alla stessa famiglia
+    if (id) {
+      const existingSnap = await sessionRef.get();
+      if (existingSnap.exists && !user.isAdmin) {
+        const existingData = existingSnap.data();
+        if (!belongsToFamily(existingData?.familyId, user.familyId)) {
+          return new Response(JSON.stringify({ error: 'Accesso negato alla sessione.' }), { status: 403 });
+        }
+      }
+    }
 
     // Derive a meaningful title if not provided
     let derivedTitle = title;
@@ -87,9 +120,10 @@ export async function POST(req: Request) {
     }
 
     const sessionData: Record<string, any> = {
-      studentId,
-      studentName: studentName || (studentId === 'alessio' ? 'Alessio' : 'Mattia'),
-      subject: subject || 'Generale',
+      familyId: user.familyId,
+      studentId: effectiveStudentId,
+      studentName: effectiveStudentName,
+      subject: subject || 'matematica',
       title: derivedTitle || 'Conversazione con Socrate',
       messages: messages || [],
       updatedAt: now,
@@ -98,9 +132,7 @@ export async function POST(req: Request) {
       sessionData.createdAt = now;
     }
 
-    // Protezione limite 1MB di Firebase Firestore per documento:
-    // Se la sessione include molte foto base64 che superano 750KB, ripulisci i dati base64 pesanti
-    // mantenendo il conteggio degli allegati per il pannello genitori e la cronologia
+    // Protezione limite 1MB di Firebase Firestore per documento
     try {
       const estimatedSize = JSON.stringify(sessionData).length;
       if (estimatedSize > 750000) {
@@ -120,7 +152,7 @@ export async function POST(req: Request) {
         });
       }
     } catch {
-      // Ignora errori di calcolo dimensione e procedi
+      // Ignora errori di calcolo dimensione
     }
 
     await sessionRef.set(sessionData, { merge: true });

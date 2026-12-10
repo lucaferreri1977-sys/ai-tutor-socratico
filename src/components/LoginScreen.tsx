@@ -52,9 +52,20 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
       if (res.ok && data.success && data.user) {
         const session: AuthSession = {
           role: data.user.role,
+          familyId: data.user.familyId || 'default',
+          familyName: data.user.familyName,
+          userId: data.user.userId,
+          username: data.user.username,
           name: data.user.name,
           avatar: data.user.avatar,
-          token: password.trim(),
+          token: data.user.token,
+          studentId: data.user.studentId,
+          schoolLevel: data.user.schoolLevel,
+          highSchoolTrack: data.user.highSchoolTrack,
+          gradeLabel: data.user.gradeLabel,
+          subjects: data.user.subjects,
+          students: data.user.students,
+          expiresAt: data.user.expiresAt,
         };
 
         if (remember) {
@@ -127,13 +138,13 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
               </div>
             </div>
 
-            {/* Password / PIN */}
+            {/* Password */}
             <div className="space-y-1.5">
               <label
                 htmlFor="socrate-password"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
-                Password o PIN di accesso
+                Password di accesso
               </label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -144,7 +155,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Inserisci password o PIN"
+                  placeholder="Inserisci la tua password"
                   className="w-full pl-10 pr-11 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm text-slate-900 dark:text-slate-100 transition-all"
                 />
                 <button

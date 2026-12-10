@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { SubjectId, SUBJECTS, StudentId, STUDENTS, ChatSessionSummary, AuthSession, QuizTestRecord } from '@/lib/types';
+import { SubjectId, getSubjectMeta, MIDDLE_SCHOOL_DEFAULT_SUBJECTS, StudentId, STUDENTS, ChatSessionSummary, AuthSession, QuizTestRecord } from '@/lib/types';
 import { ChatHeader } from '@/components/ChatHeader';
 import { ChatMessage, MessageData } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -10,6 +10,7 @@ import { InitialWelcomeScreen } from '@/components/InitialWelcomeScreen';
 import { QuizModal } from '@/components/QuizModal';
 import { TestHistoryModal } from '@/components/TestHistoryModal';
 import { ParentDashboardView } from '@/components/ParentDashboardView';
+import { AdminDashboardView } from '@/components/AdminDashboardView';
 import { LoginScreen } from '@/components/LoginScreen';
 import { fireCelebrationConfetti, shouldCelebrate } from '@/lib/confetti';
 import { AlertCircle } from 'lucide-react';
@@ -67,7 +68,9 @@ export default function Home() {
         const parsed = JSON.parse(savedAuth) as AuthSession;
         if (parsed && parsed.role && parsed.token) {
           setCurrentUser(parsed);
-          if (parsed.role === 'alessio' || parsed.role === 'mattia') {
+          if (parsed.studentId) {
+            setCurrentStudent(parsed.studentId);
+          } else if (parsed.role === 'alessio' || parsed.role === 'mattia') {
             setCurrentStudent(parsed.role);
           }
         }
@@ -110,7 +113,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && currentUser.role !== 'admin' && currentUser.role !== 'parent') {
       fetchStudentSessions(currentStudent, currentUser.token);
       fetchStudentQuizzes(currentStudent, currentUser.token);
     }
@@ -119,7 +122,9 @@ export default function Home() {
   // Login handler
   const handleLoginSuccess = (session: AuthSession) => {
     setCurrentUser(session);
-    if (session.role === 'alessio' || session.role === 'mattia') {
+    if (session.studentId) {
+      setCurrentStudent(session.studentId);
+    } else if (session.role === 'alessio' || session.role === 'mattia') {
       setCurrentStudent(session.role);
     }
   };
@@ -175,7 +180,7 @@ export default function Home() {
       const data = await res.json();
       if (res.ok && data.session) {
         setCurrentSessionId(data.session.id);
-        if (data.session.subject && SUBJECTS[data.session.subject as SubjectId]) {
+        if (data.session.subject) {
           setCurrentSubject(data.session.subject as SubjectId);
         }
         setMessages(data.session.messages || []);
@@ -194,7 +199,7 @@ export default function Home() {
   const saveSessionToCloud = async (sessionIdToSave: string, updatedMessages: MessageData[]) => {
     if (!currentUser || updatedMessages.length === 0 || !currentSubject) return;
     try {
-      const activeStudent = STUDENTS[currentStudent];
+      const studentDisplayName = currentUser.name || STUDENTS[currentStudent]?.name || currentStudent;
       await fetch('/api/sessions', {
         method: 'POST',
         headers: {
@@ -205,7 +210,7 @@ export default function Home() {
         body: JSON.stringify({
           id: sessionIdToSave,
           studentId: currentStudent,
-          studentName: activeStudent.name,
+          studentName: studentDisplayName,
           subject: currentSubject,
           messages: updatedMessages,
         }),
@@ -234,7 +239,16 @@ export default function Home() {
     const now = new Date();
     const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    const activeStudentProfile = STUDENTS[currentStudent];
+    const activeStudentProfile = STUDENTS[currentStudent] || {
+      id: currentStudent,
+      name: currentUser.name,
+      avatar: currentUser.avatar || '🎓',
+      schoolLevel: currentUser.schoolLevel || 'media',
+      grade: currentUser.gradeLabel || 'Scuola Media',
+      themeColor: 'sky',
+      welcomeMessage: '',
+      subjects: currentUser.subjects || MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
+    };
 
     const userMessage: MessageData = {
       id: `user-${Date.now()}`,
@@ -443,6 +457,16 @@ export default function Home() {
     return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
   }
 
+  // Se l'utente autenticato è l'Admin, mostra il Pannello di Amministrazione completo
+  if (currentUser.role === 'admin') {
+    return (
+      <AdminDashboardView
+        currentUser={currentUser}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
   // Se l'utente autenticato è il Genitore, mostra ESCLUSIVAMENTE la pagina statistiche dedicata ai genitori
   if (currentUser.role === 'parent') {
     return (
@@ -453,8 +477,21 @@ export default function Home() {
     );
   }
 
-  const activeStudentProfile = STUDENTS[currentStudent];
-  const activeSubjectMeta = currentSubject ? SUBJECTS[currentSubject] : null;
+  const activeStudentProfile = STUDENTS[currentStudent] || {
+    id: currentStudent,
+    name: currentUser.name,
+    avatar: currentUser.avatar || '🎓',
+    schoolLevel: currentUser.schoolLevel || 'media',
+    grade: currentUser.gradeLabel || 'Scuola Media',
+    themeColor: 'sky',
+    welcomeMessage: `Ciao ${currentUser.name}!`,
+    subjects: currentUser.subjects || MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
+  };
+  const allowedSubjects =
+    currentUser.subjects && currentUser.subjects.length > 0
+      ? currentUser.subjects
+      : activeStudentProfile.subjects;
+  const activeSubjectMeta = currentSubject ? getSubjectMeta(currentSubject) : null;
   const studentQuizzes = quizzes.filter((q) => q.studentId === currentStudent);
 
   return (
@@ -479,6 +516,7 @@ export default function Home() {
           setIsTestHistoryOpen(true);
         }}
         currentStudent={currentStudent}
+        allowedSubjects={allowedSubjects}
         quizzes={quizzes}
       />
 
@@ -624,6 +662,7 @@ export default function Home() {
           setSelectedQuizForModal(null);
         }}
         studentId={currentStudent}
+        studentName={activeStudentProfile.name}
         quizzes={quizzes}
         currentSubject={currentSubject}
         selectedQuiz={selectedQuizForModal}

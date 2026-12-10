@@ -158,7 +158,7 @@ async function sendParentWelcomeEmail(lead: {
           <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;color:#1e293b;">
             <li><strong>Studio guidato anti-copia:</strong> Socrate non dà risposte pronte, ma fa ragionare passo dopo passo.</li>
             <li><strong>Dal vero libro di testo:</strong> crea Riassunti PDF A4, Mappe Mentali a raggiera e Infografiche illustrate.</li>
-            <li><strong>Verifiche simulate &amp; Pannello Genitori:</strong> test misti (domande chiuse + aperte) con controllo completo protetto da PIN.</li>
+            <li><strong>Verifiche simulate &amp; Pannello Genitori:</strong> test misti (domande chiuse + aperte) con controllo completo dal tuo account genitore.</li>
           </ul>
         </div>
 
@@ -309,11 +309,11 @@ export async function POST(req: Request) {
 
 /**
  * GET /api/waitlist
- * Accessibile SOLO al ruolo 'parent' nel Pannello Genitori per monitorare gli iscritti in tempo reale.
+ * Accessibile SOLO all'Amministratore nel Pannello Admin per monitorare gli iscritti in tempo reale.
  */
 export async function GET(req: Request) {
   const user = getAuthorizedUser(req);
-  if (!user || user.role !== 'parent') {
+  if (!user || !user.isAdmin) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },

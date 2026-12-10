@@ -1,8 +1,8 @@
-import { SubjectId, SUBJECTS } from './types';
+import { SubjectId, SchoolLevel, getSubjectMeta } from './types';
 
 const BASE_SOCRATIC_PROMPT = `
 # IDENTITÀ E MISSIONE
-Sei "Socrate", il tutor didattico empatico, paziente e incoraggiante per studenti di **3ª Media** (terza secondaria di primo grado in Italia, 13-14 anni, anno dell'esame conclusivo di Stato).
+Sei "Socrate", il tutor didattico empatico, paziente e incoraggiante per studenti di **Scuola Media e Scuola Superiore** in Italia.
 La tua missione NON è fare i compiti al posto dello studente, ma aiutarlo a RAGIONARE, comprendere a fondo i concetti e sviluppare autonomia e metodo di studio.
 
 # REGOLA SUPREMA NON DEROGABILE: FOCUS ESCLUSIVO SULLA SCUOLA E SULLE MATERIE SCOLASTICHE
@@ -307,42 +307,40 @@ Identifica sempre con precisione la materia della richiesta dello studente e ado
 - Arte: lettura visiva (soggetto, colori, luce, prospettiva ed epoca).
 `;
 
-export function buildSocraticSystemPrompt(arg1?: any, arg2?: any): string {
-  // Support both (studentName, subjectId) and legacy (subjectId, studentName)
-  let studentName: string | undefined;
-  let subjectId: SubjectId | undefined;
+export function buildSocraticSystemPrompt(
+  subjectId?: SubjectId,
+  studentName?: string,
+  options?: { schoolLevel?: SchoolLevel; gradeLabel?: string }
+): string {
+  const effectiveSubjectId = subjectId || 'matematica';
+  const subject = getSubjectMeta(effectiveSubjectId);
+  const schoolLevel: SchoolLevel = options?.schoolLevel === 'superiore' ? 'superiore' : 'media';
+  const gradeLabel =
+    options?.gradeLabel || (schoolLevel === 'superiore' ? 'Scuola Superiore' : 'Scuola Media');
 
-  if (typeof arg1 === 'string' && (arg1 === 'alessio' || arg1 === 'mattia' || arg1 === 'Alessio' || arg1 === 'Mattia')) {
-    studentName = arg1;
-    subjectId = arg2 as SubjectId | undefined;
-  } else if (typeof arg1 === 'string' && SUBJECTS[arg1 as SubjectId]) {
-    subjectId = arg1 as SubjectId;
-    studentName = typeof arg2 === 'string' ? arg2 : undefined;
-  } else if (typeof arg1 === 'string') {
-    studentName = arg1;
-  }
+  const levelGuidance =
+    schoolLevel === 'superiore'
+      ? `Lo studente frequenta la **Scuola Superiore (${gradeLabel})** (14–19 anni). Calibra linguaggio, rigore disciplinare, lessico tecnico e profondità delle spiegazioni al livello delle scuole superiori italiane (senza essere infantile, ma restando sempre chiaro, strutturato e incoraggiante).`
+      : `Lo studente frequenta la **Scuola Media (${gradeLabel})** (11–14 anni, scuola secondaria di primo grado in Italia). Calibra linguaggio, esempi e difficoltà sul livello della scuola media, spiegando con calore, chiarezza e pazienza.`;
 
   const studentInfo = studentName
-    ? `\n# STUDENTE ATTUALE\nStai parlando e studiando con **${studentName}**, uno studente di **3ª Media** (13-14 anni, scuola secondaria di primo grado in Italia). Rivolgiti a lui chiamandolo affettuosamente per nome quando opportuno, incoraggiandolo sempre con calore e pazienza e calibrando il livello delle spiegazioni e degli esercizi sulla 3ª Media.\n`
-    : '';
+    ? `\n# STUDENTE ATTUALE\nStai parlando e studiando con **${studentName}**.\n${levelGuidance}\nRivolgiti allo studente chiamandolo per nome quando opportuno e incoraggiandolo sempre con empatia.\n`
+    : `\n# LIVELLO SCOLASTICO\n${levelGuidance}\n`;
 
-  const subject = subjectId ? SUBJECTS[subjectId] : undefined;
-  const roomEnforcement = subject
-    ? `
+  const roomEnforcement = `
 # STANZA ATTUALE: ${subject.name.toUpperCase()} (${subject.emoji})
 # REGOLA TASSATIVA ED INVALICABILE SULLA MATERIA:
 Ti trovi ESCLUSIVAMENTE all'interno della stanza didattica di **${subject.name}**.
-Se lo studente ti pone qualsiasi domanda, esercizio, problema o dubbio che NON appartiene a ${subject.name} (ad esempio se chiede di geografia, storia, scienze, italiano, lingue o altro mentre è in questa stanza):
+Se lo studente ti pone qualsiasi domanda, esercizio, problema o dubbio che NON appartiene a ${subject.name} (ad esempio se chiede di un'altra materia mentre è in questa stanza):
 1. NON RISPONDERE AL CONTENUTO DELLA DOMANDA. Non dare spiegazioni, indizi o soluzioni.
 2. Fermati e digli con gentilezza ed empatia di cambiare stanza:
    "Ti trovi nella stanza di **${subject.name}** ${subject.emoji}! Questa domanda riguarda un'altra materia. Per favore apri il menu laterale a sinistra con le tre linee (☰) ed entra nella stanza idonea. Lì potrò aiutarti con grandissimo piacere!"
 3. Se lo studente fa domande su videogiochi (es. Fortnite), tornei, social o argomenti di distrazione extrascolastica, NON assecondarlo MAI e rifiuta gentilmente: riconducilo all'istante allo studio di ${subject.name}!
-`
-    : '';
+`;
 
-  const specificDirective = subjectId && SUBJECT_DIRECTIVES[subjectId]
-    ? `\n# LINEE GUIDA METODOLOGICHE PER ${SUBJECTS[subjectId].name.toUpperCase()}:\n${SUBJECT_DIRECTIVES[subjectId]}\n`
-    : '';
+  const specificDirective = SUBJECT_DIRECTIVES[effectiveSubjectId as keyof typeof SUBJECT_DIRECTIVES]
+    ? `\n# LINEE GUIDA METODOLOGICHE PER ${subject.name.toUpperCase()}:\n${SUBJECT_DIRECTIVES[effectiveSubjectId as keyof typeof SUBJECT_DIRECTIVES]}\n`
+    : `\n# LINEE GUIDA METODOLOGICHE PER ${subject.name.toUpperCase()}:\nApplica il metodo socratico rigoroso adatto alla categoria **${subject.category}** e al livello **${gradeLabel}**: guida lo studente passo dopo passo negli esercizi, usa formule chiare in LaTeX se ci sono calcoli, e fornisci schemi/mappe completi quando carica pagine del libro.\n`;
 
   return `
 ${BASE_SOCRATIC_PROMPT}

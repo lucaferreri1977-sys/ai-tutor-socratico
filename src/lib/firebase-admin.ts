@@ -38,3 +38,4 @@ export function getFirestoreDb() {
 // Collezioni isolate al 100% per non intaccare altri progetti dello stesso account Firebase
 export const TUTOR_SESSIONS_COLLECTION = 'tutor_sessions';
 export const TUTOR_QUIZZES_COLLECTION = 'tutor_quizzes';
+export const TUTOR_FAMILIES_COLLECTION = 'tutor_families';

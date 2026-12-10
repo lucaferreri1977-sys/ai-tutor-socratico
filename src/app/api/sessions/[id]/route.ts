@@ -1,8 +1,15 @@
 import { getFirestoreDb, TUTOR_SESSIONS_COLLECTION } from '@/lib/firebase-admin';
+import { DEFAULT_FAMILY_ID } from '@/lib/types';
+import { getAuthorizedUser } from '@/lib/auth-check';
 
 export const runtime = 'nodejs';
 
-import { getAuthorizedUser } from '@/lib/auth-check';
+function belongsToFamily(docFamilyId: unknown, targetFamilyId: string): boolean {
+  if (targetFamilyId === DEFAULT_FAMILY_ID) {
+    return !docFamilyId || docFamilyId === DEFAULT_FAMILY_ID;
+  }
+  return docFamilyId === targetFamilyId;
+}
 
 export async function GET(
   req: Request,
@@ -22,7 +29,19 @@ export async function GET(
       return new Response(JSON.stringify({ error: 'Sessione non trovata' }), { status: 404 });
     }
 
-    return new Response(JSON.stringify({ session: { id: doc.id, ...doc.data() } }), {
+    const data = doc.data() || {};
+
+    // Isolamento rigoroso per famiglia e studente
+    if (!user.isAdmin) {
+      if (!belongsToFamily(data.familyId, user.familyId)) {
+        return new Response(JSON.stringify({ error: 'Accesso non consentito.' }), { status: 403 });
+      }
+      if (user.isStudent && data.studentId !== user.studentId) {
+        return new Response(JSON.stringify({ error: 'Accesso non consentito.' }), { status: 403 });
+      }
+    }
+
+    return new Response(JSON.stringify({ session: { id: doc.id, ...data } }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });

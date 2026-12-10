@@ -1,6 +1,6 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { streamText } from 'ai';
-import { SubjectId, SUBJECTS, QuizQuestion, StudentId, QuizTestRecord, ReinforcementRecapPoint } from '@/lib/types';
+import { SubjectId, getSubjectMeta, QuizQuestion, StudentId, QuizTestRecord, ReinforcementRecapPoint } from '@/lib/types';
 import { getAuthorizedUser } from '@/lib/auth-check';
 import { getFirestoreDb, TUTOR_QUIZZES_COLLECTION } from '@/lib/firebase-admin';
 import { cleanTopicInput } from '@/lib/topic-utils';
@@ -49,14 +49,14 @@ export async function POST(req: Request) {
       }>;
     };
 
-    if (!subject || !SUBJECTS[subject]) {
+    if (!subject || typeof subject !== 'string' || !subject.trim()) {
       return new Response(JSON.stringify({ error: 'Materia didattica non valida.' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const subjectMeta = SUBJECTS[subject];
+    const subjectMeta = getSubjectMeta(subject);
     const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY;
 
     if (!apiKey) {

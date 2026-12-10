@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { SubjectId, SUBJECTS, StudentId, STUDENTS, QuizTestRecord } from '@/lib/types';
+import { SubjectId, getSubjectMeta, StudentId, STUDENTS, QuizTestRecord } from '@/lib/types';
 import { X, Award, CheckCircle2, XCircle, Lightbulb, Clock } from 'lucide-react';
 import { formatDateTime } from '@/lib/date-utils';
 
@@ -9,6 +9,7 @@ interface TestHistoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   studentId: StudentId;
+  studentName?: string;
   quizzes: QuizTestRecord[];
   currentSubject?: SubjectId | null;
   onOpenNewTest?: () => void;
@@ -19,13 +20,18 @@ export function TestHistoryModal({
   isOpen,
   onClose,
   studentId,
+  studentName,
   quizzes,
   currentSubject = null,
   selectedQuiz = null,
 }: TestHistoryModalProps) {
   if (!isOpen) return null;
 
-  const studentProfile = STUDENTS[studentId];
+  const studentProfile = STUDENTS[studentId] || {
+    id: studentId,
+    name: studentName || 'Studente',
+    avatar: '🎓',
+  };
 
   // Identifica la verifica da mostrare (quella selezionata o la più recente per lo studente/materia)
   const studentQuizzes = quizzes.filter((q) => q.studentId === studentId);
@@ -47,7 +53,7 @@ export function TestHistoryModal({
             <div className="min-w-0">
               <h2 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 flex items-center gap-1.5 sm:gap-2 truncate">
                 <span>
-                  Revisione Verifica &bull; {viewingQuiz ? viewingQuiz.subjectName : (currentSubject ? SUBJECTS[currentSubject]?.name : 'Verifica')} &bull; {studentProfile.name}
+                  Revisione Verifica &bull; {viewingQuiz ? viewingQuiz.subjectName : (currentSubject ? getSubjectMeta(currentSubject).name : 'Verifica')} &bull; {studentProfile.name}
                 </span>
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-500 truncate">
