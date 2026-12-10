@@ -131,12 +131,13 @@ export default function Home() {
     }
   };
 
-  // Logout / Switch User
-  const handleLogout = useCallback((notice?: string) => {
+  // Logout / Switch User (accetta solo stringhe come notice, ignorando eventuali SyntheticEvent da onClick)
+  const handleLogout = useCallback((notice?: unknown) => {
     try {
       localStorage.removeItem('socrate_auth_session');
     } catch {}
-    setSessionNotice(notice || null);
+    const safeNotice = typeof notice === 'string' && notice.trim() ? notice : null;
+    setSessionNotice(safeNotice);
     setCurrentUser(null);
     setCurrentSubject(null);
     setCurrentSessionId(null);
@@ -603,6 +604,7 @@ export default function Home() {
             {!currentSubject || !activeSubjectMeta ? (
               <InitialWelcomeScreen
                 studentName={activeStudentProfile.name}
+                allowedSubjects={allowedSubjects}
                 onSelectSubject={handleSelectSubject}
                 onOpenSidebar={() => setIsSidebarOpen(true)}
               />

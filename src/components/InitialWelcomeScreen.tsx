@@ -1,21 +1,27 @@
 'use client';
 
 import React from 'react';
-import { SubjectId, SUBJECTS } from '@/lib/types';
+import { SubjectId, MIDDLE_SCHOOL_DEFAULT_SUBJECTS, getSubjectMeta } from '@/lib/types';
 import { ArrowRight } from 'lucide-react';
 
 interface InitialWelcomeScreenProps {
   studentName: string;
+  allowedSubjects?: SubjectId[];
   onSelectSubject: (subject: SubjectId) => void;
   onOpenSidebar: () => void;
 }
 
 export function InitialWelcomeScreen({
   studentName,
+  allowedSubjects,
   onSelectSubject,
   onOpenSidebar,
 }: InitialWelcomeScreenProps) {
-  const subjectList = Object.values(SUBJECTS);
+  const activeSubjectIds =
+    Array.isArray(allowedSubjects) && allowedSubjects.length > 0
+      ? allowedSubjects
+      : MIDDLE_SCHOOL_DEFAULT_SUBJECTS;
+  const subjectList = activeSubjectIds.map((id) => getSubjectMeta(id));
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-3 sm:py-6 px-2 sm:px-4 max-w-4xl mx-auto space-y-4 sm:space-y-6 animate-in fade-in duration-200 my-auto">
