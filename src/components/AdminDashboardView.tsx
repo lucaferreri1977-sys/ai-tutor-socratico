@@ -149,6 +149,9 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
     totalStudents: number;
     totalSessions: number;
     totalQuizzes: number;
+    totalSummaries?: number;
+    totalInfographics?: number;
+    totalMindMaps?: number;
   } | null>(null);
   const [waitlistLeads, setWaitlistLeads] = useState<WaitlistLead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -598,6 +601,31 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
             <p className="text-xs font-semibold text-slate-500">Attività globale</p>
             <p className="text-2xl font-black mt-1">{overview?.totalSessions ?? 0}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">{overview?.totalQuizzes ?? 0} verifiche simulate</p>
+          </div>
+        </div>
+
+        {/* KPI Globali Materiali di Studio */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-semibold text-slate-500">📄 Riassunti globali</p>
+            <p className="text-2xl font-black mt-1 text-emerald-600 dark:text-emerald-400">
+              {overview?.totalSummaries ?? 0}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Dispense generate</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-semibold text-slate-500">🎨 Infografiche globali</p>
+            <p className="text-2xl font-black mt-1 text-indigo-600 dark:text-indigo-400">
+              {overview?.totalInfographics ?? 0}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Schede visive generate</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-semibold text-slate-500">🧠 Mappe Mentali globali</p>
+            <p className="text-2xl font-black mt-1 text-violet-600 dark:text-violet-400">
+              {overview?.totalMindMaps ?? 0}
+            </p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Diagrammi radiali A4</p>
           </div>
         </div>
 

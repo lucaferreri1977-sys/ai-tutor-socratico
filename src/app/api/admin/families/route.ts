@@ -125,6 +125,10 @@ export async function GET(req: NextRequest) {
       mindMapCount: mindMapsByFamily[f.id] || 0,
     }));
 
+    const totalSummaries = Object.values(summariesByFamily).reduce((a, b) => a + b, 0);
+    const totalInfographics = Object.values(infographicsByFamily).reduce((a, b) => a + b, 0);
+    const totalMindMaps = Object.values(mindMapsByFamily).reduce((a, b) => a + b, 0);
+
     return new Response(
       JSON.stringify({
         families: enrichedFamilies,
@@ -136,6 +140,9 @@ export async function GET(req: NextRequest) {
           totalStudents: families.reduce((acc, f) => acc + (f.students?.length || 0), 0),
           totalSessions: sessionsSnap.size,
           totalQuizzes: quizzesSnap.size,
+          totalSummaries,
+          totalInfographics,
+          totalMindMaps,
           defaultFamilySessions: sessionsByFamily['default'] || 0,
           defaultFamilyQuizzes: quizzesByFamily['default'] || 0,
         },
