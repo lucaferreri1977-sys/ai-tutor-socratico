@@ -75,8 +75,6 @@ const REAL_EXAMPLES = [
 const SCHOOL_OPTIONS = [
   'Scuola Media (1ª - 3ª)',
   'Scuola Superiore',
-  'Supporto DSA / BES',
-  'Doposcuola / Tutor',
 ];
 
 const FAQS = [
