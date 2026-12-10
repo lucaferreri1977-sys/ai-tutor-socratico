@@ -113,6 +113,100 @@ async function sendWaitlistNotificationEmail(lead: {
 }
 
 /**
+ * Invia l'email automatica di conferma/benvenuto al genitore che si iscrive.
+ * Attiva solo quando WAITLIST_FROM_EMAIL è configurata con un dominio verificato (es. Socrate <info@socratetutor.it>).
+ */
+async function sendParentWelcomeEmail(lead: {
+  email: string;
+  schoolLevel: string;
+}): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const fromEmail = process.env.WAITLIST_FROM_EMAIL?.trim();
+  const replyToEmail =
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || 'info@socratetutor.it';
+
+  // Con onboarding@resend.dev Resend non permette l'invio a indirizzi esterni
+  if (!apiKey || !fromEmail || fromEmail.includes('onboarding@resend.dev')) return;
+
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:580px;margin:0 auto;padding:24px;background:#f8fafc;color:#0f172a;">
+      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+          <span style="font-size:28px;">🦉</span>
+          <div>
+            <div style="font-size:19px;font-weight:800;color:#0f172a;line-height:1.2;">Socrate</div>
+            <div style="font-size:12px;color:#0284c7;font-weight:700;">Il tutor AI per studiare senza copiare</div>
+          </div>
+        </div>
+
+        <h1 style="font-size:20px;font-weight:800;color:#0f172a;margin:0 0 12px 0;">
+          Richiesta confermata! Sei in lista per i 7 giorni gratuiti 🎉
+        </h1>
+
+        <p style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 14px 0;">
+          Ciao! Abbiamo ricevuto la tua richiesta di accesso prioritario a <strong>Socrate</strong> per il percorso <strong>${escapeHtml(lead.schoolLevel)}</strong>.
+        </p>
+
+        <p style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 16px 0;">
+          Appena si libera il prossimo slot di accesso ti invieremo direttamente qui le tue credenziali per provare <strong>Socrate gratis per 7 giorni</strong> (senza carta di credito e senza alcun obbligo di rinnovo).
+        </p>
+
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:16px 18px;margin:0 0 18px 0;">
+          <div style="font-size:12px;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px;">
+            Cosa potrà fare tuo figlio fin dal primo giorno:
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;color:#1e293b;">
+            <li><strong>Studio guidato anti-copia:</strong> Socrate non dà risposte pronte, ma fa ragionare passo dopo passo.</li>
+            <li><strong>Dal vero libro di testo:</strong> crea Riassunti PDF A4, Mappe Mentali a raggiera e Infografiche illustrate.</li>
+            <li><strong>Verifiche simulate &amp; Pannello Genitori:</strong> test misti (domande chiuse + aperte) con controllo completo protetto da PIN.</li>
+          </ul>
+        </div>
+
+        <p style="font-size:13.5px;line-height:1.6;color:#475569;margin:0 0 18px 0;">
+          Se hai una domanda o vuoi raccontarmi in quale materia tuo figlio fa più fatica, <strong>rispondi pure direttamente a questa email</strong>: ti leggo personalmente!
+        </p>
+
+        <p style="font-size:14px;color:#0f172a;margin:0;">
+          A prestissimo,<br />
+          <strong>Luca</strong> — <em>Papà e creatore di Socrate</em><br />
+          <a href="https://www.socratetutor.it" style="color:#0284c7;text-decoration:none;font-size:13px;">www.socratetutor.it</a>
+        </p>
+
+        <div style="margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;line-height:1.5;">
+          Ricevi questa email perché hai richiesto l'invito alla prova gratuita su socratetutor.it.
+          Puoi chiedere la cancellazione in qualsiasi momento rispondendo a questa email o consultando la nostra
+          <a href="https://www.socratetutor.it/privacy" style="color:#64748b;">Informativa Privacy</a>.
+        </div>
+      </div>
+    </div>
+  `;
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [lead.email],
+        reply_to: replyToEmail,
+        subject: '🦉 Richiesta confermata! I tuoi 7 giorni gratuiti su Socrate',
+        html,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.warn('Resend parent welcome email failed:', res.status, errText);
+    }
+  } catch (err) {
+    console.warn('Resend parent welcome email error:', err);
+  }
+}
+
+/**
  * POST /api/waitlist
  * Iscrizione pubblica alla lista d'attesa di Socrate (socratetutor.it).
  */
@@ -189,13 +283,19 @@ export async function POST(req: Request) {
       updatedAt: now,
     });
 
-    await sendWaitlistNotificationEmail({
-      email: rawEmail,
-      schoolLevel,
-      source,
-      createdAt: now,
-      alreadyRegistered: false,
-    });
+    await Promise.all([
+      sendWaitlistNotificationEmail({
+        email: rawEmail,
+        schoolLevel,
+        source,
+        createdAt: now,
+        alreadyRegistered: false,
+      }),
+      sendParentWelcomeEmail({
+        email: rawEmail,
+        schoolLevel,
+      }),
+    ]);
 
     return new Response(
       JSON.stringify({
