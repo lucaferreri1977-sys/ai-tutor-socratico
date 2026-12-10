@@ -1466,54 +1466,101 @@ export function LandingPage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="py-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 text-xs text-slate-500 dark:text-slate-400">
-          {/* Guide SEO/GEO links */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
-            <span className="font-extrabold uppercase tracking-wider text-[11px] text-slate-700 dark:text-slate-300 shrink-0">
-              Guide allo studio
-            </span>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href="/guide/metodo-socratico-ai" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-                Metodo Socratico con l&apos;AI
-              </Link>
-              <Link href="/guide/studiare-con-ai-medie-superiori" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-                Studiare con l&apos;AI alle Medie e Superiori
-              </Link>
-              <Link href="/guide/ai-studio-dsa-bes" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-                AI e supporto DSA / BES
-              </Link>
+      <footer className="py-12 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8 text-xs text-slate-500 dark:text-slate-400">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            {/* Col 1: Brand */}
+            <div className="md:col-span-5 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <SocrateLogo className="w-8 h-8 rounded-xl" />
+                <div className="leading-tight">
+                  <span className="block text-sm font-black text-slate-900 dark:text-white">Socrate</span>
+                  <span className="block text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+                    Il tuo tutor AI per lo studio
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
+                L&apos;Intelligenza Artificiale progettata per aiutare gli studenti di Medie e Superiori a capire davvero con il metodo socratico — senza mai copiare i compiti.
+              </p>
+            </div>
+
+            {/* Col 2: Guide allo studio */}
+            <div className="md:col-span-4 space-y-3">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+                Guide allo studio
+              </h3>
+              <ul className="space-y-2.5">
+                <li>
+                  <Link
+                    href="/guide/metodo-socratico-ai"
+                    className="inline-flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                    <span>Metodo Socratico con l&apos;AI</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/guide/studiare-con-ai-medie-superiori"
+                    className="inline-flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                    <span>Studiare con l&apos;AI alle Medie e Superiori</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/guide/ai-studio-dsa-bes"
+                    className="inline-flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                    <span>AI e supporto DSA / BES</span>
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 3: Informazioni legali */}
+            <div className="md:col-span-3 space-y-3">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+                Informazioni legali
+              </h3>
+              <ul className="space-y-2.5">
+                <li>
+                  <Link href="/privacy" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/cookie" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                    Cookie Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/termini" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+                    Termini d&apos;Uso
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={openCookiePreferences}
+                    className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
+                  >
+                    Gestisci cookie
+                  </button>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <SocrateLogo className="w-6 h-6 rounded-lg" />
-              <span className="font-bold text-slate-800 dark:text-slate-200">Socrate</span>
-              <span>• Tutor AI Socratico per lo Studio</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              <Link href="/privacy" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-                Privacy Policy
-              </Link>
-              <Link href="/cookie" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-                Cookie Policy
-              </Link>
-              <Link href="/termini" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
-                Termini d&apos;Uso
-              </Link>
-              <button
-                type="button"
-                onClick={openCookiePreferences}
-                className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer"
-              >
-                Gestisci cookie
-              </button>
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                Progettato in Italia
-              </span>
-            </div>
+          <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span>© {new Date().getFullYear()} Socrate Tutor • Tutti i diritti riservati</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              Progettato in Italia
+            </span>
           </div>
         </div>
       </footer>
