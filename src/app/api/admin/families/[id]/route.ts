@@ -181,6 +181,15 @@ export async function PATCH(
               ? HIGH_SCHOOL_TRACKS[track || 'scientifico'].defaultSubjects
               : MIDDLE_SCHOOL_DEFAULT_SUBJECTS;
 
+        // I profili esistenti preservano la propria scadenza/piano;
+        // ogni NUOVO figlio aggiunto successivamente parte direttamente con 30 gg attivi (NO prova gratuita!)
+        const defaultNewPlan: 'active' | 'founder' =
+          existing.plan === 'founder' ? 'founder' : 'active';
+        const defaultNewExpires =
+          defaultNewPlan === 'founder'
+            ? null
+            : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
         nextStudents.push({
           id: prev?.id || `stu-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
           username: normalizeUsername(s.username),
@@ -193,6 +202,18 @@ export async function PATCH(
             (s.gradeLabel || '').trim() ||
             (schoolLevel === 'superiore' ? HIGH_SCHOOL_TRACKS[track || 'scientifico'].label : 'Scuola Media'),
           subjects,
+          plan: prev ? prev.plan || existing.plan : defaultNewPlan,
+          status: prev ? prev.status || existing.status : 'active',
+          expiresAt: prev
+            ? prev.expiresAt !== undefined
+              ? prev.expiresAt
+              : existing.expiresAt || null
+            : defaultNewExpires,
+          lastPaymentClickAt: prev?.lastPaymentClickAt ?? null,
+          trialReminderSentAt: prev?.trialReminderSentAt ?? null,
+          trialExpiredEmailSentAt: prev?.trialExpiredEmailSentAt ?? null,
+          renewalReminderSentAt: prev?.renewalReminderSentAt ?? null,
+          renewalExpiredEmailSentAt: prev?.renewalExpiredEmailSentAt ?? null,
         });
       }
       updated.students = nextStudents;

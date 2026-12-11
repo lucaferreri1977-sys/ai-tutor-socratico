@@ -3,7 +3,7 @@ import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-che
 import { getFamilyById, getFamilyStudentsForDisplay } from '@/lib/families';
 import { countSessionDocs, TRIAL_DOC_LIMITS } from '@/lib/trial-limits';
 import { buildPayPalTrackedUrl } from '@/lib/billing-email';
-import { DEFAULT_FAMILY_ID } from '@/lib/types';
+import { DEFAULT_FAMILY_ID, resolveStudentSubscription } from '@/lib/types';
 
 export const runtime = 'nodejs';
 
@@ -140,9 +140,54 @@ export async function GET(req: Request) {
       return tB - tA;
     });
 
+    const studentSubscriptions: Record<
+      string,
+      {
+        plan: 'trial' | 'active' | 'founder';
+        status: 'active' | 'suspended';
+        expiresAt: string | null;
+        daysLeft: number | null;
+        isExpired: boolean;
+        paypalUrl: string;
+        usage: {
+          summaries: number;
+          infographics: number;
+          mindMaps: number;
+        };
+        trialLimits: typeof TRIAL_DOC_LIMITS;
+      }
+    > = {};
+
+    if (family) {
+      for (const s of family.students || []) {
+        const sub = resolveStudentSubscription(family, s);
+        const expMs = sub.expiresAt ? new Date(sub.expiresAt).getTime() : null;
+        const isExpired = expMs !== null && !Number.isNaN(expMs) && Date.now() > expMs;
+        const daysLeft =
+          expMs !== null && !Number.isNaN(expMs)
+            ? Math.max(0, Math.ceil((expMs - Date.now()) / (24 * 60 * 60 * 1000)))
+            : null;
+        studentSubscriptions[s.id] = {
+          plan: sub.plan,
+          status: sub.status,
+          expiresAt: sub.expiresAt,
+          daysLeft,
+          isExpired,
+          paypalUrl: buildPayPalTrackedUrl(family.id, s.id, s.name),
+          usage: {
+            summaries: byStudent[s.id]?.totalSummaries || 0,
+            infographics: byStudent[s.id]?.totalInfographics || 0,
+            mindMaps: byStudent[s.id]?.totalMindMaps || 0,
+          },
+          trialLimits: TRIAL_DOC_LIMITS,
+        };
+      }
+    }
+
     const stats = {
       students,
       byStudent,
+      studentSubscriptions,
       familyPlan: family
         ? {
             familyName: family.name,
@@ -151,6 +196,7 @@ export async function GET(req: Request) {
             status: family.status,
             expiresAt: family.expiresAt,
             paypalUrl: buildPayPalTrackedUrl(family.id),
+            newChildPaypalUrl: buildPayPalTrackedUrl(family.id, 'new-child', 'Nuovo profilo studente'),
             trialLimits: TRIAL_DOC_LIMITS,
             usage: {
               summaries: familySummaries,

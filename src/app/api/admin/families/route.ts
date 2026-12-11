@@ -290,6 +290,23 @@ export async function POST(req: NextRequest) {
           ? HIGH_SCHOOL_TRACKS[track || 'scientifico'].label
           : 'Scuola Media';
 
+      const familyPlanResolved: 'trial' | 'active' | 'founder' =
+        body.plan || (expiresAt ? 'trial' : 'active');
+      // Regola anti-abuso: i 7 giorni di prova gratuita valgono SOLO per il primo figlio (idx === 0)
+      const isTrialStudent = familyPlanResolved === 'trial' && idx === 0;
+      const studentPlan: 'trial' | 'active' | 'founder' =
+        familyPlanResolved === 'founder'
+          ? 'founder'
+          : isTrialStudent
+            ? 'trial'
+            : 'active';
+      const studentExpiresAt =
+        studentPlan === 'founder'
+          ? null
+          : isTrialStudent
+            ? expiresAt
+            : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
       return {
         id: s.id || `stu-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
         username: normalizeUsername(s.username),
@@ -300,6 +317,9 @@ export async function POST(req: NextRequest) {
         highSchoolTrack: track,
         gradeLabel: (s.gradeLabel || '').trim() || defaultGrade,
         subjects,
+        plan: studentPlan,
+        status: 'active',
+        expiresAt: studentExpiresAt,
       };
     });
 

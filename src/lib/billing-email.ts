@@ -17,28 +17,40 @@ function getBillingSecret(): string {
   );
 }
 
-export function signPayPalRedirect(familyId: string): string {
+export function signPayPalRedirect(familyId: string, studentId?: string): string {
   return crypto
     .createHmac('sha256', getBillingSecret())
-    .update(`paypal-redirect:${familyId}`)
+    .update(`paypal-redirect:${familyId}:${studentId || ''}`)
     .digest('hex')
     .slice(0, 24);
 }
 
-export function verifyPayPalRedirectSignature(familyId: string, sig: string): boolean {
+export function verifyPayPalRedirectSignature(
+  familyId: string,
+  sig: string,
+  studentId?: string
+): boolean {
   if (!familyId || !sig) return false;
-  const expected = signPayPalRedirect(familyId);
+  const expected = signPayPalRedirect(familyId, studentId);
   const a = Buffer.from(expected, 'utf8');
   const b = Buffer.from(sig, 'utf8');
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }
 
-export function buildPayPalTrackedUrl(familyId: string): string {
-  const sig = signPayPalRedirect(familyId);
-  return `https://www.socratetutor.it/api/billing/paypal-redirect?familyId=${encodeURIComponent(
-    familyId
-  )}&sig=${encodeURIComponent(sig)}`;
+export function buildPayPalTrackedUrl(
+  familyId: string,
+  studentId?: string,
+  studentLabel?: string
+): string {
+  const sig = signPayPalRedirect(familyId, studentId);
+  const params = new URLSearchParams({
+    familyId,
+    sig,
+  });
+  if (studentId) params.set('studentId', studentId);
+  if (studentLabel) params.set('label', studentLabel);
+  return `https://www.socratetutor.it/api/billing/paypal-redirect?${params.toString()}`;
 }
 
 async function sendResendEmail(payload: {
@@ -93,20 +105,28 @@ export type PaymentEmailKind =
 
 export async function sendPaymentReminderEmail(
   family: FamilyRecord,
-  kind: PaymentEmailKind
+  kind: PaymentEmailKind,
+  targetStudent?: { id: string; name: string; expiresAt?: string | null }
 ): Promise<{ sent: boolean; error?: string }> {
   if (!family.email) {
     return { sent: false, error: 'La famiglia non ha un indirizzo email configurato.' };
   }
 
-  const payUrl = buildPayPalTrackedUrl(family.id);
-  const expiresLabel = family.expiresAt
-    ? new Date(family.expiresAt).toLocaleDateString('it-IT', {
+  const payUrl = buildPayPalTrackedUrl(family.id, targetStudent?.id, targetStudent?.name);
+  const rawExpires = targetStudent?.expiresAt ?? family.expiresAt;
+  const expiresLabel = rawExpires
+    ? new Date(rawExpires).toLocaleDateString('it-IT', {
         day: '2-digit',
         month: 'long',
         year: 'numeric',
       })
     : 'a breve';
+  const targetDisplay = targetStudent
+    ? `il profilo di <strong>${escapeHtml(targetStudent.name)}</strong> (${escapeHtml(family.name)})`
+    : `<strong>${escapeHtml(family.name)}</strong>`;
+  const noteReference = targetStudent
+    ? `Socrate - ${family.name} (${targetStudent.name})`
+    : `Socrate - ${family.name}`;
 
   let subject = '';
   let heading = '';
@@ -115,43 +135,33 @@ export async function sendPaymentReminderEmail(
 
   switch (kind) {
     case 'trial_ending':
-      subject = '🦉 La tua prova gratuita di Socrate scade tra poco (nessun rinnovo automatico)';
+      subject = `🦉 La prova gratuita di ${targetStudent?.name || 'Socrate'} scade tra poco (nessun rinnovo automatico)`;
       heading = 'La prova gratuita sta per terminare';
-      intro = `La tua prova gratuita di 7 giorni su Socrate per <strong>${escapeHtml(
-        family.name
-      )}</strong> scadrà il <strong>${expiresLabel}</strong>. Se tuo figlio si è trovato bene, puoi attivare 30 giorni di accesso completo (senza limiti su Riassunti, Mappe e Infografiche) con un semplice pagamento di <strong>9,90 €</strong> su PayPal.`;
+      intro = `La prova gratuita di 7 giorni per ${targetDisplay} scadrà il <strong>${expiresLabel}</strong>. Se si è trovato bene, puoi attivare 30 giorni di accesso completo (senza limiti su Riassunti, Mappe e Infografiche) con un semplice pagamento di <strong>9,90 €</strong> su PayPal.`;
       break;
     case 'trial_expired':
-      subject = '🦉 Prova gratuita terminata — riattiva Socrate quando vuoi';
+      subject = `🦉 Prova gratuita di ${targetStudent?.name || 'Socrate'} terminata — riattiva quando vuoi`;
       heading = 'La prova gratuita è terminata';
-      intro = `I 7 giorni di prova gratuita per <strong>${escapeHtml(
-        family.name
-      )}</strong> si sono conclusi. Tutti i materiali, le chat e le verifiche svolte restano al sicuro: se vuoi continuare per altri 30 giorni senza limiti, puoi riattivare l&apos;accesso in 1 clic con PayPal (<strong>9,90 €</strong>).`;
+      intro = `I 7 giorni di prova gratuita per ${targetDisplay} si sono conclusi. Tutti i materiali, le chat e le verifiche restano al sicuro (e la tua Area Genitori resta sempre accessibile): se vuoi continuare per altri 30 giorni senza limiti, puoi riattivare l&apos;accesso in 1 clic con PayPal (<strong>9,90 €</strong>).`;
       ctaLabel = 'Riattiva 30 giorni con PayPal (9,90 €) →';
       break;
     case 'renewal_ending':
-      subject = '🦉 Il tuo mese su Socrate scade tra 3 giorni (nessun rinnovo automatico)';
-      heading = 'Il tuo mese su Socrate sta per scadere';
-      intro = `I 30 giorni di accesso completo per <strong>${escapeHtml(
-        family.name
-      )}</strong> scadranno il <strong>${expiresLabel}</strong>. Su Socrate <strong>non esiste alcun rinnovo automatico</strong>: se desideri proseguire per altri 30 giorni, puoi rinnovare liberamente cliccando qui sotto.`;
+      subject = `🦉 Il mese su Socrate di ${targetStudent?.name || family.name} scade tra 3 giorni (nessun rinnovo automatico)`;
+      heading = 'I 30 giorni su Socrate stanno per scadere';
+      intro = `I 30 giorni di accesso completo per ${targetDisplay} scadranno il <strong>${expiresLabel}</strong>. Su Socrate <strong>non esiste alcun rinnovo automatico</strong>: se desideri proseguire per altri 30 giorni, puoi rinnovare liberamente cliccando qui sotto.`;
       ctaLabel = 'Rinnova altri 30 giorni con PayPal (9,90 €) →';
       break;
     case 'renewal_expired':
-      subject = '🦉 Accesso Socrate in pausa — rinnova quando vuoi (nessun addebito automatico)';
-      heading = 'Il tuo periodo di 30 giorni è terminato';
-      intro = `Il periodo mensile per <strong>${escapeHtml(
-        family.name
-      )}</strong> è terminato e l&apos;accesso è stato messo in pausa (nessun addebito automatico!). Quando vuoi riprendere a studiare con Socrate mantenendo tutto lo storico salvato, ti basta rinnovare altri 30 giorni qui sotto.`;
+      subject = `🦉 Profilo ${targetStudent?.name || 'Socrate'} in pausa — rinnova quando vuoi (nessun addebito automatico)`;
+      heading = 'Il periodo di 30 giorni è terminato';
+      intro = `Il periodo mensile per ${targetDisplay} è terminato ed è stato messo in pausa (nessun addebito automatico! La tua Area Genitori resta comunque sempre aperta). Quando vuoi riprendere a studiare mantenendo tutto lo storico salvato, ti basta rinnovare altri 30 giorni qui sotto.`;
       ctaLabel = 'Rinnova 30 giorni con PayPal (9,90 €) →';
       break;
     case 'manual_invite':
     default:
-      subject = '🦉 Attiva o rinnova Socrate (9,90 € / 30 giorni — nessun rinnovo automatico)';
-      heading = 'Attiva il piano completo di Socrate';
-      intro = `Ecco il link diretto per attivare o rinnovare <strong>30 giorni completi</strong> di Socrate per <strong>${escapeHtml(
-        family.name
-      )}</strong> a <strong>9,90 €</strong> (chat, verifiche, Riassunti PDF, Mappe Mentali e Infografiche senza limiti).`;
+      subject = `🦉 Attiva o rinnova ${targetStudent?.name || 'Socrate'} (9,90 € / 30 giorni — nessun rinnovo automatico)`;
+      heading = 'Attiva 30 giorni completi su Socrate';
+      intro = `Ecco il link diretto per attivare o rinnovare <strong>30 giorni completi</strong> per ${targetDisplay} a <strong>9,90 €</strong> (chat, verifiche, Riassunti PDF, Mappe Mentali e Infografiche senza limiti).`;
       break;
   }
 
@@ -181,8 +191,8 @@ export async function sendPaymentReminderEmail(
         </div>
 
         <p style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;color:#475569;">
-          💡 <strong>Nota per PayPal:</strong> se puoi, indica nelle note del pagamento <strong>Socrate - ${escapeHtml(
-            family.name
+          💡 <strong>Nota per PayPal:</strong> se puoi, indica nelle note del pagamento <strong>${escapeHtml(
+            noteReference
           )}</strong>. Appena ricevo la notifica da PayPal attivo subito i 30 giorni e ti mando conferma via email!
         </p>
 
@@ -206,7 +216,8 @@ export async function sendPaymentReminderEmail(
 }
 
 export async function sendPaymentClickNotificationToAdmin(
-  family: FamilyRecord
+  family: FamilyRecord,
+  studentLabel?: string
 ): Promise<{ sent: boolean; error?: string }> {
   const adminEmail = process.env.WAITLIST_NOTIFY_EMAIL?.trim() || 'info@socratetutor.it';
   const nowStr = new Date().toLocaleString('it-IT', { timeZone: 'Europe/Rome' });
@@ -216,30 +227,31 @@ export async function sendPaymentClickNotificationToAdmin(
     <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;">
       <h2 style="margin:0 0 10px;font-size:18px;color:#0369a1;">💳 Un genitore ha appena cliccato il link PayPal!</h2>
       <p style="margin:0 0 12px;font-size:14px;color:#334155;">
-        La seguente famiglia ha appena aperto il tuo link di pagamento PayPal per attivare o rinnovare 30 giorni di Socrate (9,90 €):
+        La seguente famiglia ha appena aperto il tuo link di pagamento PayPal (9,90 € / 30 gg):
       </p>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:13px;line-height:1.7;">
         <div><strong>Famiglia:</strong> ${escapeHtml(family.name)}</div>
+        ${studentLabel ? `<div><strong>Profilo studente:</strong> ${escapeHtml(studentLabel)}</div>` : ''}
         <div><strong>Email:</strong> ${escapeHtml(family.email || 'Non indicata')}</div>
-        <div><strong>Piano attuale:</strong> ${escapeHtml(family.plan)}</div>
         <div><strong>Orario clic:</strong> ${escapeHtml(nowStr)}</div>
       </div>
       <p style="margin:14px 0 0;font-size:13px;color:#475569;">
-        Appena ricevi la conferma di accredito da PayPal, entra nel <a href="https://www.socratetutor.it/app" style="color:#0284c7;font-weight:700;">Pannello Admin</a> e clicca <strong>✅ Attiva +30 gg</strong>!
+        Appena ricevi la conferma di accredito da PayPal, entra nel <a href="https://www.socratetutor.it/app" style="color:#0284c7;font-weight:700;">Pannello Admin</a> e clicca <strong>✅ +30 gg</strong> sul profilo corrispondente!
       </p>
     </div>
   </div>`;
 
   return sendResendEmail({
     to: [adminEmail],
-    subject: `💳 PayPal cliccato da: ${family.name} (${family.email || family.id})`,
+    subject: `💳 PayPal cliccato da: ${family.name}${studentLabel ? ` → ${studentLabel}` : ''}`,
     html,
   });
 }
 
 export async function sendRenewalConfirmedEmail(
   family: FamilyRecord,
-  newExpiresAt: string
+  newExpiresAt: string,
+  studentName?: string
 ): Promise<{ sent: boolean; error?: string }> {
   if (!family.email) return { sent: false };
   const expiresLabel = new Date(newExpiresAt).toLocaleDateString('it-IT', {
@@ -247,6 +259,9 @@ export async function sendRenewalConfirmedEmail(
     month: 'long',
     year: 'numeric',
   });
+  const targetText = studentName
+    ? `il profilo di <strong>${escapeHtml(studentName)}</strong> (${escapeHtml(family.name)})`
+    : `<strong>${escapeHtml(family.name)}</strong>`;
 
   const html = `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:580px;margin:0 auto;padding:20px;color:#0f172a;">
@@ -255,9 +270,7 @@ export async function sendRenewalConfirmedEmail(
         <h1 style="margin:0;font-size:20px;font-weight:800;">✅ Socrate attivato per 30 giorni!</h1>
       </div>
       <div style="padding:24px 26px;font-size:14px;line-height:1.65;color:#334155;">
-        <p style="margin-top:0;">Ciao! Ho ricevuto il pagamento e ho attivato il piano completo per <strong>${escapeHtml(
-          family.name
-        )}</strong>.</p>
+        <p style="margin-top:0;">Ciao! Ho ricevuto il pagamento e ho attivato il piano completo per ${targetText}.</p>
         <p>
           Tutte le funzioni (chat socratica, verifiche simulate, Riassunti PDF, Mappe Mentali e Infografiche senza limiti) sono attive fino al <strong>${expiresLabel}</strong>.
         </p>
@@ -279,7 +292,7 @@ export async function sendRenewalConfirmedEmail(
 
   return sendResendEmail({
     to: [family.email],
-    subject: '✅ Socrate attivato! 30 giorni di accesso completo sbloccati',
+    subject: `✅ Socrate attivato per ${studentName || family.name}! 30 giorni completi sbloccati`,
     html,
   });
 }

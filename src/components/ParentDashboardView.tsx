@@ -634,67 +634,6 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 {/* TAB 1: STATS OVERVIEW */}
                 {activeTab === 'stats' && (
                   <div className="space-y-6 animate-in fade-in duration-150">
-                    {/* Banner Piano Prova / Rinnovo (solo per famiglie in prova o con scadenza mensile) */}
-                    {familyPlan &&
-                      familyPlan.plan !== 'founder' &&
-                      (familyPlan.plan === 'trial' || Boolean(familyPlan.expiresAt)) && (
-                      <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-sky-50 via-indigo-50/80 to-white dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900 border border-sky-200 dark:border-sky-800/70 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div className="space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                              {familyPlan.plan === 'trial' ? '⏳ Prova Gratuita (7 giorni)' : '✅ Piano Completo (30 giorni)'}
-                            </span>
-                            {daysLeft !== null && (
-                              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                                {daysLeft === 0
-                                  ? 'Scade oggi'
-                                  : daysLeft === 1
-                                  ? 'Manca 1 giorno'
-                                  : `Mancano ${daysLeft} giorni`}
-                              </span>
-                            )}
-                            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                              • Nessun rinnovo automatico
-                            </span>
-                          </div>
-                          {familyPlan.plan === 'trial' ? (
-                            <p className="text-xs text-slate-600 dark:text-slate-300">
-                              Materiali usati in prova:{' '}
-                              <strong>{familyPlan.usage?.summaries || 0}/{familyPlan.trialLimits?.summary || 5} Riassunti</strong> ·{' '}
-                              <strong>{familyPlan.usage?.mindMaps || 0}/{familyPlan.trialLimits?.mindmap || 5} Mappe Mentali</strong> ·{' '}
-                              <strong>{familyPlan.usage?.infographics || 0}/{familyPlan.trialLimits?.infographic || 5} Infografiche</strong>.
-                              Vuoi sbloccare tutto senza limiti già da ora?
-                            </p>
-                          ) : (
-                            <p className="text-xs text-slate-600 dark:text-slate-300">
-                              Accesso completo attivo fino al{' '}
-                              <strong>
-                                {familyPlan.expiresAt
-                                  ? new Date(familyPlan.expiresAt).toLocaleDateString('it-IT')
-                                  : '—'}
-                              </strong>
-                              . Alla scadenza non verrà addebitato nulla in automatico: potrai decidere liberamente se rinnovare.
-                            </p>
-                          )}
-                        </div>
-                        {familyPlan.paypalUrl && (
-                          <a
-                            href={familyPlan.paypalUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all whitespace-nowrap shrink-0"
-                          >
-                            <span>
-                              {familyPlan.plan === 'trial'
-                                ? 'Sblocca 30 giorni con PayPal (9,90 €)'
-                                : 'Rinnova +30 giorni con PayPal (9,90 €)'}
-                            </span>
-                            <ChevronRight className="w-4 h-4" />
-                          </a>
-                        )}
-                      </div>
-                    )}
-
                     {/* Statistiche Live a 7 KPI (inclusa Media Verifiche) */}
                     <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -784,62 +723,129 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                       </div>
                     </div>
 
-                    {/* Breakdown dinamico per ogni figlio */}
-                    {selectedStudentFilter === 'all' && familyStudents.length > 0 && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {familyStudents.map((stu) => {
-                          const stuQuizzes = quizzes.filter((q) => q.studentId === stu.id);
-                          const stuAvg =
-                            stuQuizzes.length > 0
-                              ? (
-                                  stuQuizzes.reduce((acc, q) => acc + (q.grade || 0), 0) /
-                                  stuQuizzes.length
-                                ).toFixed(1)
-                              : '-';
-                          const stuStats = analytics?.byStudent?.[stu.id];
-                          return (
-                            <div
-                              key={stu.id}
-                              className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3"
-                            >
-                              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-2xl">{stu.avatar || '🎓'}</span>
-                                  <div>
-                                    <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                                      {stu.name}
-                                    </h3>
-                                    <p className="text-[11px] text-slate-400">{stu.grade}</p>
+                    {/* Breakdown dinamico + Stato abbonamento indipendente per ogni figlio */}
+                    {familyStudents.length > 0 && (
+                      <div className={`grid grid-cols-1 ${selectedStudentFilter === 'all' && familyStudents.length > 1 ? 'md:grid-cols-2' : ''} gap-4`}>
+                        {familyStudents
+                          .filter((stu) => selectedStudentFilter === 'all' || stu.id === selectedStudentFilter)
+                          .map((stu) => {
+                            const stuQuizzes = quizzes.filter((q) => q.studentId === stu.id);
+                            const stuAvg =
+                              stuQuizzes.length > 0
+                                ? (
+                                    stuQuizzes.reduce((acc, q) => acc + (q.grade || 0), 0) /
+                                    stuQuizzes.length
+                                  ).toFixed(1)
+                                : '-';
+                            const stuStats = analytics?.byStudent?.[stu.id];
+                            const stuSub = analytics?.studentSubscriptions?.[stu.id];
+                            const isUnlimited = stuSub && (stuSub.plan === 'founder' || (stuSub.plan === 'active' && !stuSub.expiresAt));
+                            const isTrial = stuSub?.plan === 'trial';
+                            const isExpired = Boolean(stuSub?.isExpired);
+                            const expDateStr = stuSub?.expiresAt
+                              ? new Date(stuSub.expiresAt).toLocaleDateString('it-IT')
+                              : null;
+
+                            return (
+                              <div
+                                key={stu.id}
+                                className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3.5"
+                              >
+                                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-2xl">{stu.avatar || '🎓'}</span>
+                                    <div>
+                                      <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                                        {stu.name}
+                                      </h3>
+                                      <p className="text-[11px] text-slate-400">{stu.grade}</p>
+                                    </div>
+                                  </div>
+                                  <span className="px-2.5 py-1 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">
+                                    Media {stuAvg}/10
+                                  </span>
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-2 text-center">
+                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                    <span className="text-[10px] text-slate-400 font-medium block">Test</span>
+                                    <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+                                      {stuQuizzes.length}
+                                    </span>
+                                  </div>
+                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                    <span className="text-[10px] text-slate-400 font-medium block">Sessioni</span>
+                                    <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+                                      {stuStats?.totalSessions || 0}
+                                    </span>
+                                  </div>
+                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                    <span className="text-[10px] text-slate-400 font-medium block">Messaggi</span>
+                                    <span className="text-base font-bold text-slate-800 dark:text-slate-100">
+                                      {stuStats?.totalMessages || 0}
+                                    </span>
                                   </div>
                                 </div>
-                                <span className="px-2.5 py-1 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">
-                                  Media {stuAvg}/10
-                                </span>
-                              </div>
 
-                              <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                                  <span className="text-[10px] text-slate-400 font-medium block">Test</span>
-                                  <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                    {stuQuizzes.length}
-                                  </span>
-                                </div>
-                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                                  <span className="text-[10px] text-slate-400 font-medium block">Sessioni</span>
-                                  <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                    {stuStats?.totalSessions || 0}
-                                  </span>
-                                </div>
-                                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                                  <span className="text-[10px] text-slate-400 font-medium block">Messaggi</span>
-                                  <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                    {stuStats?.totalMessages || 0}
-                                  </span>
-                                </div>
+                                {/* Stato Abbonamento & Rinnovo PayPal per singolo figlio */}
+                                {stuSub && (
+                                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                      {isUnlimited ? (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 font-bold text-[11px]">
+                                          ♾️ Accesso Founder • Illimitato
+                                        </span>
+                                      ) : isExpired ? (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 font-bold text-[11px]">
+                                          ⏸️ {isTrial ? 'Prova terminata' : 'Abbonamento scaduto'} {expDateStr ? `(${expDateStr})` : ''}
+                                        </span>
+                                      ) : isTrial ? (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 font-bold text-[11px]">
+                                          ⏳ Prova 7 giorni • {stuSub.daysLeft === 1 ? '1 giorno rimasto' : `${stuSub.daysLeft ?? 0} giorni rimasti`}
+                                        </span>
+                                      ) : (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-bold text-[11px]">
+                                          ✅ Attivo fino al {expDateStr} ({stuSub.daysLeft ?? 0} gg)
+                                        </span>
+                                      )}
+
+                                      {!isUnlimited && (
+                                        <span className="text-[10px] font-semibold text-slate-400">
+                                          Nessun rinnovo automatico
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {isTrial && !isUnlimited && (
+                                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                        Usati in prova: <strong>{stuSub.usage?.summaries || 0}/5 Riassunti</strong> ·{' '}
+                                        <strong>{stuSub.usage?.mindMaps || 0}/5 Mappe</strong> ·{' '}
+                                        <strong>{stuSub.usage?.infographics || 0}/5 Infografiche</strong>
+                                      </p>
+                                    )}
+
+                                    {!isUnlimited && stuSub.paypalUrl && (
+                                      <a
+                                        href={stuSub.paypalUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-xs transition-all"
+                                      >
+                                        <span>
+                                          {isExpired
+                                            ? `Riattiva ${stu.name} (+30 gg • 9,90 € PayPal)`
+                                            : isTrial
+                                            ? `Sblocca ${stu.name} senza limiti (30 gg • 9,90 € PayPal)`
+                                            : `Rinnova ${stu.name} (+30 gg • 9,90 € PayPal)`}
+                                        </span>
+                                        <ChevronRight className="w-3.5 h-3.5" />
+                                      </a>
+                                    )}
+                                  </div>
+                                )}
                               </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
                       </div>
                     )}
 
@@ -1275,16 +1281,27 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
 
             <div className="p-5 space-y-4">
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Ogni studente ha le sue stanze, materie, verifiche e statistiche dedicate (<strong>9,90 €/mese</strong> aggiuntivi, <strong>nessun rinnovo automatico</strong>). Invia i dati qui sotto e Luca attiverà subito il nuovo profilo!
+                Ogni figlio ha le sue stanze, materie, verifiche e scadenza indipendente. <strong>La prova gratuita di 7 giorni vale solo per il primo figlio</strong>: per un profilo aggiuntivo invia i dati qui sotto e completa il pagamento di <strong>9,90 € per 30 giorni</strong> (<strong>nessun rinnovo automatico</strong>).
               </p>
 
               {childReqResult?.ok ? (
-                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm space-y-2">
+                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm space-y-3">
                   <div className="font-extrabold flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Richiesta inviata!</span>
+                    <span>Richiesta inviata a Luca!</span>
                   </div>
                   <p>{childReqResult.text}</p>
+                  {familyPlan?.newChildPaypalUrl && (
+                    <a
+                      href={familyPlan.newChildPaypalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all"
+                    >
+                      <span>Procedi su PayPal (9,90 € / 30 gg)</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </a>
+                  )}
                 </div>
               ) : (
                 <form onSubmit={handleRequestNewChild} className="space-y-3">

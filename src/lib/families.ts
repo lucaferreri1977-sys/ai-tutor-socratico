@@ -214,6 +214,10 @@ export function sanitizeFamilyForAdmin(family: FamilyRecord) {
       highSchoolTrack: s.highSchoolTrack,
       gradeLabel: s.gradeLabel,
       subjects: s.subjects,
+      plan: s.plan || family.plan,
+      status: s.status || family.status,
+      expiresAt: s.expiresAt !== undefined ? s.expiresAt : family.expiresAt || null,
+      lastPaymentClickAt: s.lastPaymentClickAt || null,
     })),
   };
 }

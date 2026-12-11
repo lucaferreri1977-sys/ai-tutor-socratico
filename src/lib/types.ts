@@ -65,6 +65,30 @@ export interface FamilyStudentRecord {
   highSchoolTrack?: HighSchoolTrackId;
   gradeLabel: string;
   subjects: SubjectId[];
+  // Abbonamento indipendente per singolo figlio (fallback sui campi famiglia per retrocompatibilità)
+  plan?: 'trial' | 'active' | 'founder';
+  status?: 'active' | 'suspended';
+  expiresAt?: string | null;
+  lastPaymentClickAt?: string | null;
+  trialReminderSentAt?: string | null;
+  trialExpiredEmailSentAt?: string | null;
+  renewalReminderSentAt?: string | null;
+  renewalExpiredEmailSentAt?: string | null;
+}
+
+export function resolveStudentSubscription(
+  family: Pick<FamilyRecord, 'plan' | 'status' | 'expiresAt'>,
+  student: Pick<FamilyStudentRecord, 'plan' | 'status' | 'expiresAt'>
+): {
+  plan: 'trial' | 'active' | 'founder';
+  status: 'active' | 'suspended';
+  expiresAt: string | null;
+} {
+  const plan = student.plan || family.plan || 'trial';
+  const status = student.status || family.status || 'active';
+  const expiresAt =
+    student.expiresAt !== undefined ? student.expiresAt : family.expiresAt || null;
+  return { plan, status, expiresAt };
 }
 
 export interface FamilyRecord {

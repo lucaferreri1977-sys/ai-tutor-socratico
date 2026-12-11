@@ -72,6 +72,10 @@ interface AdminFamilySummary {
     highSchoolTrack?: HighSchoolTrackId;
     gradeLabel: string;
     subjects: string[];
+    plan?: 'trial' | 'active' | 'founder';
+    status?: 'active' | 'suspended';
+    expiresAt?: string | null;
+    lastPaymentClickAt?: string | null;
   }>;
 }
 
@@ -489,7 +493,8 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
   const handleBillingAction = async (
     familyId: string,
     action: 'send_paypal_invite' | 'renew_30_days',
-    confirmMessage?: string
+    confirmMessage?: string,
+    studentId?: string
   ) => {
     if (confirmMessage && !window.confirm(confirmMessage)) return;
     setFeedbackBanner(null);
@@ -500,7 +505,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
           'Content-Type': 'application/json',
           'x-user-auth': currentUser.token,
         },
-        body: JSON.stringify({ action, sendConfirmationEmail: true }),
+        body: JSON.stringify({ action, studentId, sendConfirmationEmail: true }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -902,37 +907,104 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                             Figli ({fam.students.length})
                           </p>
                           <div className="space-y-1.5">
-                            {fam.students.map((s) => (
-                              <div
-                                key={s.id}
-                                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs space-y-1"
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="font-semibold">
-                                    {s.avatar} {s.name}{' '}
-                                    <span className="text-[11px] font-normal text-slate-500">
-                                      ({s.schoolLevel === 'superiore' ? 'Superiore' : 'Media'} · {s.gradeLabel})
-                                    </span>
-                                  </span>
-                                  <code className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">
-                                    @{s.username}
-                                  </code>
-                                </div>
-                                <div className="flex flex-wrap gap-1">
-                                  {(s.subjects || []).map((subjId) => {
-                                    const meta = getSubjectMeta(subjId);
-                                    return (
-                                      <span
-                                        key={subjId}
-                                        className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px]"
-                                      >
-                                        {meta.emoji} {meta.name}
+                            {fam.students.map((s) => {
+                              const stuExp = s.expiresAt !== undefined ? s.expiresAt : fam.expiresAt;
+                              const stuPlan = s.plan || fam.plan;
+                              const stuExpired = stuExp ? new Date(stuExp).getTime() < Date.now() : false;
+                              return (
+                                <div
+                                  key={s.id}
+                                  className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs space-y-2"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="font-semibold">
+                                      {s.avatar} {s.name}{' '}
+                                      <span className="text-[11px] font-normal text-slate-500">
+                                        ({s.schoolLevel === 'superiore' ? 'Superiore' : 'Media'} · {s.gradeLabel})
                                       </span>
-                                    );
-                                  })}
+                                    </span>
+                                    <code className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">
+                                      @{s.username}
+                                    </code>
+                                  </div>
+
+                                  {!fam.isBuiltIn && (
+                                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/60">
+                                      <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                        <span
+                                          className={`px-2 py-0.5 rounded-full font-bold ${
+                                            stuExpired
+                                              ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                              : stuPlan === 'trial'
+                                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                          }`}
+                                        >
+                                          {stuExpired
+                                            ? 'Scaduto'
+                                            : stuPlan === 'trial'
+                                            ? 'Prova 7 gg'
+                                            : 'Attivo'}
+                                          {stuExp ? ` · ${new Date(stuExp).toLocaleDateString('it-IT')}` : ''}
+                                        </span>
+                                        {s.lastPaymentClickAt && (
+                                          <span className="px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                            💳 Clic PayPal
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      <div className="flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleBillingAction(
+                                              fam.id,
+                                              'renew_30_days',
+                                              `Attivare/rinnovare +30 giorni per ${s.name} (${fam.name}) con email di conferma?`,
+                                              s.id
+                                            )
+                                          }
+                                          className="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer"
+                                        >
+                                          ✅ +30 gg
+                                        </button>
+                                        {fam.email && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              handleBillingAction(
+                                                fam.id,
+                                                'send_paypal_invite',
+                                                `Inviare link PayPal per ${s.name} a ${fam.email}?`,
+                                                s.id
+                                              )
+                                            }
+                                            className="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 text-[10px] font-bold cursor-pointer"
+                                          >
+                                            📧 PayPal
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  <div className="flex flex-wrap gap-1">
+                                    {(s.subjects || []).map((subjId) => {
+                                      const meta = getSubjectMeta(subjId);
+                                      return (
+                                        <span
+                                          key={subjId}
+                                          className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px]"
+                                        >
+                                          {meta.emoji} {meta.name}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         </div>
                       </div>

@@ -1,6 +1,6 @@
 import { getFirestoreDb, TUTOR_SESSIONS_COLLECTION } from './firebase-admin';
 import { getFamilyById } from './families';
-import { DEFAULT_FAMILY_ID } from './types';
+import { DEFAULT_FAMILY_ID, resolveStudentSubscription } from './types';
 
 export type StudyDocKind = 'summary' | 'mindmap' | 'infographic';
 
@@ -88,15 +88,18 @@ export function countSessionDocs(messages: unknown[]): FamilyDocUsage {
   return { summaries, mindMaps, infographics };
 }
 
-export async function getFamilyDocUsage(familyId: string): Promise<FamilyDocUsage> {
+export async function getStudentDocUsage(
+  familyId: string,
+  studentId?: string
+): Promise<FamilyDocUsage> {
   const db = getFirestoreDb();
   const snap =
     familyId === DEFAULT_FAMILY_ID
-      ? await db.collection(TUTOR_SESSIONS_COLLECTION).select('familyId', 'messages').get()
+      ? await db.collection(TUTOR_SESSIONS_COLLECTION).select('familyId', 'studentId', 'messages').get()
       : await db
           .collection(TUTOR_SESSIONS_COLLECTION)
           .where('familyId', '==', familyId)
-          .select('messages')
+          .select('studentId', 'messages')
           .get();
 
   let summaries = 0;
@@ -106,6 +109,9 @@ export async function getFamilyDocUsage(familyId: string): Promise<FamilyDocUsag
   snap.docs.forEach((doc) => {
     const data = doc.data();
     if (familyId === DEFAULT_FAMILY_ID && data.familyId && data.familyId !== DEFAULT_FAMILY_ID) {
+      return;
+    }
+    if (studentId && data.studentId !== studentId) {
       return;
     }
     const counts = countSessionDocs(data.messages);
@@ -119,7 +125,8 @@ export async function getFamilyDocUsage(familyId: string): Promise<FamilyDocUsag
 
 export async function checkFamilyTrialDocLimit(
   familyId: string,
-  requestedType: StudyDocKind
+  requestedType: StudyDocKind,
+  studentId?: string
 ): Promise<{
   allowed: boolean;
   used?: number;
@@ -131,11 +138,22 @@ export async function checkFamilyTrialDocLimit(
   }
 
   const family = await getFamilyById(familyId);
-  if (!family || family.plan !== 'trial') {
+  if (!family) {
     return { allowed: true };
   }
 
-  const usage = await getFamilyDocUsage(familyId);
+  const student = studentId
+    ? (family.students || []).find((s) => s.id === studentId)
+    : undefined;
+  const effectivePlan = student
+    ? resolveStudentSubscription(family, student).plan
+    : family.plan;
+
+  if (effectivePlan !== 'trial') {
+    return { allowed: true };
+  }
+
+  const usage = await getStudentDocUsage(familyId, student?.id);
   const limit = TRIAL_DOC_LIMITS[requestedType];
   const used =
     requestedType === 'summary'

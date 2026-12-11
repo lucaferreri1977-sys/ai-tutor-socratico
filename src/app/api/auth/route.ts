@@ -1,6 +1,7 @@
 import {
   buildStudentProfileFromRecord,
   MIDDLE_SCHOOL_DEFAULT_SUBJECTS,
+  resolveStudentSubscription,
 } from '@/lib/types';
 import { signAuthToken, verifyPassword } from '@/lib/auth-token';
 import { registerActiveSession } from '@/lib/active-session';
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Controllo stato famiglia (sospesa o prova scaduta)
+    // Controllo sospensione manuale della famiglia (il profilo genitore NON scade mai per expiresAt!)
     if (family.status === 'suspended') {
       return new Response(
         JSON.stringify({
@@ -103,20 +104,6 @@ export async function POST(req: Request) {
         }),
         { status: 403, headers: { 'Content-Type': 'application/json' } }
       );
-    }
-
-    if (family.expiresAt) {
-      const expTime = new Date(family.expiresAt).getTime();
-      if (!Number.isNaN(expTime) && Date.now() > expTime) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error:
-              'Il periodo di prova gratuita di 7 giorni è terminato. Scrivici a info@socratetutor.it per continuare a usare Socrate!',
-          }),
-          { status: 403, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
     }
 
     if (found.type === 'parent' && found.parent) {
@@ -133,7 +120,8 @@ export async function POST(req: Request) {
         username: found.parent.username,
         name: found.parent.name,
         avatar: '👨‍👩‍👦',
-        expiresAt: family.expiresAt || null,
+        // Il profilo Genitore non scade mai: può sempre consultare lo storico e rinnovare i figli
+        expiresAt: null,
         sid,
       });
 
@@ -149,7 +137,7 @@ export async function POST(req: Request) {
             name: found.parent.name,
             avatar: '👨‍👩‍👦',
             students: (family.students || []).map(buildStudentProfileFromRecord),
-            expiresAt: family.expiresAt || null,
+            expiresAt: null,
             token,
           },
         }),
@@ -159,6 +147,33 @@ export async function POST(req: Request) {
 
     if (found.type === 'student' && found.student) {
       const s = found.student;
+      const studentSub = resolveStudentSubscription(family, s);
+      if (studentSub.status === 'suspended') {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error:
+              'Questo profilo studente è momentaneamente sospeso. Chiedi al genitore di verificare dall’Area Genitori.',
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (studentSub.expiresAt) {
+        const expTime = new Date(studentSub.expiresAt).getTime();
+        if (!Number.isNaN(expTime) && Date.now() > expTime) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error:
+                studentSub.plan === 'trial'
+                  ? 'La prova gratuita di 7 giorni è terminata! Chiedi al genitore di accedere all’Area Genitori per attivare 30 giorni completi.'
+                  : 'I 30 giorni di accesso sono terminati (nessun rinnovo automatico). Chiedi al genitore di accedere all’Area Genitori per rinnovare!',
+            }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+      }
+
       const sid = await registerActiveSession({
         familyId: family.id,
         userId: s.id,
@@ -175,7 +190,7 @@ export async function POST(req: Request) {
         studentId: s.id,
         schoolLevel: s.schoolLevel || 'media',
         gradeLabel: s.gradeLabel,
-        expiresAt: family.expiresAt || null,
+        expiresAt: studentSub.expiresAt || null,
         sid,
       });
 

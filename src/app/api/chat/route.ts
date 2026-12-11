@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     const lastUserMessage = [...(messages || [])].reverse().find((m) => m.role === 'user');
     const requestedDocType = lastUserMessage ? detectRequestedDocType(lastUserMessage.content) : null;
     if (requestedDocType && user.familyId) {
-      const limitCheck = await checkFamilyTrialDocLimit(user.familyId, requestedDocType);
+      const limitCheck = await checkFamilyTrialDocLimit(user.familyId, requestedDocType, user.userId);
       if (!limitCheck.allowed) {
         return new Response(
           JSON.stringify({
