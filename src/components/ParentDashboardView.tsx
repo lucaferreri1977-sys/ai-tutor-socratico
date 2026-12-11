@@ -28,6 +28,9 @@ import {
   Sparkles,
   TrendingUp,
   Clock,
+  UserPlus,
+  X,
+  Loader2,
 } from 'lucide-react';
 import { MathMarkdown } from './MathMarkdown';
 import { SocrateLogo } from './SocrateLogo';
@@ -53,6 +56,15 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
   const [customSubjectInputs, setCustomSubjectInputs] = useState<Record<string, string>>({});
   const [savingStudentId, setSavingStudentId] = useState<string | null>(null);
   const [subjectNotice, setSubjectNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Stato modale richiesta nuovo figlio
+  const [showAddChildModal, setShowAddChildModal] = useState(false);
+  const [newChildName, setNewChildName] = useState('');
+  const [newChildSchool, setNewChildSchool] = useState<'Scuola Media' | 'Scuola Superiore'>('Scuola Media');
+  const [newChildGrade, setNewChildGrade] = useState('');
+  const [newChildNotes, setNewChildNotes] = useState('');
+  const [sendingChildReq, setSendingChildReq] = useState(false);
+  const [childReqResult, setChildReqResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   // Fetch parent analytics and quizzes on mount
   useEffect(() => {
@@ -221,6 +233,59 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
   const daysLeft = familyPlan?.expiresAt
     ? Math.max(0, Math.ceil((new Date(familyPlan.expiresAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000)))
     : null;
+
+  const handleRequestNewChild = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newChildName.trim() || sendingChildReq) return;
+    setSendingChildReq(true);
+    setChildReqResult(null);
+
+    const parentEmail = familyPlan?.familyEmail || 'info@socratetutor.it';
+    const famName = familyPlan?.familyName || currentUser.name || 'Famiglia';
+    const summaryText = [
+      `Richiesta attivazione nuovo profilo studente dall'Area Genitori:`,
+      `- Famiglia: ${famName}`,
+      `- Nome nuovo figlio: ${newChildName.trim()}`,
+      `- Percorso: ${newChildSchool}${newChildGrade.trim() ? ` (${newChildGrade.trim()})` : ''}`,
+      newChildNotes.trim() ? `- Note: ${newChildNotes.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: famName,
+          email: parentEmail,
+          message: summaryText,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setChildReqResult({
+          ok: true,
+          text: `Richiesta inviata! Luca attiverà il profilo di ${newChildName.trim()} e ti manderà subito le credenziali via email.`,
+        });
+        setNewChildName('');
+        setNewChildGrade('');
+        setNewChildNotes('');
+      } else {
+        setChildReqResult({
+          ok: false,
+          text: data.error || 'Errore durante l’invio. Scrivici a info@socratetutor.it.',
+        });
+      }
+    } catch {
+      setChildReqResult({
+        ok: false,
+        text: 'Errore di rete. Scrivici direttamente a info@socratetutor.it.',
+      });
+    } finally {
+      setSendingChildReq(false);
+    }
+  };
 
   // Aggregate subject stats
   const subjectFrequency: Record<string, number> = {};
@@ -486,6 +551,18 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                     {stu.avatar || '🎓'} {stu.name}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChildReqResult(null);
+                    setShowAddChildModal(true);
+                  }}
+                  className="ml-1 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/70 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/70 transition-colors cursor-pointer whitespace-nowrap"
+                  title="Richiedi l'aggiunta di un altro figlio"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>Aggiungi figlio</span>
+                </button>
               </div>
 
               {/* Navigation Tabs */}
@@ -1179,6 +1256,137 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
           </>
         )}
       </main>
+      {/* MODALE RICHIESTA NUOVO FIGLIO */}
+      {showAddChildModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowAddChildModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <UserPlus className="w-5 h-5" />
+                <h3 className="font-extrabold text-sm sm:text-base">Aggiungi un altro figlio</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddChildModal(false)}
+                aria-label="Chiudi"
+                className="p-1 rounded-xl hover:bg-white/15 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Ogni studente ha le sue stanze, materie, verifiche e statistiche dedicate (<strong>9,90 €/mese</strong> aggiuntivi, <strong>nessun rinnovo automatico</strong>). Invia i dati qui sotto e Luca attiverà subito il nuovo profilo!
+              </p>
+
+              {childReqResult?.ok ? (
+                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm space-y-2">
+                  <div className="font-extrabold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Richiesta inviata!</span>
+                  </div>
+                  <p>{childReqResult.text}</p>
+                </div>
+              ) : (
+                <form onSubmit={handleRequestNewChild} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Nome del figlio *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newChildName}
+                      onChange={(e) => setNewChildName(e.target.value)}
+                      placeholder="Es. Sofia"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setNewChildSchool('Scuola Media')}
+                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                        newChildSchool === 'Scuola Media'
+                          ? 'bg-sky-600 text-white border-sky-600'
+                          : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      Scuola Media
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewChildSchool('Scuola Superiore')}
+                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                        newChildSchool === 'Scuola Superiore'
+                          ? 'bg-sky-600 text-white border-sky-600'
+                          : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      Scuola Superiore
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Classe / indirizzo (opzionale)
+                    </label>
+                    <input
+                      type="text"
+                      value={newChildGrade}
+                      onChange={(e) => setNewChildGrade(e.target.value)}
+                      placeholder="Es. 1ª Media oppure 2ª Liceo Scientifico"
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Note (opzionale)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={newChildNotes}
+                      onChange={(e) => setNewChildNotes(e.target.value)}
+                      placeholder="Es. seconda lingua straniera o richieste particolari..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"
+                    />
+                  </div>
+
+                  {childReqResult && !childReqResult.ok && (
+                    <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">
+                      {childReqResult.text}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={sendingChildReq || !newChildName.trim()}
+                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  >
+                    {sendingChildReq ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Invio richiesta...</span>
+                      </>
+                    ) : (
+                      <span>Invia richiesta di attivazione</span>
+                    )}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

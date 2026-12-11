@@ -145,6 +145,8 @@ export async function GET(req: Request) {
       byStudent,
       familyPlan: family
         ? {
+            familyName: family.name,
+            familyEmail: family.email || '',
             plan: family.plan,
             status: family.status,
             expiresAt: family.expiresAt,
