@@ -1,6 +1,8 @@
 import { getFirestoreDb, TUTOR_SESSIONS_COLLECTION } from '@/lib/firebase-admin';
 import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
-import { getFamilyStudentsForDisplay } from '@/lib/families';
+import { getFamilyById, getFamilyStudentsForDisplay } from '@/lib/families';
+import { countSessionDocs, TRIAL_DOC_LIMITS } from '@/lib/trial-limits';
+import { buildPayPalTrackedUrl } from '@/lib/billing-email';
 import { DEFAULT_FAMILY_ID } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -26,7 +28,8 @@ export async function GET(req: Request) {
     const targetFamilyId = user.isAdmin ? DEFAULT_FAMILY_ID : user.familyId;
     const db = getFirestoreDb();
 
-    const [students, snapshot] = await Promise.all([
+    const [family, students, snapshot] = await Promise.all([
+      getFamilyById(targetFamilyId),
       getFamilyStudentsForDisplay(targetFamilyId),
       targetFamilyId === DEFAULT_FAMILY_ID
         ? db.collection(TUTOR_SESSIONS_COLLECTION).get()
@@ -43,6 +46,9 @@ export async function GET(req: Request) {
         schoolLevel: string;
         totalSessions: number;
         totalMessages: number;
+        totalSummaries: number;
+        totalInfographics: number;
+        totalMindMaps: number;
         subjects: Record<string, number>;
       }
     > = {};
@@ -56,9 +62,16 @@ export async function GET(req: Request) {
         schoolLevel: s.schoolLevel,
         totalSessions: 0,
         totalMessages: 0,
+        totalSummaries: 0,
+        totalInfographics: 0,
+        totalMindMaps: 0,
         subjects: {},
       };
     }
+
+    let familySummaries = 0;
+    let familyInfographics = 0;
+    let familyMindMaps = 0;
 
     const allSessions: Array<{
       id: string;
@@ -89,13 +102,25 @@ export async function GET(req: Request) {
           schoolLevel: 'media',
           totalSessions: 0,
           totalMessages: 0,
+          totalSummaries: 0,
+          totalInfographics: 0,
+          totalMindMaps: 0,
           subjects: {},
         };
       }
 
+      const docCounts = countSessionDocs(data.messages);
+
       byStudent[sid].totalSessions += 1;
       byStudent[sid].totalMessages += msgCount;
+      byStudent[sid].totalSummaries += docCounts.summaries;
+      byStudent[sid].totalInfographics += docCounts.infographics;
+      byStudent[sid].totalMindMaps += docCounts.mindMaps;
       byStudent[sid].subjects[subj] = (byStudent[sid].subjects[subj] || 0) + 1;
+
+      familySummaries += docCounts.summaries;
+      familyInfographics += docCounts.infographics;
+      familyMindMaps += docCounts.mindMaps;
 
       allSessions.push({
         id: doc.id,
@@ -118,6 +143,20 @@ export async function GET(req: Request) {
     const stats = {
       students,
       byStudent,
+      familyPlan: family
+        ? {
+            plan: family.plan,
+            status: family.status,
+            expiresAt: family.expiresAt,
+            paypalUrl: buildPayPalTrackedUrl(family.id),
+            trialLimits: TRIAL_DOC_LIMITS,
+            usage: {
+              summaries: familySummaries,
+              infographics: familyInfographics,
+              mindMaps: familyMindMaps,
+            },
+          }
+        : null,
       // Campi legacy per retrocompatibilità
       alessio: byStudent['alessio'] || { totalSessions: 0, totalMessages: 0, subjects: {} },
       mattia: byStudent['mattia'] || { totalSessions: 0, totalMessages: 0, subjects: {} },

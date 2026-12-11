@@ -120,6 +120,7 @@ export async function GET(req: NextRequest) {
 
     const enrichedFamilies = families.map((f) => ({
       ...sanitizeFamilyForAdmin(f),
+      lastPaymentClickAt: f.lastPaymentClickAt || null,
       isBuiltIn: f.id === 'default',
       sessionCount: sessionsByFamily[f.id] || 0,
       messageCount: messagesByFamily[f.id] || 0,

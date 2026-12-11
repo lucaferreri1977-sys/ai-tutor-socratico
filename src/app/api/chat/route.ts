@@ -4,6 +4,7 @@ import { buildSocraticSystemPrompt } from '@/lib/socratic-prompts';
 import { SubjectId } from '@/lib/types';
 import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { isValidGeminiFileUri, parseAttachment } from '@/lib/gemini-upload';
+import { detectRequestedDocType, checkFamilyTrialDocLimit } from '@/lib/trial-limits';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -38,6 +39,22 @@ export async function POST(req: Request) {
         }),
         { status: 401, headers: { 'Content-Type': 'application/json' } }
       );
+    }
+
+    // 1b. Controllo limiti prova gratuita (5 Riassunti, 5 Mappe Mentali, 5 Infografiche)
+    const lastUserMessage = [...(messages || [])].reverse().find((m) => m.role === 'user');
+    const requestedDocType = lastUserMessage ? detectRequestedDocType(lastUserMessage.content) : null;
+    if (requestedDocType && user.familyId) {
+      const limitCheck = await checkFamilyTrialDocLimit(user.familyId, requestedDocType);
+      if (!limitCheck.allowed) {
+        return new Response(
+          JSON.stringify({
+            error: limitCheck.message || 'Hai raggiunto il limite previsto nella prova gratuita di 7 giorni.',
+            code: 'TRIAL_DOC_LIMIT_REACHED',
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     // 2. Verifica Chiave API Gemini

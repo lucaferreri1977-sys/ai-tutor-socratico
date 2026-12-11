@@ -54,6 +54,7 @@ interface AdminFamilySummary {
   notes: string;
   createdAt: string;
   updatedAt: string;
+  lastPaymentClickAt?: string | null;
   isBuiltIn?: boolean;
   sessionCount: number;
   messageCount?: number;
@@ -485,6 +486,34 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
 
   const allCatalogSubjects = Object.values(SUBJECTS);
 
+  const handleBillingAction = async (
+    familyId: string,
+    action: 'send_paypal_invite' | 'renew_30_days',
+    confirmMessage?: string
+  ) => {
+    if (confirmMessage && !window.confirm(confirmMessage)) return;
+    setFeedbackBanner(null);
+    try {
+      const res = await fetch(`/api/admin/families/${familyId}/actions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-auth': currentUser.token,
+        },
+        body: JSON.stringify({ action, sendConfirmationEmail: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedbackBanner({ type: 'err', text: data.error || 'Errore durante l’operazione.' });
+        return;
+      }
+      setFeedbackBanner({ type: 'ok', text: data.message || 'Operazione completata.' });
+      await fetchAll();
+    } catch {
+      setFeedbackBanner({ type: 'err', text: 'Errore di rete durante l’operazione.' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* Header */}
@@ -733,6 +762,14 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                             <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusInfo.color}`}>
                               {statusInfo.label}
                             </span>
+                            {fam.lastPaymentClickAt && (
+                              <span
+                                className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300"
+                                title={`Cliccato il ${formatDateTime(fam.lastPaymentClickAt)}`}
+                              >
+                                💳 Ha cliccato PayPal
+                              </span>
+                            )}
                           </div>
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                             {fam.email && <span>📧 {fam.email}</span>}
@@ -748,16 +785,50 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
 
                         <div className="flex flex-wrap items-center gap-1.5">
                           {!fam.isBuiltIn && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleQuickPatch(fam.id, { extendDays: 7, status: 'active' }, `Prova estesa di +7 giorni per ${fam.name}`)
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 hover:bg-sky-100 text-xs font-bold cursor-pointer"
-                            >
-                              <Clock className="w-3.5 h-3.5" />
-                              <span>+7 gg</span>
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleBillingAction(
+                                    fam.id,
+                                    'renew_30_days',
+                                    `Confermi l'attivazione/rinnovo di +30 giorni (senza limiti) per ${fam.name} con email di conferma?`
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shadow-2xs"
+                                title="Attiva o rinnova +30 giorni (rimuove limiti prova e invia conferma)"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Attiva +30 gg</span>
+                              </button>
+                              {fam.email && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleBillingAction(
+                                      fam.id,
+                                      'send_paypal_invite',
+                                      `Inviare l'email con il link PayPal (9,90 € / 30 gg) a ${fam.email}?`
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs font-bold cursor-pointer"
+                                  title="Invia email con link PayPal tracciato"
+                                >
+                                  <Mail className="w-3.5 h-3.5" />
+                                  <span>Link PayPal</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleQuickPatch(fam.id, { extendDays: 7, status: 'active' }, `Prova estesa di +7 giorni per ${fam.name}`)
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 hover:bg-sky-100 text-xs font-bold cursor-pointer"
+                              >
+                                <Clock className="w-3.5 h-3.5" />
+                                <span>+7 gg</span>
+                              </button>
+                            </>
                           )}
                           <button
                             type="button"

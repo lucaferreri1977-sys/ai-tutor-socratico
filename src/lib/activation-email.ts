@@ -73,8 +73,8 @@ export async function sendFamilyActivationEmail(
     .join('');
 
   const trialBanner = params.trialDays
-    ? `La tua <strong>prova gratuita di ${params.trialDays} giorni</strong> è attiva da subito, senza carta di credito e senza alcun obbligo di rinnovo.`
-    : `Il tuo accesso a <strong>Socrate</strong> è attivo da subito!`;
+    ? `La tua <strong>prova gratuita di ${params.trialDays} giorni</strong> è attiva da subito, senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Durante la prova hai chat socratica illimitata, verifiche simulate + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong> (poi potrai decidere liberamente se passare al piano completo senza limiti a 9,90 €/mese).`
+    : `Il tuo accesso a <strong>Socrate</strong> è attivo da subito! <strong>Nessun rinnovo automatico</strong>: decidi sempre tu quando rinnovare.`;
 
   const html = `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:620px;margin:0 auto;padding:20px;color:#0f172a;">
@@ -107,8 +107,13 @@ export async function sendFamilyActivationEmail(
 
         <h2 style="font-size:15px;color:#0f172a;margin:20px 0 8px;">👨‍👩‍👦 1. Accesso Area Genitori</h2>
         <p style="margin:0 0 10px;font-size:13px;color:#475569;">
-          Da qui controlli le statistiche di studio, i voti delle verifiche, le trascrizioni delle chat e <strong>puoi personalizzare le materie di tuo figlio in qualsiasi momento</strong> (sezione <strong>Materie</strong>).
+          Dall&apos;<strong>Area Genitori</strong> puoi tenere tutto sotto controllo in modo semplice:
         </p>
+        <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;color:#475569;line-height:1.6;">
+          <li><strong>Statistiche in tempo reale</strong>: chat, messaggi, verifiche svolte, riassunti, infografiche e mappe mentali.</li>
+          <li><strong>Voti e Trascrizioni</strong>: controlla la media delle verifiche simulate e leggi tutte le conversazioni di studio.</li>
+          <li><strong>Profili e Materie</strong>: nella scheda <strong>Materie</strong> puoi personalizzare la scuola, l&apos;indirizzo superiore e le materie dei figli (e se vuoi cambiare nome o credenziali dei profili genitore/figlio, scrivimi pure rispondendo a questa email!).</li>
+        </ul>
         <table style="width:100%;border-collapse:collapse;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
           <thead>
             <tr style="background:#f1f5f9;text-align:left;font-size:11px;text-transform:uppercase;color:#64748b;">

@@ -77,6 +77,11 @@ export interface FamilyRecord {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  lastPaymentClickAt?: string | null;
+  trialReminderSentAt?: string | null;
+  trialExpiredEmailSentAt?: string | null;
+  renewalReminderSentAt?: string | null;
+  renewalExpiredEmailSentAt?: string | null;
   parents: FamilyParentRecord[];
   students: FamilyStudentRecord[];
 }

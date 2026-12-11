@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CookieConsentBanner, openCookiePreferences } from './CookieConsentBanner';
 import { SocrateLogo } from './SocrateLogo';
+import { DirectLucaChatWidget } from './DirectLucaChatWidget';
 import {
   ShieldCheck,
   BookOpen,
@@ -26,10 +27,10 @@ import {
   Eye,
   Menu,
   Paperclip,
-  Send,
   Download,
   Plus,
   MessageSquare,
+  Mail,
 } from 'lucide-react';
 
 const REAL_EXAMPLES = [
@@ -439,6 +440,8 @@ export function LandingPage() {
     <div id="top" className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* Cookie Banner conforme al Garante Privacy (carica Microsoft Clarity SOLO previo consenso) */}
       <CookieConsentBanner />
+      {/* Widget Filo diretto con Luca (non è un chatbot) */}
+      <DirectLucaChatWidget />
       {/* NAVBAR */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-[72px] sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
@@ -849,30 +852,8 @@ export function LandingPage() {
                 })()}
               </div>
 
-              {/* Bottom bar: real ChatInput bar for chat/artifact slides, or Quiz tab status bar for quiz slide */}
-              {HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'quiz' ? (
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 text-xs text-slate-500 dark:text-slate-400 select-none">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200 truncate">
-                    <FileCheck2 className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span className="truncate">Sezione dedicata Verifiche • Storico voti e recupero errori</span>
-                  </span>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 select-none">
-                  <div className="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0">
-                    <Paperclip className="w-4 h-4" />
-                  </div>
-                  <div className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-400 dark:text-slate-400 truncate">
-                    Scrivi qui il tuo dubbio o esercizio...
-                  </div>
-                  <div className="w-9 h-9 rounded-2xl bg-sky-600/20 dark:bg-sky-900/60 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                    <Send className="w-4 h-4" />
-                  </div>
-                </div>
-              )}
-
-              {/* Carousel Controls */}
-              <div className="flex items-center justify-between pt-0.5">
+              {/* Carousel Controls (nessun finto campo chat per evitare clic a vuoto) */}
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() =>
@@ -1398,9 +1379,13 @@ export function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
-                  <span>Nessun vincolo, disdici quando vuoi</span>
+                  <span>Nessun rinnovo automatico, paghi solo se vuoi continuare</span>
                 </li>
               </ul>
+
+              <p className="text-[11px] text-sky-200/90 leading-relaxed pt-2 border-t border-white/10">
+                Nei 7 giorni gratuiti: chat illimitata, verifiche + fino a <strong>5 Riassunti, 5 Mappe e 5 Infografiche</strong> per testare tutto con calma.
+              </p>
             </div>
 
             {/* Right Waitlist Form */}
@@ -1585,6 +1570,13 @@ export function LandingPage() {
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
                 L&apos;Intelligenza Artificiale progettata per aiutare gli studenti di Medie e Superiori a capire davvero con il metodo socratico — senza mai copiare i compiti.
               </p>
+              <a
+                href="mailto:info@socratetutor.it"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span>info@socratetutor.it</span>
+              </a>
             </div>
 
             {/* Col 2: Guide allo studio */}

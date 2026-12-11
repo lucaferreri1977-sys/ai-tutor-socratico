@@ -193,6 +193,35 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
         )
       : analytics?.byStudent?.[selectedStudentFilter]?.totalMessages || 0;
 
+  const totalSummariesForFilter =
+    selectedStudentFilter === 'all'
+      ? Object.values(analytics?.byStudent || {}).reduce(
+          (acc: number, entry: any) => acc + (entry?.totalSummaries || 0),
+          0
+        )
+      : analytics?.byStudent?.[selectedStudentFilter]?.totalSummaries || 0;
+
+  const totalInfographicsForFilter =
+    selectedStudentFilter === 'all'
+      ? Object.values(analytics?.byStudent || {}).reduce(
+          (acc: number, entry: any) => acc + (entry?.totalInfographics || 0),
+          0
+        )
+      : analytics?.byStudent?.[selectedStudentFilter]?.totalInfographics || 0;
+
+  const totalMindMapsForFilter =
+    selectedStudentFilter === 'all'
+      ? Object.values(analytics?.byStudent || {}).reduce(
+          (acc: number, entry: any) => acc + (entry?.totalMindMaps || 0),
+          0
+        )
+      : analytics?.byStudent?.[selectedStudentFilter]?.totalMindMaps || 0;
+
+  const familyPlan = analytics?.familyPlan || null;
+  const daysLeft = familyPlan?.expiresAt
+    ? Math.max(0, Math.ceil((new Date(familyPlan.expiresAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000)))
+    : null;
+
   // Aggregate subject stats
   const subjectFrequency: Record<string, number> = {};
   filteredSessions.forEach((s: any) => {
@@ -528,6 +557,139 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 {/* TAB 1: STATS OVERVIEW */}
                 {activeTab === 'stats' && (
                   <div className="space-y-6 animate-in fade-in duration-150">
+                    {/* Banner Piano Prova / Rinnovo (Nessun rinnovo automatico + PayPal) */}
+                    {familyPlan && familyPlan.plan !== 'founder' && (
+                      <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-sky-50 via-indigo-50/80 to-white dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900 border border-sky-200 dark:border-sky-800/70 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                              {familyPlan.plan === 'trial' ? '⏳ Prova Gratuita (7 giorni)' : '✅ Piano Completo (30 giorni)'}
+                            </span>
+                            {daysLeft !== null && (
+                              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                                {daysLeft === 0
+                                  ? 'Scade oggi'
+                                  : daysLeft === 1
+                                  ? 'Manca 1 giorno'
+                                  : `Mancano ${daysLeft} giorni`}
+                              </span>
+                            )}
+                            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                              • Nessun rinnovo automatico
+                            </span>
+                          </div>
+                          {familyPlan.plan === 'trial' ? (
+                            <p className="text-xs text-slate-600 dark:text-slate-300">
+                              Materiali usati in prova:{' '}
+                              <strong>{familyPlan.usage?.summaries || 0}/{familyPlan.trialLimits?.summary || 5} Riassunti</strong> ·{' '}
+                              <strong>{familyPlan.usage?.mindMaps || 0}/{familyPlan.trialLimits?.mindmap || 5} Mappe Mentali</strong> ·{' '}
+                              <strong>{familyPlan.usage?.infographics || 0}/{familyPlan.trialLimits?.infographic || 5} Infografiche</strong>.
+                              Vuoi sbloccare tutto senza limiti già da ora?
+                            </p>
+                          ) : (
+                            <p className="text-xs text-slate-600 dark:text-slate-300">
+                              Accesso completo attivo fino al{' '}
+                              <strong>
+                                {familyPlan.expiresAt
+                                  ? new Date(familyPlan.expiresAt).toLocaleDateString('it-IT')
+                                  : '—'}
+                              </strong>
+                              . Alla scadenza non verrà addebitato nulla in automatico: potrai decidere liberamente se rinnovare.
+                            </p>
+                          )}
+                        </div>
+                        {familyPlan.paypalUrl && (
+                          <a
+                            href={familyPlan.paypalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all whitespace-nowrap shrink-0"
+                          >
+                            <span>
+                              {familyPlan.plan === 'trial'
+                                ? 'Sblocca 30 giorni con PayPal (9,90 €)'
+                                : 'Rinnova +30 giorni con PayPal (9,90 €)'}
+                            </span>
+                            <ChevronRight className="w-4 h-4" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Statistiche Live a 6 KPI (stesso layout della Home Page) */}
+                    <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            In tempo reale
+                          </span>
+                          <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                            Statistiche live di studio
+                          </h2>
+                        </div>
+                        <span className="text-[11px] text-slate-400">
+                          {selectedStudentFilter === 'all'
+                            ? 'Riepilogo completo famiglia'
+                            : `Filtro attivo: ${
+                                familyStudents.find((s) => s.id === selectedStudentFilter)?.name ||
+                                selectedStudentFilter
+                              }`}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-center">
+                          <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+                            {filteredSessions.length}
+                          </div>
+                          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                            💬 Chat
+                          </div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-center">
+                          <div className="text-2xl sm:text-3xl font-black text-sky-600 dark:text-sky-400">
+                            {totalMessagesForFilter}
+                          </div>
+                          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                            ⚡ Messaggi
+                          </div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-center">
+                          <div className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">
+                            {filteredQuizzes.length}
+                          </div>
+                          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                            📝 Verifiche
+                          </div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-center">
+                          <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
+                            {totalSummariesForFilter}
+                          </div>
+                          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                            📄 Riassunti
+                          </div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-center">
+                          <div className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">
+                            {totalInfographicsForFilter}
+                          </div>
+                          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                            🎨 Infografiche
+                          </div>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 text-center">
+                          <div className="text-2xl sm:text-3xl font-black text-violet-600 dark:text-violet-400">
+                            {totalMindMapsForFilter}
+                          </div>
+                          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                            🧠 Mappe Mentali
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Key Metric KPI Cards */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                       {/* Media Voti */}
