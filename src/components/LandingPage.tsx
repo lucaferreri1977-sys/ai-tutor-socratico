@@ -348,7 +348,7 @@ export function LandingPage() {
     const doScroll = () => {
       const el = document.getElementById(id);
       if (!el) return;
-      const headerOffset = 72;
+      const headerOffset = 84;
       const targetTop = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
       window.scrollTo({ top: targetTop, behavior: 'smooth' });
     };
@@ -441,7 +441,7 @@ export function LandingPage() {
       <CookieConsentBanner />
       {/* NAVBAR */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-[72px] sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           <a
             href="#top"
             onClick={(e) => {
@@ -451,14 +451,14 @@ export function LandingPage() {
               }
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-2.5 group cursor-pointer shrink-0"
+            className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer shrink-0"
           >
-            <SocrateLogo className="w-10 h-10 rounded-2xl group-hover:scale-105 transition-transform" />
+            <SocrateLogo className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl group-hover:scale-105 transition-transform" />
             <div className="leading-tight">
-              <span className="font-black text-lg tracking-tight text-slate-900 dark:text-white block whitespace-nowrap">
+              <span className="font-black text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white block whitespace-nowrap">
                 Socrate
               </span>
-              <span className="block text-[10px] sm:text-[11px] font-semibold text-sky-600 dark:text-sky-400 -mt-0.5 whitespace-nowrap">
+              <span className="block text-[11px] sm:text-xs font-semibold text-sky-600 dark:text-sky-400 -mt-0.5 whitespace-nowrap">
                 Il tuo tutor AI per lo studio
               </span>
             </div>
