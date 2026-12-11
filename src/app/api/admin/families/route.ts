@@ -203,13 +203,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (studentsInput.length === 0) {
-      return new Response(
-        JSON.stringify({ error: 'Ogni famiglia deve avere almeno un figlio con username e password.' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-
     // Validazione campi obbligatori
     for (const p of parentsInput) {
       if (!p.name?.trim() || !p.username?.trim() || !p.password?.trim()) {
@@ -329,7 +322,9 @@ export async function POST(req: NextRequest) {
       email: (body.email || '').trim().toLowerCase(),
       plan: body.plan || (expiresAt ? 'trial' : 'active'),
       status: 'active',
-      expiresAt,
+      // Se 0 figli iniziali, il countdown di 7 giorni parte quando il genitore crea il 1° figlio!
+      expiresAt: students.length > 0 ? expiresAt : null,
+      trialUsed: students.length > 0,
       notes: (body.notes || '').trim(),
       createdAt: nowIso,
       updatedAt: nowIso,

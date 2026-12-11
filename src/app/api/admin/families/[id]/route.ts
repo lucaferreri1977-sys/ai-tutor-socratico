@@ -143,13 +143,6 @@ export async function PATCH(
     }
 
     if (Array.isArray(body.students)) {
-      if (body.students.length === 0) {
-        return new Response(
-          JSON.stringify({ error: 'Ogni famiglia deve avere almeno un figlio.' }),
-          { status: 400, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-
       const nextStudents: FamilyStudentRecord[] = [];
       for (let i = 0; i < body.students.length; i++) {
         const s = body.students[i];
@@ -217,6 +210,10 @@ export async function PATCH(
         });
       }
       updated.students = nextStudents;
+      // Non azzerare mai trialUsed se era già true (impedisce abusi cancellando e ricreando figli)
+      if (existing.trialUsed || nextStudents.length > 0) {
+        updated.trialUsed = true;
+      }
     }
 
     // Verifica unicità username escludendo la famiglia corrente

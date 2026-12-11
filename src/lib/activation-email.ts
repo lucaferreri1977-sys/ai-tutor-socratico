@@ -72,8 +72,11 @@ export async function sendFamilyActivationEmail(
     })
     .join('');
 
+  const hasInitialStudents = params.students.length > 0;
   const trialBanner = params.trialDays
-    ? `La tua <strong>prova gratuita di ${params.trialDays} giorni</strong> è attiva da subito, senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Durante la prova hai chat socratica illimitata, verifiche simulate + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong> (poi potrai decidere liberamente se passare al piano completo senza limiti a 9,90 €/mese).`
+    ? hasInitialStudents
+      ? `La tua <strong>prova gratuita di ${params.trialDays} giorni</strong> è attiva da subito, senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Durante la prova hai chat socratica illimitata, verifiche simulate + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong>.`
+      : `Il tuo <strong>profilo Genitore è attivo da subito</strong> (e non scade mai!). Appena accedi all&apos;Area Genitori potrai creare in autonomia il profilo del tuo <strong>primo figlio</strong>, che godrà subito di <strong>${params.trialDays} giorni di prova gratuita</strong> (chat illimitata, verifiche + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche</strong>) senza carta di credito e con <strong>nessun rinnovo automatico</strong>.`
     : `Il tuo accesso a <strong>Socrate</strong> è attivo da subito! <strong>Nessun rinnovo automatico</strong>: decidi sempre tu quando rinnovare.`;
 
   const html = `
@@ -136,8 +139,22 @@ export async function sendFamilyActivationEmail(
           </p>
         </div>
 
-        <h2 style="font-size:15px;color:#0f172a;margin:22px 0 8px;">🎓 2. Accesso Studente &amp; Materie iniziali</h2>
-        ${studentBlocksHtml}
+        ${
+          hasInitialStudents
+            ? `<h2 style="font-size:15px;color:#0f172a;margin:22px 0 8px;">🎓 2. Accesso Studente &amp; Materie iniziali</h2>
+        ${studentBlocksHtml}`
+            : `<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:13px;color:#0c4a6e;">
+          <div style="font-weight:800;margin-bottom:6px;">🎁 2. Crea il tuo primo figlio e inizia i 7 giorni gratis!</div>
+          <ol style="margin:0;padding-left:18px;line-height:1.65;">
+            <li>Accedi su <strong>socratetutor.it/app</strong> con le credenziali <strong>Genitore</strong> qui sopra.</li>
+            <li>Clicca sul pulsante <strong>Crea il 1° figlio gratis</strong> (o <strong>+ Aggiungi figlio</strong> in alto).</li>
+            <li>Scegli nome, nome utente, password sicura e scuola (Media o Superiore): partiranno subito i <strong>7 giorni gratuiti</strong> con countdown visibile nella scheda del figlio.</li>
+          </ol>
+          <p style="margin:8px 0 0;font-size:12px;color:#0369a1;">
+            <strong>Importante:</strong> i 7 giorni di prova gratuita valgono solo per il <strong>primo figlio</strong> creato. Se vorrai aggiungere un secondo figlio, potrai richiederlo sempre da <strong>+ Aggiungi figlio</strong> con piano mensile da 9,90 € / 30 giorni.
+          </p>
+        </div>`
+        }
 
         <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:13px;color:#0c4a6e;">
           <div style="font-weight:800;margin-bottom:6px;">📚 Come personalizzare le materie (soprattutto per le Superiori)</div>

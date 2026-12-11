@@ -35,6 +35,7 @@ import {
 import { MathMarkdown } from './MathMarkdown';
 import { SocrateLogo } from './SocrateLogo';
 import { formatDateTime } from '@/lib/date-utils';
+import { generateStrongPassword } from '@/lib/password-policy';
 
 interface ParentDashboardViewProps {
   currentUser: AuthSession;
@@ -57,14 +58,18 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
   const [savingStudentId, setSavingStudentId] = useState<string | null>(null);
   const [subjectNotice, setSubjectNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Stato modale richiesta nuovo figlio
+  // Stato modale aggiunta figlio (1° figlio gratis 7 gg in autonomia vs 2°+ figlio con richiesta & PayPal)
   const [showAddChildModal, setShowAddChildModal] = useState(false);
   const [newChildName, setNewChildName] = useState('');
+  const [newChildUsername, setNewChildUsername] = useState('');
+  const [newChildPassword, setNewChildPassword] = useState('');
   const [newChildSchool, setNewChildSchool] = useState<'Scuola Media' | 'Scuola Superiore'>('Scuola Media');
+  const [newChildTrack, setNewChildTrack] = useState<HighSchoolTrackId>('scientifico');
   const [newChildGrade, setNewChildGrade] = useState('');
   const [newChildNotes, setNewChildNotes] = useState('');
   const [sendingChildReq, setSendingChildReq] = useState(false);
   const [childReqResult, setChildReqResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   // Fetch parent analytics and quizzes on mount
   useEffect(() => {
@@ -108,7 +113,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
     };
 
     fetchData();
-  }, [currentUser.token]);
+  }, [currentUser.token, reloadTick]);
 
   // Load a single chat session transcript
   const loadSessionDetails = async (sessionId: string) => {
@@ -230,9 +235,60 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
       : analytics?.byStudent?.[selectedStudentFilter]?.totalMindMaps || 0;
 
   const familyPlan = analytics?.familyPlan || null;
+  const canCreateFreeTrialChild = Boolean(familyPlan?.canCreateFreeTrialChild);
   const daysLeft = familyPlan?.expiresAt
     ? Math.max(0, Math.ceil((new Date(familyPlan.expiresAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000)))
     : null;
+
+  const handleCreateFirstTrialChild = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newChildName.trim() || !newChildUsername.trim() || !newChildPassword.trim() || sendingChildReq) return;
+    setSendingChildReq(true);
+    setChildReqResult(null);
+
+    try {
+      const res = await fetch('/api/parent/students', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-auth': currentUser.token,
+          'x-family-pin': currentUser.token,
+        },
+        body: JSON.stringify({
+          name: newChildName.trim(),
+          username: newChildUsername.trim(),
+          password: newChildPassword.trim(),
+          schoolLevel: newChildSchool === 'Scuola Superiore' ? 'superiore' : 'media',
+          highSchoolTrack: newChildSchool === 'Scuola Superiore' ? newChildTrack : undefined,
+          gradeLabel: newChildGrade.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setChildReqResult({
+          ok: true,
+          text: `Profilo di ${newChildName.trim()} creato e attivo subito per 7 giorni gratuiti! Può già accedere su socratetutor.it/app con username "${newChildUsername.trim()}" e la password che hai scelto.`,
+        });
+        setNewChildName('');
+        setNewChildUsername('');
+        setNewChildPassword('');
+        setNewChildGrade('');
+        setReloadTick((t) => t + 1);
+      } else {
+        setChildReqResult({
+          ok: false,
+          text: data.error || 'Impossibile creare il profilo. Controlla i dati inseriti.',
+        });
+      }
+    } catch {
+      setChildReqResult({
+        ok: false,
+        text: 'Errore di rete durante la creazione del profilo.',
+      });
+    } finally {
+      setSendingChildReq(false);
+    }
+  };
 
   const handleRequestNewChild = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -634,6 +690,35 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 {/* TAB 1: STATS OVERVIEW */}
                 {activeTab === 'stats' && (
                   <div className="space-y-6 animate-in fade-in duration-150">
+                    {/* Banner di benvenuto quando il genitore deve ancora creare il 1° figlio gratis */}
+                    {canCreateFreeTrialChild && (
+                      <div className="p-6 rounded-3xl bg-gradient-to-br from-sky-600 via-indigo-600 to-sky-700 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="space-y-1.5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-extrabold uppercase tracking-wider">
+                            🎁 Primo figlio • 7 giorni gratis
+                          </span>
+                          <h2 className="text-lg sm:text-xl font-black">
+                            Crea ora il profilo del tuo primo figlio!
+                          </h2>
+                          <p className="text-xs sm:text-sm text-sky-100 max-w-xl leading-relaxed">
+                            Scegli tu nome, username, password e scuola: partiranno subito <strong>7 giorni di prova gratuita</strong> (chat illimitata, verifiche + fino a 5 Riassunti, 5 Mappe Mentali e 5 Infografiche) con countdown visibile e <strong>nessun rinnovo automatico</strong>.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setChildReqResult(null);
+                            if (!newChildPassword) setNewChildPassword(generateStrongPassword());
+                            setShowAddChildModal(true);
+                          }}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-sky-700 hover:bg-sky-50 font-extrabold text-sm shadow-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <UserPlus className="w-4 h-4" />
+                          <span>Crea il 1° figlio gratis</span>
+                        </button>
+                      </div>
+                    )}
+
                     {/* Statistiche Live a 7 KPI (inclusa Media Verifiche) */}
                     <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1267,7 +1352,11 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
             <div className="px-5 py-4 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <UserPlus className="w-5 h-5" />
-                <h3 className="font-extrabold text-sm sm:text-base">Aggiungi un altro figlio</h3>
+                <h3 className="font-extrabold text-sm sm:text-base">
+                  {canCreateFreeTrialChild
+                    ? 'Crea il tuo primo figlio (7 giorni gratis)'
+                    : 'Aggiungi un altro figlio'}
+                </h3>
               </div>
               <button
                 type="button"
@@ -1279,10 +1368,165 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Ogni figlio ha le sue stanze, materie, verifiche e scadenza indipendente. <strong>La prova gratuita di 7 giorni vale solo per il primo figlio</strong>: per un profilo aggiuntivo invia i dati qui sotto e completa il pagamento di <strong>9,90 € per 30 giorni</strong> (<strong>nessun rinnovo automatico</strong>).
-              </p>
+            <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+              {canCreateFreeTrialChild ? (
+                <>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    🎁 <strong>7 giorni di prova gratuita inclusi</strong> per il primo figlio (chat illimitata, verifiche + fino a 5 Riassunti, 5 Mappe e 5 Infografiche) con <strong>nessun rinnovo automatico</strong>. Potrai poi personalizzare tutte le materie dalla scheda <strong>Materie</strong>.
+                  </p>
+
+                  {childReqResult?.ok ? (
+                    <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm space-y-2">
+                      <div className="font-extrabold flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Profilo attivato per 7 giorni gratis!</span>
+                      </div>
+                      <p>{childReqResult.text}</p>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleCreateFirstTrialChild} className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                            Nome del figlio *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={newChildName}
+                            onChange={(e) => setNewChildName(e.target.value)}
+                            placeholder="Es. Marco"
+                            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                            Nome utente (login) *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={newChildUsername}
+                            onChange={(e) => setNewChildUsername(e.target.value)}
+                            placeholder="Es. Marco2012"
+                            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                          Password sicura (min. 8 caratteri, maiuscola, numero e simbolo) *
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            required
+                            value={newChildPassword}
+                            onChange={(e) => setNewChildPassword(e.target.value)}
+                            placeholder="Es. Studio2026!"
+                            className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setNewChildPassword(generateStrongPassword())}
+                            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer whitespace-nowrap"
+                          >
+                            🔑 Genera
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setNewChildSchool('Scuola Media')}
+                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            newChildSchool === 'Scuola Media'
+                              ? 'bg-sky-600 text-white border-sky-600'
+                              : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          Scuola Media
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNewChildSchool('Scuola Superiore')}
+                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            newChildSchool === 'Scuola Superiore'
+                              ? 'bg-sky-600 text-white border-sky-600'
+                              : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          Scuola Superiore
+                        </button>
+                      </div>
+
+                      {newChildSchool === 'Scuola Superiore' && (
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                            Indirizzo Scuola Superiore
+                          </label>
+                          <select
+                            value={newChildTrack}
+                            onChange={(e) => setNewChildTrack(e.target.value as HighSchoolTrackId)}
+                            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                          >
+                            {Object.values(HIGH_SCHOOL_TRACKS).map((t) => (
+                              <option key={t.id} value={t.id}>
+                                {t.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                          Classe (opzionale)
+                        </label>
+                        <input
+                          type="text"
+                          value={newChildGrade}
+                          onChange={(e) => setNewChildGrade(e.target.value)}
+                          placeholder="Es. 2ª Media oppure 1ª Liceo Scientifico"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        />
+                      </div>
+
+                      {childReqResult && !childReqResult.ok && (
+                        <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">
+                          {childReqResult.text}
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={
+                          sendingChildReq ||
+                          !newChildName.trim() ||
+                          !newChildUsername.trim() ||
+                          !newChildPassword.trim()
+                        }
+                        className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-700 hover:to-sky-700 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                      >
+                        {sendingChildReq ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Creazione in corso...</span>
+                          </>
+                        ) : (
+                          <span>Attiva profilo e inizia 7 giorni gratis</span>
+                        )}
+                      </button>
+                    </form>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Ogni figlio ha le sue stanze, materie, verifiche e scadenza indipendente. <strong>La prova gratuita di 7 giorni vale solo per il primo figlio</strong>: per un profilo aggiuntivo invia i dati qui sotto e completa il pagamento di <strong>9,90 € per 30 giorni</strong> (<strong>nessun rinnovo automatico</strong>).
+                  </p>
 
               {childReqResult?.ok ? (
                 <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm space-y-3">
@@ -1391,6 +1635,8 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                     )}
                   </button>
                 </form>
+              )}
+                </>
               )}
             </div>
           </div>

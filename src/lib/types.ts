@@ -106,6 +106,8 @@ export interface FamilyRecord {
   trialExpiredEmailSentAt?: string | null;
   renewalReminderSentAt?: string | null;
   renewalExpiredEmailSentAt?: string | null;
+  // true non appena il primo figlio ha attivato la prova gratuita (impedisce di riavere 7 giorni gratis su figli successivi)
+  trialUsed?: boolean;
   parents: FamilyParentRecord[];
   students: FamilyStudentRecord[];
 }

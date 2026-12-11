@@ -197,6 +197,7 @@ export async function GET(req: Request) {
             expiresAt: family.expiresAt,
             paypalUrl: buildPayPalTrackedUrl(family.id),
             newChildPaypalUrl: buildPayPalTrackedUrl(family.id, 'new-child', 'Nuovo profilo studente'),
+            canCreateFreeTrialChild: !family.trialUsed && (family.students || []).length === 0,
             trialLimits: TRIAL_DOC_LIMITS,
             usage: {
               summaries: familySummaries,

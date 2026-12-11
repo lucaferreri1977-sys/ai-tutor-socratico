@@ -218,7 +218,8 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
     setFamilyNotes('');
     setSendActivationEmail(true);
     setParentsForm([makeEmptyParent()]);
-    setStudentsForm([makeEmptyStudent(prefill?.schoolLevel || 'media')]);
+    // Di default 0 figli: il genitore crea il 1° figlio in autonomia dalla sua Area Genitori con 7 giorni gratis!
+    setStudentsForm([]);
     setFormError(null);
     setIsModalOpen(true);
   };
