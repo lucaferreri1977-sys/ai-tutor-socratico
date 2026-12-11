@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MessageCircle, X, Send, Loader2, Mail } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2 } from 'lucide-react';
 import { SocrateLogo } from './SocrateLogo';
 
 interface LiveMessage {
@@ -263,17 +263,6 @@ export function DirectLucaChatWidget() {
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </button>
           </form>
-
-          <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
-            <span>Preferisci scrivere via email?</span>
-            <a
-              href="mailto:info@socratetutor.it"
-              className="inline-flex items-center gap-1 font-bold text-sky-600 dark:text-sky-400 hover:underline"
-            >
-              <Mail className="w-3 h-3" />
-              <span>info@socratetutor.it</span>
-            </a>
-          </div>
         </div>
       ) : (
         <button
