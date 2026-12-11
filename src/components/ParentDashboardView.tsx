@@ -557,8 +557,10 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 {/* TAB 1: STATS OVERVIEW */}
                 {activeTab === 'stats' && (
                   <div className="space-y-6 animate-in fade-in duration-150">
-                    {/* Banner Piano Prova / Rinnovo (Nessun rinnovo automatico + PayPal) */}
-                    {familyPlan && familyPlan.plan !== 'founder' && (
+                    {/* Banner Piano Prova / Rinnovo (solo per famiglie in prova o con scadenza mensile) */}
+                    {familyPlan &&
+                      familyPlan.plan !== 'founder' &&
+                      (familyPlan.plan === 'trial' || Boolean(familyPlan.expiresAt)) && (
                       <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-sky-50 via-indigo-50/80 to-white dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900 border border-sky-200 dark:border-sky-800/70 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
