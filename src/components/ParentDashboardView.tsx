@@ -837,7 +837,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                                 className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3.5"
                               >
                                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex items-center gap-2.5">
                                     <span className="text-2xl">{stu.avatar || '🎓'}</span>
                                     <div>
                                       <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -846,9 +846,6 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                                       <p className="text-[11px] text-slate-400">{stu.grade}</p>
                                     </div>
                                   </div>
-                                  <span className="px-2.5 py-1 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">
-                                    Media {stuAvg}/10
-                                  </span>
                                 </div>
 
                                 {/* Stato Abbonamento & Rinnovo PayPal per singolo figlio */}
