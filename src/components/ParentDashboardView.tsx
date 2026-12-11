@@ -1241,14 +1241,6 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                         </div>
                       );
                     })}
-
-                    <div className="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
-                      👨‍👩‍👧‍👦 <strong>Hai un altro figlio da aggiungere?</strong> Ogni profilo studente ha una propria stanza e statistiche dedicate: scrivici a{' '}
-                      <a href="mailto:info@socratetutor.it" className="text-sky-600 dark:text-sky-400 font-bold underline">
-                        info@socratetutor.it
-                      </a>{' '}
-                      per attivare un utente studente aggiuntivo.
-                    </div>
                   </div>
                 )}
               </>
