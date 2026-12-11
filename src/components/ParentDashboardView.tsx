@@ -266,7 +266,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
       if (res.ok && data.ok) {
         setChildReqResult({
           ok: true,
-          text: `Richiesta inviata! Luca attiverà il profilo di ${newChildName.trim()} e ti manderà subito le credenziali via email.`,
+          text: `Completa ora il pagamento di 9,90 € su PayPal (anche con carta di debito/credito): appena ricevuto, Luca attiverà il profilo di ${newChildName.trim()} per 30 giorni e ti invierà subito le credenziali via email.`,
         });
         setNewChildName('');
         setNewChildGrade('');
@@ -1288,7 +1288,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                 <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm space-y-3">
                   <div className="font-extrabold flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Richiesta inviata a Luca!</span>
+                    <span>Dati ricevuti! Ultimo passo per l&apos;attivazione:</span>
                   </div>
                   <p>{childReqResult.text}</p>
                   {familyPlan?.newChildPaypalUrl && (
@@ -1298,7 +1298,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                       rel="noopener noreferrer"
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all"
                     >
-                      <span>Procedi su PayPal (9,90 € / 30 gg)</span>
+                      <span>Completa pagamento su PayPal (9,90 € / 30 gg)</span>
                       <ChevronRight className="w-4 h-4" />
                     </a>
                   )}
