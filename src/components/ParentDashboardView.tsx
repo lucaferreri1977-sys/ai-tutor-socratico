@@ -616,9 +616,9 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                       </div>
                     )}
 
-                    {/* Statistiche Live a 6 KPI (stesso layout della Home Page) */}
-                    <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                    {/* Statistiche Live a 6 KPI + Media Verifiche (zero doppioni) */}
+                    <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -628,14 +628,27 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                             Statistiche live di studio
                           </h2>
                         </div>
-                        <span className="text-[11px] text-slate-400">
-                          {selectedStudentFilter === 'all'
-                            ? 'Riepilogo completo famiglia'
-                            : `Filtro attivo: ${
-                                familyStudents.find((s) => s.id === selectedStudentFilter)?.name ||
-                                selectedStudentFilter
-                              }`}
-                        </span>
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-[11px] text-slate-400 hidden sm:inline">
+                            {selectedStudentFilter === 'all'
+                              ? 'Riepilogo completo famiglia'
+                              : `Filtro: ${
+                                  familyStudents.find((s) => s.id === selectedStudentFilter)?.name ||
+                                  selectedStudentFilter
+                                }`}
+                          </span>
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70">
+                            <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                              Media verifiche:
+                            </span>
+                            <span className="text-sm font-black text-amber-600 dark:text-amber-400">
+                              {overallAvg}
+                            </span>
+                            <span className="text-[10px] font-semibold text-amber-700/70 dark:text-amber-300/70">
+                              / 10
+                            </span>
+                          </div>
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
@@ -687,58 +700,6 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                             🧠 Mappe Mentali
                           </div>
                         </div>
-                      </div>
-                    </div>
-
-                    {/* Key Metric KPI Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                      {/* Media Voti */}
-                      <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Media Verifiche
-                        </span>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-3xl sm:text-4xl font-black text-amber-600 dark:text-amber-400">
-                            {overallAvg}
-                          </span>
-                          <span className="text-xs text-slate-400">/ 10</span>
-                        </div>
-                        <p className="text-[11px] text-slate-400">
-                          Su {filteredQuizzes.length} verifiche completate
-                        </p>
-                      </div>
-
-                      {/* Verifiche Totali */}
-                      <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Test Svolti
-                        </span>
-                        <div className="text-3xl sm:text-4xl font-black text-sky-600 dark:text-sky-400">
-                          {filteredQuizzes.length}
-                        </div>
-                        <p className="text-[11px] text-slate-400">Valutati in decimi da Socrate</p>
-                      </div>
-
-                      {/* Sessioni di studio */}
-                      <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Sessioni di Studio
-                        </span>
-                        <div className="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400">
-                          {filteredSessions.length}
-                        </div>
-                        <p className="text-[11px] text-slate-400">Attività nelle stanze didattiche</p>
-                      </div>
-
-                      {/* Domande / Messaggi totali */}
-                      <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Interazioni Totali
-                        </span>
-                        <div className="text-3xl sm:text-4xl font-black text-indigo-600 dark:text-indigo-400">
-                          {totalMessagesForFilter}
-                        </div>
-                        <p className="text-[11px] text-slate-400">Domande e risposte con Socrate</p>
                       </div>
                     </div>
 
