@@ -279,9 +279,6 @@ export function DirectLucaChatWidget() {
           <span className="text-xs sm:text-sm font-extrabold whitespace-nowrap">
             Chat con Luca
           </span>
-          <span className="hidden sm:inline text-[11px] text-sky-200 dark:text-sky-100 font-medium">
-            • no chatbot
-          </span>
         </button>
       )}
     </div>
