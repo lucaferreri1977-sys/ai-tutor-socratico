@@ -851,30 +851,9 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                                   </span>
                                 </div>
 
-                                <div className="grid grid-cols-3 gap-2 text-center">
-                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                                    <span className="text-[10px] text-slate-400 font-medium block">Test</span>
-                                    <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                      {stuQuizzes.length}
-                                    </span>
-                                  </div>
-                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                                    <span className="text-[10px] text-slate-400 font-medium block">Sessioni</span>
-                                    <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                      {stuStats?.totalSessions || 0}
-                                    </span>
-                                  </div>
-                                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                                    <span className="text-[10px] text-slate-400 font-medium block">Messaggi</span>
-                                    <span className="text-base font-bold text-slate-800 dark:text-slate-100">
-                                      {stuStats?.totalMessages || 0}
-                                    </span>
-                                  </div>
-                                </div>
-
                                 {/* Stato Abbonamento & Rinnovo PayPal per singolo figlio */}
                                 {stuSub && (
-                                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                                  <div className="space-y-2.5">
                                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                                       {isUnlimited ? (
                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 font-bold text-[11px]">
