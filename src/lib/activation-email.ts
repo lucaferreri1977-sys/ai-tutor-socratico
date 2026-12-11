@@ -107,13 +107,8 @@ export async function sendFamilyActivationEmail(
 
         <h2 style="font-size:15px;color:#0f172a;margin:20px 0 8px;">👨‍👩‍👦 1. Accesso Area Genitori</h2>
         <p style="margin:0 0 10px;font-size:13px;color:#475569;">
-          Dall&apos;<strong>Area Genitori</strong> puoi tenere tutto sotto controllo in modo semplice:
+          Il tuo profilo <strong>Genitore non scade mai</strong>: puoi accedere in qualsiasi momento per seguire i progressi, consultare lo storico e gestire l&apos;abbonamento dei tuoi figli senza alcun rinnovo automatico.
         </p>
-        <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;color:#475569;line-height:1.6;">
-          <li><strong>Statistiche in tempo reale</strong>: chat, messaggi, verifiche svolte, riassunti, infografiche e mappe mentali.</li>
-          <li><strong>Voti e Trascrizioni</strong>: controlla la media delle verifiche simulate e leggi tutte le conversazioni di studio.</li>
-          <li><strong>Profili e Materie</strong>: nella scheda <strong>Materie</strong> puoi personalizzare la scuola, l&apos;indirizzo superiore e le materie dei figli (e se vuoi cambiare nome o credenziali dei profili genitore/figlio, scrivimi pure rispondendo a questa email!).</li>
-        </ul>
         <table style="width:100%;border-collapse:collapse;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
           <thead>
             <tr style="background:#f1f5f9;text-align:left;font-size:11px;text-transform:uppercase;color:#64748b;">
@@ -126,6 +121,20 @@ export async function sendFamilyActivationEmail(
             ${parentRowsHtml}
           </tbody>
         </table>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:14px;font-size:13px;color:#334155;">
+          <div style="font-weight:800;color:#0f172a;margin-bottom:8px;">🧭 Come orientarti nell&apos;Area Genitori (le 4 schede in alto)</div>
+          <ul style="margin:0;padding-left:18px;line-height:1.65;">
+            <li><strong>📊 Statistiche</strong>: panoramica in tempo reale (<em>Chat, Messaggi, Verifiche, Media voti, Riassunti, Infografiche, Mappe Mentali</em>) + la scheda di ogni figlio con i giorni rimasti e il pulsante per sbloccare o rinnovare 30 giorni quando preferisci.</li>
+            <li><strong>🏅 Verifiche</strong>: l&apos;elenco di tutte le verifiche simulate svolte da tuo figlio, con voto in decimi e dettaglio di ogni domanda e risposta.</li>
+            <li><strong>💬 Trascrizioni</strong>: tutte le conversazioni reali tra tuo figlio e Socrate, così vedi sempre cosa ha studiato e su cosa ha avuto dubbi.</li>
+            <li><strong>📖 Materie</strong>: per scegliere la scuola (Media o indirizzo di Superiore), attivare o aggiungere qualsiasi materia specifica della sua classe e salvare subito.</li>
+            <li><strong>👤+ Aggiungi figlio</strong>: il pulsante in alto nella barra per richiedere l&apos;attivazione di un secondo figlio (con stanza, materie e scadenza dedicate).</li>
+          </ul>
+          <p style="margin:10px 0 0;font-size:12px;color:#64748b;">
+            Vuoi cambiare il nome o le credenziali dei profili genitore o figlio? Scrivimi rispondendo direttamente a questa email e lo aggiorno subito per te.
+          </p>
+        </div>
 
         <h2 style="font-size:15px;color:#0f172a;margin:22px 0 8px;">🎓 2. Accesso Studente &amp; Materie iniziali</h2>
         ${studentBlocksHtml}
