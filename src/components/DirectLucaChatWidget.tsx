@@ -38,6 +38,7 @@ export function DirectLucaChatWidget() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showContactFields, setShowContactFields] = useState(true);
+  const initializedFieldsRef = useRef(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -64,8 +65,11 @@ export function DirectLucaChatWidget() {
       const data = (await res.json()) as { messages?: LiveMessage[] };
       if (Array.isArray(data.messages)) {
         setMessages(data.messages);
-        if (data.messages.length > 0) {
-          setShowContactFields(false);
+        if (!initializedFieldsRef.current) {
+          initializedFieldsRef.current = true;
+          if (data.messages.length > 0) {
+            setShowContactFields(false);
+          }
         }
       }
     } catch {
@@ -170,21 +174,42 @@ export function DirectLucaChatWidget() {
 
           {/* Optional compact identity strip (collapsible) */}
           {showContactFields ? (
-            <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-2 shrink-0">
-              <input
-                type="text"
-                value={visitorName}
-                onChange={(e) => setVisitorName(e.target.value)}
-                placeholder="Il tuo nome (opz.)"
-                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-              <input
-                type="email"
-                value={visitorEmail}
-                onChange={(e) => setVisitorEmail(e.target.value)}
-                placeholder="Email se offline (opz.)"
-                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
+            <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200/80 dark:border-slate-800 space-y-2 shrink-0">
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={visitorName}
+                  onChange={(e) => setVisitorName(e.target.value)}
+                  placeholder="Il tuo nome (opz.)"
+                  className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+                <input
+                  type="email"
+                  value={visitorEmail}
+                  onChange={(e) => setVisitorEmail(e.target.value)}
+                  placeholder="Email se offline (opz.)"
+                  className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+              {messages.length > 0 && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        if (visitorName.trim()) localStorage.setItem(STORAGE_NAME, visitorName.trim());
+                        if (visitorEmail.trim()) localStorage.setItem(STORAGE_EMAIL, visitorEmail.trim());
+                      } catch {
+                        // ignore
+                      }
+                      setShowContactFields(false);
+                    }}
+                    className="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+                  >
+                    ✓ Salva e chiudi
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
