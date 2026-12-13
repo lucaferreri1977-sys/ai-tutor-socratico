@@ -1332,9 +1332,21 @@ export function LandingPage() {
                 Dopo i <strong>7 giorni di prova gratuita</strong>, l&apos;abbonamento è di <strong>9,90 €/mese</strong>: serve a coprire i costi reali dei motori di Intelligenza Artificiale di alta qualità che lavorano dietro le quinte su ogni chat, mappa e verifica, mantenendo Socrate un ambiente <strong>100% pulito, privato e senza pubblicità</strong> per i nostri ragazzi.&rdquo;
               </p>
             </div>
-            <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white pt-1">
-              — Luca, <span className="font-normal italic text-slate-500 dark:text-slate-400">papà e creatore di Socrate</span>
-            </p>
+            <div className="flex items-center gap-3 pt-1">
+              <img
+                src="/luca-avatar.png"
+                alt="Luca, papà e creatore di Socrate"
+                className="w-11 h-11 rounded-full object-cover ring-2 ring-amber-300/80 dark:ring-amber-400/50 shadow-sm shrink-0"
+              />
+              <div className="leading-tight">
+                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  Luca Ferreri
+                </p>
+                <p className="text-xs italic text-slate-500 dark:text-slate-400">
+                  Papà e creatore di Socrate
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="rounded-3xl bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-sky-800 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">

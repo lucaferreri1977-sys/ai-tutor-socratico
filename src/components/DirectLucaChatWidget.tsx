@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MessageCircle, X, Send, Loader2 } from 'lucide-react';
-import { SocrateLogo } from './SocrateLogo';
+import { X, Send, Loader2 } from 'lucide-react';
 
 interface LiveMessage {
   id: string;
@@ -151,7 +150,11 @@ export function DirectLucaChatWidget() {
           {/* Header */}
           <div className="px-4 py-3.5 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <SocrateLogo className="w-9 h-9 rounded-xl shrink-0" />
+              <img
+                src="/luca-avatar.png"
+                alt="Luca, creatore di Socrate"
+                className="w-10 h-10 rounded-full object-cover ring-2 ring-white/40 shadow-sm shrink-0"
+              />
               <div className="min-w-0">
                 <div className="text-sm font-extrabold leading-tight truncate">
                   Chat diretta con Luca
@@ -293,14 +296,20 @@ export function DirectLucaChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="group inline-flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-500 text-white shadow-xl shadow-slate-950/25 border border-white/15 transition-all cursor-pointer"
+          className="group inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-500 text-white shadow-xl shadow-slate-950/25 border border-white/15 transition-all cursor-pointer"
           aria-label="Chat diretta con Luca"
         >
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+          <span className="relative shrink-0">
+            <img
+              src="/luca-avatar.png"
+              alt="Luca"
+              className="w-8 h-8 rounded-full object-cover ring-2 ring-white/30"
+            />
+            <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 ring-2 ring-slate-900 dark:ring-sky-600" />
+            </span>
           </span>
-          <MessageCircle className="w-4 h-4 shrink-0" />
           <span className="text-xs sm:text-sm font-extrabold whitespace-nowrap">
             Chat con Luca
           </span>
