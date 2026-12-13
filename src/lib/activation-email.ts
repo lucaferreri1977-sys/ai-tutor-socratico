@@ -157,7 +157,7 @@ export async function sendFamilyActivationEmail(
           <ul style="margin:0;padding-left:18px;line-height:1.65;">
             <li><strong>Nessun addebito automatico:</strong> alla scadenza dei 7 giorni gratuiti (e alla fine di ogni mese da 30 giorni) non viene addebitato nulla in automatico.</li>
             <li><strong>Come attivare o rinnovare 30 giorni (9,90 € per profilo studente):</strong> puoi farlo in qualsiasi momento direttamente dalla scheda di tuo figlio dentro l&apos;<strong>Area Genitori</strong>, oppure dal link che riceverai via email 2 giorni prima della scadenza.</li>
-            <li><strong>Modalità di pagamento:</strong> il pagamento avviene tramite <strong>PayPal</strong>: puoi pagare con il tuo account PayPal oppure selezionare direttamente <strong>carta di debito o credito</strong>. Appena confermato, il profilo viene sbloccato per 30 giorni senza limiti e ricevi subito un&apos;email di conferma.</li>
+            <li><strong>Modalità di pagamento:</strong> il pagamento avviene tramite <strong>PayPal</strong> (dal tuo account PayPal, usando il saldo oppure la tua carta di debito o credito collegata). Appena confermato, il profilo viene sbloccato per 30 giorni senza limiti e ricevi subito un&apos;email di conferma.</li>
           </ul>
         </div>
 

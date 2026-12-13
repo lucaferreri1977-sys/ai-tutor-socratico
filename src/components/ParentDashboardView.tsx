@@ -369,7 +369,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
       if (res.ok && data.ok) {
         setChildReqResult({
           ok: true,
-          text: `Completa ora il pagamento di 9,90 € su PayPal (anche con carta di debito/credito): appena ricevuto, Luca attiverà il profilo di ${newChildName.trim()} per 30 giorni e ti invierà subito le credenziali via email.`,
+          text: `Completa ora il pagamento di 9,90 € tramite PayPal (dal tuo account PayPal, usando saldo o carta collegata): appena ricevuto, Luca attiverà il profilo di ${newChildName.trim()} per 30 giorni e ti invierà subito le credenziali via email.`,
         });
         setNewChildName('');
         setNewChildGrade('');
