@@ -326,13 +326,8 @@ export function LandingPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (heroPaused) return;
-    const timer = setInterval(() => {
-      setHeroSlideIdx((prev) => (prev + 1) % HERO_CHAT_EXAMPLES.length);
-    }, 6500);
-    return () => clearInterval(timer);
-  }, [heroPaused]);
+  // La transizione automatica del carosello è sincronizzata esattamente con la barra di avanzamento (10s, in pausa al passaggio mouse)
+  const HERO_SLIDE_DURATION_MS = 10000;
 
   const navItems = [
     { id: 'perche-socrate', label: 'Perché Socrate' },
@@ -866,19 +861,36 @@ export function LandingPage() {
                 </button>
 
                 <div className="flex items-center gap-1.5">
-                  {HERO_CHAT_EXAMPLES.map((example, idx) => (
-                    <button
-                      key={example.id}
-                      type="button"
-                      onClick={() => setHeroSlideIdx(idx)}
-                      aria-label={`Mostra esempio ${example.badge}`}
-                      className={`h-2 rounded-full transition-all cursor-pointer ${
-                        idx === heroSlideIdx
-                          ? 'w-5 bg-sky-600 dark:bg-sky-400'
-                          : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
-                      }`}
-                    />
-                  ))}
+                  {HERO_CHAT_EXAMPLES.map((example, idx) => {
+                    const isActive = idx === heroSlideIdx;
+                    return (
+                      <button
+                        key={example.id}
+                        type="button"
+                        onClick={() => setHeroSlideIdx(idx)}
+                        aria-label={`Mostra esempio ${example.badge}`}
+                        className={`relative h-2 rounded-full overflow-hidden transition-all cursor-pointer ${
+                          isActive
+                            ? 'w-9 bg-slate-200 dark:bg-slate-700/90'
+                            : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
+                        }`}
+                      >
+                        {isActive && (
+                          <span
+                            key={`progress-${heroSlideIdx}`}
+                            onAnimationEnd={() =>
+                              setHeroSlideIdx((prev) => (prev + 1) % HERO_CHAT_EXAMPLES.length)
+                            }
+                            className="block h-full w-full rounded-full bg-sky-600 dark:bg-sky-400 origin-left"
+                            style={{
+                              animation: `socrateProgressFill ${HERO_SLIDE_DURATION_MS}ms linear forwards`,
+                              animationPlayState: heroPaused ? 'paused' : 'running',
+                            }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <button
