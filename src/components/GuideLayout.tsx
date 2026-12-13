@@ -252,7 +252,7 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
               <span>7 giorni gratis • Senza carta • Nessun rinnovo automatico</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black leading-tight">
-              Vuoi provare Socrate con tuo figlio sul suo vero libro di scuola?
+              Metti alla prova Socrate con tuo figlio per 7 giorni
             </h2>
             <p className="text-sm text-sky-100/90 leading-relaxed max-w-2xl">
               Richiedi i 7 giorni di prova gratuita per il primo figlio (chat e verifiche sempre attive + fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche), senza carta di credito e senza rinnovo automatico. Se poi vorrai continuare, con 9,90 € per 30 giorni avrai tutto illimitato.
