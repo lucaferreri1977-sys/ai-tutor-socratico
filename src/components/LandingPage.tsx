@@ -1699,14 +1699,9 @@ export function LandingPage() {
             {/* Top Bar */}
             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
-                    {REAL_EXAMPLES[activeExampleIdx].badge}
-                  </span>
-                </div>
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate mt-0.5">
-                  {REAL_EXAMPLES[activeExampleIdx].title} — {REAL_EXAMPLES[activeExampleIdx].meta}
-                </h3>
+                <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 inline-block">
+                  {REAL_EXAMPLES[activeExampleIdx].badge}
+                </span>
               </div>
               <button
                 type="button"
