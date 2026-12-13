@@ -3,6 +3,7 @@ import { getFirestoreDb, TUTOR_FAMILIES_COLLECTION } from '@/lib/firebase-admin'
 import { isAdminAuthorized } from '@/lib/auth-check';
 import { hashPassword } from '@/lib/auth-token';
 import { validateStrongPassword } from '@/lib/password-policy';
+import { sendNewChildActivatedEmail } from '@/lib/activation-email';
 import {
   checkUsernamesAvailability,
   getFamilyById,
@@ -143,6 +144,15 @@ export async function PATCH(
       updated.parents = nextParents;
     }
 
+    const newlyAddedStudentsForEmail: Array<{
+      name: string;
+      username: string;
+      password: string;
+      gradeLabel: string;
+      plan: 'trial' | 'active' | 'founder';
+      expiresAt: string | null;
+    }> = [];
+
     if (Array.isArray(body.students)) {
       const nextStudents: FamilyStudentRecord[] = [];
       for (let i = 0; i < body.students.length; i++) {
@@ -217,17 +227,31 @@ export async function PATCH(
           }
         }
 
+        const resolvedGradeLabel =
+          (s.gradeLabel || '').trim() ||
+          (schoolLevel === 'superiore' ? HIGH_SCHOOL_TRACKS[track || 'scientifico'].label : 'Scuola Media');
+        const normalizedStuUsername = normalizeUsername(s.username);
+
+        if (!prev) {
+          newlyAddedStudentsForEmail.push({
+            name: s.name.trim(),
+            username: normalizedStuUsername,
+            password: newPass,
+            gradeLabel: resolvedGradeLabel,
+            plan: nextPlan,
+            expiresAt: nextExpiresAt,
+          });
+        }
+
         nextStudents.push({
           id: prev?.id || `stu-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
-          username: normalizeUsername(s.username),
+          username: normalizedStuUsername,
           name: s.name.trim(),
           avatar: s.avatar || prev?.avatar || '🎓',
           passwordHash: newPass ? hashPassword(newPass) : prev!.passwordHash,
           schoolLevel,
           highSchoolTrack: track,
-          gradeLabel:
-            (s.gradeLabel || '').trim() ||
-            (schoolLevel === 'superiore' ? HIGH_SCHOOL_TRACKS[track || 'scientifico'].label : 'Scuola Media'),
+          gradeLabel: resolvedGradeLabel,
           subjects,
           plan: nextPlan,
           status: nextStatus,
@@ -262,10 +286,23 @@ export async function PATCH(
     const db = getFirestoreDb();
     await db.collection(TUTOR_FAMILIES_COLLECTION).doc(id).set(updated);
 
+    // Se l'admin ha aggiunto uno o più NUOVI figli alla famiglia, invia automaticamente l'email di attivazione figlio al genitore
+    let newChildEmailSent = false;
+    if (newlyAddedStudentsForEmail.length > 0 && updated.email) {
+      const emailRes = await sendNewChildActivatedEmail({
+        toEmail: updated.email,
+        familyName: updated.name,
+        newStudents: newlyAddedStudentsForEmail,
+      });
+      newChildEmailSent = emailRes.sent;
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
         family: sanitizeFamilyForAdmin(updated),
+        newChildEmailSent,
+        newlyAddedCount: newlyAddedStudentsForEmail.length,
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );

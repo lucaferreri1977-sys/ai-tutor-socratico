@@ -415,10 +415,14 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
             ? ' (Email non inviata: usa il testo qui sotto)'
             : ''
         : '';
+      const newChildSuffix =
+        isEdit && data.newChildEmailSent
+          ? ' Email di attivazione del nuovo figlio inviata al genitore!'
+          : '';
       setFeedbackBanner({
         type: 'ok',
         text: isEdit
-          ? `Famiglia "${familyName}" aggiornata${pwdUpdatedCount > 0 ? ` (${pwdUpdatedCount} password salvate)` : ''}.`
+          ? `Famiglia "${familyName}" aggiornata${pwdUpdatedCount > 0 ? ` (${pwdUpdatedCount} password salvate)` : ''}.${newChildSuffix}`
           : `Famiglia "${familyName}" creata con successo!${emailSuffix}`,
       });
       await fetchAll();

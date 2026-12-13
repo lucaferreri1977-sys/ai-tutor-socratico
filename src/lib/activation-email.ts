@@ -214,3 +214,136 @@ export async function sendFamilyActivationEmail(
     return { sent: false, error: 'Errore di rete durante invio email.' };
   }
 }
+
+export interface NewChildActivationEmailParams {
+  toEmail: string;
+  familyName: string;
+  newStudents: Array<{
+    name: string;
+    username: string;
+    password: string;
+    gradeLabel: string;
+    plan: 'trial' | 'active' | 'founder';
+    expiresAt: string | null;
+  }>;
+}
+
+/**
+ * Invia al genitore l'email di conferma attivazione quando l'amministratore aggiunge
+ * uno o più nuovi figli alla famiglia (con credenziali di accesso e data di scadenza).
+ */
+export async function sendNewChildActivatedEmail(
+  params: NewChildActivationEmailParams
+): Promise<{ sent: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    return { sent: false, error: 'RESEND_API_KEY non configurata.' };
+  }
+  if (!params.toEmail || !params.toEmail.includes('@') || params.newStudents.length === 0) {
+    return { sent: false, error: 'Destinatario o studenti non validi.' };
+  }
+
+  const fromEmail =
+    process.env.WAITLIST_FROM_EMAIL?.trim() || 'Socrate <info@socratetutor.it>';
+  const replyTo =
+    process.env.WAITLIST_NOTIFY_EMAIL?.trim() ||
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ||
+    'info@socratetutor.it';
+
+  const namesList = params.newStudents.map((s) => s.name).join(', ');
+  const isPlural = params.newStudents.length > 1;
+
+  const studentBlocksHtml = params.newStudents
+    .map((s) => {
+      const expiryLabel =
+        s.plan === 'founder' || !s.expiresAt
+          ? 'Accesso Illimitato (Founder)'
+          : s.plan === 'trial'
+            ? `Prova gratuita attiva fino al ${new Date(s.expiresAt).toLocaleDateString('it-IT')}`
+            : `Abbonamento attivo senza limiti fino al ${new Date(s.expiresAt).toLocaleDateString('it-IT')}`;
+      return `
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-bottom:10px;">
+          <div style="font-weight:800;color:#0f172a;font-size:15px;margin-bottom:4px;">🎓 ${escapeHtml(s.name)} <span style="font-weight:500;color:#64748b;font-size:12px;">(${escapeHtml(s.gradeLabel)})</span></div>
+          <div style="font-size:12.5px;color:#059669;font-weight:700;margin-bottom:8px;">✅ ${escapeHtml(expiryLabel)}</div>
+          <div style="font-size:13.5px;color:#334155;">Nome utente: <code style="background:#e2e8f0;padding:2px 7px;border-radius:6px;font-weight:700;color:#0f172a;">${escapeHtml(s.username)}</code></div>
+          <div style="font-size:13.5px;color:#334155;margin-top:4px;">Password: <code style="background:#e2e8f0;padding:2px 7px;border-radius:6px;font-weight:700;color:#0f172a;">${escapeHtml(s.password)}</code></div>
+        </div>`;
+    })
+    .join('');
+
+  const html = `
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f1f5f9;padding:28px 16px;color:#0f172a;">
+    <div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:20px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 10px 25px rgba(15,23,42,0.06);">
+      <div style="background:linear-gradient(135deg,#059669,#0284c7);padding:26px 28px;color:#ffffff;">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.9;">
+          Socrate • Nuovo profilo attivato
+        </div>
+        <h1 style="margin:6px 0 0;font-size:22px;line-height:1.25;font-weight:800;">
+          🎉 ${isPlural ? `I profili di ${escapeHtml(namesList)} sono attivi!` : `Il profilo di ${escapeHtml(namesList)} è attivo!`}
+        </h1>
+      </div>
+
+      <div style="padding:26px 28px;font-size:14.5px;line-height:1.65;color:#334155;">
+        <p style="margin-top:0;">
+          Ciao <strong>${escapeHtml(params.familyName)}</strong>,<br/>
+          ti confermiamo che ${isPlural ? 'i nuovi profili studente sono stati attivati' : `il profilo studente di <strong>${escapeHtml(namesList)}</strong> è stato attivato`} ed è già pronto per iniziare a studiare su <strong>Socrate</strong>!
+        </p>
+
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px 14px;margin:14px 0;font-size:12.5px;color:#92400e;">
+          <strong>Nota importante:</strong> Nome utente e Password distinguono <strong>MAIUSCOLE e minuscole</strong> (ti consigliamo di copiarli esattamente come indicati qui sotto).
+        </div>
+
+        <h2 style="font-size:14px;font-weight:800;color:#0f172a;margin:18px 0 10px;">
+          Credenziali di accesso
+        </h2>
+        ${studentBlocksHtml}
+
+        <div style="text-align:center;margin:24px 0 16px;">
+          <a href="https://www.socratetutor.it/app" style="display:inline-block;background:linear-gradient(135deg,#0284c7,#4f46e5);color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 28px;border-radius:14px;">
+            Accedi subito a Socrate →
+          </a>
+        </div>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 15px;font-size:12.5px;color:#166534;">
+          <strong>Nessun rinnovo automatico:</strong> alla scadenza non verrà addebitato nulla in automatico. Dalla tua Area Genitori potrai controllare in qualsiasi momento lo stato del profilo, le materie e i giorni rimasti.
+        </div>
+
+        <p style="margin:18px 0 0;font-size:13px;color:#0f172a;">
+          Buon studio,<br/>
+          <strong>Luca</strong> (Papà e creatore di Socrate)<br/>
+          <a href="https://www.socratetutor.it" style="color:#0284c7;text-decoration:none;">www.socratetutor.it</a>
+        </p>
+      </div>
+    </div>
+  </div>`;
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [params.toEmail],
+        reply_to: replyTo,
+        subject: isPlural
+          ? `🎉 Profili studente attivati su Socrate (${namesList})`
+          : `🎉 Il profilo di ${namesList} su Socrate è attivo!`,
+        html,
+      }),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      console.error('Resend new child activation email failed:', txt);
+      return { sent: false, error: 'Invio email attivazione figlio fallito.' };
+    }
+
+    return { sent: true };
+  } catch (err) {
+    console.error('Resend new child activation email error:', err);
+    return { sent: false, error: 'Errore di rete durante invio email.' };
+  }
+}
