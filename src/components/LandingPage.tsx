@@ -1074,7 +1074,7 @@ export function LandingPage() {
             </div>
             <div className="space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">
               <p>
-                &ldquo;Socrate non nasce in un ufficio marketing: l&apos;ho costruito prima di tutto per i miei tre figli, migliorandolo giorno dopo giorno sulle loro vere verifiche, sui loro libri di scuola e sulle difficoltà reali del pomeriggio. Dopo mesi di utilizzo e oltre cento sessioni di studio, vedendo quanto li aiutava a ragionare da soli senza copiare, ho deciso di condividerlo anche con altri genitori.
+                &ldquo;Socrate non nasce in un ufficio marketing: l&apos;ho costruito prima di tutto per i miei tre figli. Tra lavoro e impegni di ogni giorno non riuscivo ad affiancarli tutto il pomeriggio sui libri, e cercavo un supporto efficace che non facesse i compiti al posto loro, ma li guidasse passo dopo passo lasciandomi sempre il controllo su come stavano andando. Dopo mesi di utilizzo sulle loro vere verifiche e oltre cento sessioni di studio, vedendo quanto li aiutava a ragionare da soli senza copiare, ho deciso di condividerlo anche con altri genitori.
               </p>
               <p>
                 Dopo i <strong>7 giorni di prova gratuita</strong>, l&apos;abbonamento è di <strong>9,90 €/mese</strong>: serve a coprire i costi reali dei motori di Intelligenza Artificiale di alta qualità che lavorano dietro le quinte su ogni chat, mappa e verifica, mantenendo Socrate un ambiente <strong>100% pulito, privato e senza pubblicità</strong> per i nostri ragazzi.&rdquo;
