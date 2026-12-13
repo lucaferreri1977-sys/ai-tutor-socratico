@@ -31,7 +31,7 @@ export const ALL_GUIDES: GuideMeta[] = [
       'Cos’è il metodo socratico applicato all’Intelligenza Artificiale, perché ChatGPT non basta per i ragazzi e come guidarli a ragionare passo dopo passo.',
     readingTime: '5 min di lettura',
     datePublished: '2026-12-11',
-    dateModified: '2026-12-11',
+    dateModified: '2026-12-13',
   },
   {
     slug: 'studiare-con-ai-medie-superiori',
@@ -43,7 +43,7 @@ export const ALL_GUIDES: GuideMeta[] = [
       'Guida pratica in 4 passi per trasformare le pagine del libro di scuola in riassunti PDF, mappe mentali, infografiche e verifiche simulate con voto.',
     readingTime: '5 min di lettura',
     datePublished: '2026-12-11',
-    dateModified: '2026-12-11',
+    dateModified: '2026-12-13',
   },
   {
     slug: 'ai-studio-dsa-bes',
@@ -55,7 +55,7 @@ export const ALL_GUIDES: GuideMeta[] = [
       'Come usare mappe mentali ad alto contrasto, infografiche visive e spiegazioni guidate passo dopo passo per aiutare gli studenti con DSA e BES a studiare con più serenità.',
     readingTime: '5 min di lettura',
     datePublished: '2026-12-11',
-    dateModified: '2026-12-11',
+    dateModified: '2026-12-13',
   },
 ];
 
@@ -249,13 +249,13 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
           <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-900 text-white border border-sky-500/30 shadow-lg space-y-4">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>7 giorni gratis • Senza carta</span>
+              <span>7 giorni gratis • Senza carta • Nessun rinnovo automatico</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black leading-tight">
               Vuoi provare Socrate con tuo figlio sul suo vero libro di scuola?
             </h2>
             <p className="text-sm text-sky-100/90 leading-relaxed max-w-2xl">
-              Richiedi i 7 giorni di prova gratuita senza carta di credito: tuo figlio potrà dialogare con il metodo socratico, creare riassunti PDF, mappe mentali, infografiche e verifiche simulate, mentre tu controlli tutto dal Pannello Genitori.
+              Richiedi i 7 giorni di prova gratuita per il primo figlio (chat e verifiche sempre attive + fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche), senza carta di credito e senza rinnovo automatico. Se poi vorrai continuare, con 9,90 € per 30 giorni avrai tutto illimitato.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
@@ -311,6 +311,12 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
             <span>• Tutor AI Socratico per lo Studio</span>
           </Link>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <a
+              href="mailto:info@socratetutor.it"
+              className="hover:text-sky-600 dark:hover:text-sky-400 font-semibold"
+            >
+              info@socratetutor.it
+            </a>
             <Link href="/privacy" className="hover:text-sky-600 dark:hover:text-sky-400">
               Privacy
             </Link>
