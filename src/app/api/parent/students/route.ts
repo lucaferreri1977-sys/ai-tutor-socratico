@@ -4,6 +4,7 @@ import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-che
 import { checkUsernamesAvailability, getFamilyById, normalizeUsername } from '@/lib/families';
 import { hashPassword } from '@/lib/auth-token';
 import { validateStrongPassword } from '@/lib/password-policy';
+import { sendChildDeletedEmails, sendNewChildActivatedEmail } from '@/lib/activation-email';
 import {
   FamilyStudentRecord,
   HIGH_SCHOOL_TRACKS,
@@ -118,6 +119,24 @@ export async function POST(req: NextRequest) {
 
     const db = getFirestoreDb();
     await db.collection(TUTOR_FAMILIES_COLLECTION).doc(family.id).set(family);
+
+    // Invia al genitore anche l'email di attivazione del 1° figlio con credenziali, istruzioni d'accesso e guida Aule Studio
+    if (family.email) {
+      await sendNewChildActivatedEmail({
+        toEmail: family.email,
+        familyName: family.name,
+        newStudents: [
+          {
+            name: newStudent.name,
+            username: newStudent.username,
+            password,
+            gradeLabel: newStudent.gradeLabel,
+            plan: newStudent.plan || 'trial',
+            expiresAt: newStudent.expiresAt || null,
+          },
+        ],
+      }).catch(() => {});
+    }
 
     return new Response(
       JSON.stringify({
@@ -252,8 +271,8 @@ export async function DELETE(req: NextRequest) {
       });
     }
 
-    const exists = (family.students || []).some((s) => s.id === studentId);
-    if (!exists) {
+    const targetStudent = (family.students || []).find((s) => s.id === studentId);
+    if (!targetStudent) {
       return new Response(JSON.stringify({ error: 'Profilo studente non trovato nella tua famiglia.' }), {
         status: 404,
         headers: { 'Content-Type': 'application/json' },
@@ -267,6 +286,15 @@ export async function DELETE(req: NextRequest) {
 
     const db = getFirestoreDb();
     await db.collection(TUTOR_FAMILIES_COLLECTION).doc(family.id).set(family);
+
+    // Invia email di conferma al genitore + notifica all'amministratore
+    await sendChildDeletedEmails({
+      familyName: family.name,
+      parentEmail: family.email,
+      studentName: targetStudent.name,
+      studentUsername: targetStudent.username,
+      remainingStudentsCount: family.students.length,
+    }).catch(() => {});
 
     return new Response(
       JSON.stringify({

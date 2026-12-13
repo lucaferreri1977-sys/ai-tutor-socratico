@@ -298,7 +298,32 @@ export async function sendNewChildActivatedEmail(
         </h2>
         ${studentBlocksHtml}
 
-        <div style="text-align:center;margin:24px 0 16px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:15px 18px;margin:16px 0;">
+          <div style="font-weight:800;color:#0f172a;font-size:13.5px;margin-bottom:8px;">
+            🔑 Come accedere (in 30 secondi)
+          </div>
+          <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#334155;">
+            <li>Apri <a href="https://www.socratetutor.it/app" style="color:#0284c7;font-weight:700;text-decoration:none;">www.socratetutor.it/app</a> da computer, tablet o smartphone.</li>
+            <li>Inserisci <strong>Nome utente</strong> e <strong>Password</strong> dello studente indicati sopra (rispettando maiuscole e minuscole).</li>
+            <li>Scegli la <strong>materia</strong> dall&apos;elenco ed entra subito nell&apos;Aula Studio!</li>
+          </ol>
+        </div>
+
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:16px 18px;margin:16px 0;">
+          <div style="font-weight:800;color:#0369a1;font-size:13.5px;margin-bottom:8px;">
+            🏛️ Cosa può fare tuo figlio nelle Aule Studio di Socrate
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#1e293b;">
+            <li><strong>Stanze dedicate per materia:</strong> ogni materia ha il proprio spazio ordinato (puoi aggiungerne o toglierne altre in qualsiasi momento dalla tua Area Genitori).</li>
+            <li><strong>Chat con metodo socratico:</strong> Socrate non dà mai risposte pronte da copiare, ma guida passo passo con domande e suggerimenti per far capire davvero l&apos;argomento.</li>
+            <li><strong>Foto delle pagine del libro e PDF:</strong> può scattare foto del quaderno/libro o caricare un capitolo in PDF per studiare esattamente sul programma della sua classe.</li>
+            <li><strong>Riassunti PDF, Mappe Mentali e Infografiche:</strong> con un clic trasforma il materiale caricato in dispense A4 complete, mappe mentali a raggiera e infografiche illustrate, utili anche per studenti DSA/BES.</li>
+            <li><strong>Verifiche con voto in decimi e Mini-Test di Rivincita:</strong> può simulare verifiche miste (scelta multipla e domande aperte) per allenarsi prima di interrogazioni e compiti in classe, ripassando subito gli errori.</li>
+            <li><strong>100% concentrato sullo studio:</strong> l&apos;aula blocca automaticamente richieste fuori tema o distrazioni.</li>
+          </ul>
+        </div>
+
+        <div style="text-align:center;margin:22px 0 16px;">
           <a href="https://www.socratetutor.it/app" style="display:inline-block;background:linear-gradient(135deg,#0284c7,#4f46e5);color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 28px;border-radius:14px;">
             Accedi subito a Socrate →
           </a>
@@ -346,4 +371,142 @@ export async function sendNewChildActivatedEmail(
     console.error('Resend new child activation email error:', err);
     return { sent: false, error: 'Errore di rete durante invio email.' };
   }
+}
+
+export interface ChildDeletedEmailParams {
+  familyName: string;
+  parentEmail?: string;
+  studentName: string;
+  studentUsername: string;
+  remainingStudentsCount: number;
+}
+
+/**
+ * Invia una doppia email quando un genitore elimina il profilo di un figlio:
+ * 1) Email di conferma al genitore
+ * 2) Email di notifica all'amministratore di Socrate
+ */
+export async function sendChildDeletedEmails(
+  params: ChildDeletedEmailParams
+): Promise<{ parentSent: boolean; adminSent: boolean }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return { parentSent: false, adminSent: false };
+
+  const fromEmail =
+    process.env.WAITLIST_FROM_EMAIL?.trim() || 'Socrate <info@socratetutor.it>';
+  const adminEmail =
+    process.env.WAITLIST_NOTIFY_EMAIL?.trim() ||
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ||
+    'info@socratetutor.it';
+
+  const dateIt = new Date().toLocaleString('it-IT', {
+    timeZone: 'Europe/Rome',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  let parentSent = false;
+  let adminSent = false;
+
+  // 1) Email di conferma al genitore
+  if (params.parentEmail && params.parentEmail.includes('@')) {
+    const parentHtml = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f1f5f9;padding:28px 16px;color:#0f172a;">
+      <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:18px;border:1px solid #e2e8f0;overflow:hidden;">
+        <div style="background:#0f172a;padding:22px 26px;color:#ffffff;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;">
+            Socrate • Area Genitori
+          </div>
+          <h1 style="margin:6px 0 0;font-size:20px;font-weight:800;">
+            Profilo di ${escapeHtml(params.studentName)} eliminato
+          </h1>
+        </div>
+        <div style="padding:24px 26px;font-size:14px;line-height:1.65;color:#334155;">
+          <p style="margin-top:0;">
+            Ciao <strong>${escapeHtml(params.familyName)}</strong>,
+          </p>
+          <p>
+            ti confermiamo che il profilo studente di <strong>${escapeHtml(params.studentName)}</strong> (<code>@${escapeHtml(params.studentUsername)}</code>) è stato eliminato correttamente il <strong>${escapeHtml(dateIt)}</strong>.
+          </p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 15px;font-size:13px;color:#475569;margin:14px 0;">
+            • Le credenziali di accesso dello studente sono state disattivate subito.<br/>
+            • Il tuo account Genitore rimane sempre attivo e accessibile.<br/>
+            • Eventuali nuovi profili futuri potranno essere attivati dalla tua Area Genitori (la prova gratuita di 7 giorni è valida una sola volta per famiglia e non è riattivabile).
+          </div>
+          <p style="margin-bottom:0;font-size:13px;color:#0f172a;">
+            Per qualsiasi necessità rispondi pure a questa email.<br/>
+            <strong>Luca</strong> (Socrate)
+          </p>
+        </div>
+      </div>
+    </div>`;
+
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [params.parentEmail],
+          reply_to: adminEmail,
+          subject: `Conferma eliminazione profilo ${params.studentName} su Socrate`,
+          html: parentHtml,
+        }),
+      });
+      parentSent = r.ok;
+    } catch (err) {
+      console.error('Child deleted parent email error:', err);
+    }
+  }
+
+  // 2) Email di notifica all'amministratore
+  const adminHtml = `
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#f8fafc;color:#0f172a;">
+    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;">
+      <div style="font-size:18px;font-weight:800;color:#e11d48;margin-bottom:6px;">
+        🗑️ Profilo figlio eliminato dal genitore
+      </div>
+      <p style="margin:0 0 14px;font-size:13.5px;color:#475569;">
+        Un genitore ha eliminato un profilo studente dalla propria Area Genitori.
+      </p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.7;">
+        <div><strong>Famiglia:</strong> ${escapeHtml(params.familyName)}</div>
+        <div><strong>Email genitore:</strong> ${escapeHtml(params.parentEmail || 'Non indicata')}</div>
+        <div><strong>Figlio eliminato:</strong> ${escapeHtml(params.studentName)} (@${escapeHtml(params.studentUsername)})</div>
+        <div><strong>Figli rimasti in famiglia:</strong> ${params.remainingStudentsCount}</div>
+        <div><strong>Data e ora:</strong> ${escapeHtml(dateIt)}</div>
+      </div>
+      <p style="margin:12px 0 0;font-size:12px;color:#64748b;">
+        Nota anti-abuso: <code>trialUsed</code> è rimasto bloccato su <code>true</code> per questa famiglia.
+      </p>
+    </div>
+  </div>`;
+
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [adminEmail],
+        reply_to: params.parentEmail || adminEmail,
+        subject: `🗑️ Figlio eliminato: ${params.studentName} (${params.familyName})`,
+        html: adminHtml,
+      }),
+    });
+    adminSent = r.ok;
+  } catch (err) {
+    console.error('Child deleted admin email error:', err);
+  }
+
+  return { parentSent, adminSent };
 }
