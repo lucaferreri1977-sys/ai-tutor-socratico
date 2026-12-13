@@ -72,12 +72,7 @@ export async function sendFamilyActivationEmail(
     })
     .join('');
 
-  const hasInitialStudents = params.students.length > 0;
-  const trialBanner = params.trialDays
-    ? hasInitialStudents
-      ? `La tua <strong>prova gratuita di ${params.trialDays} giorni</strong> è attiva da subito, senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Durante la prova hai chat socratica illimitata, verifiche simulate + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong>.`
-      : `Il tuo <strong>profilo Genitore è attivo da subito</strong> (e non scade mai!). Appena accedi all&apos;Area Genitori potrai creare in autonomia il profilo del tuo <strong>primo figlio</strong>, che godrà subito di <strong>${params.trialDays} giorni di prova gratuita</strong> (chat illimitata, verifiche + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche</strong>) senza carta di credito e con <strong>nessun rinnovo automatico</strong>.`
-    : `Il tuo accesso a <strong>Socrate</strong> è attivo da subito! <strong>Nessun rinnovo automatico</strong>: decidi sempre tu quando rinnovare.`;
+  const trialBanner = `Il tuo <strong>profilo Genitore è attivo da subito</strong> (e non scade mai!). Appena accedi all&apos;Area Genitori potrai creare in autonomia il profilo del tuo <strong>primo figlio</strong>, che avrà subito <strong>7 giorni di prova gratuita</strong> (chat socratica e verifiche sempre attive + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong>) senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Se poi deciderai di attivare il mese completo a pagamento (9,90 € / 30 giorni), tutti i limiti spariscono e avrai tutto illimitato.`;
 
   const html = `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:620px;margin:0 auto;padding:20px;color:#0f172a;">
@@ -132,29 +127,21 @@ export async function sendFamilyActivationEmail(
             <li><strong>🏅 Verifiche</strong>: l&apos;elenco di tutte le verifiche simulate svolte da tuo figlio, con voto in decimi e dettaglio di ogni domanda e risposta.</li>
             <li><strong>💬 Trascrizioni</strong>: tutte le conversazioni reali tra tuo figlio e Socrate, così vedi sempre cosa ha studiato e su cosa ha avuto dubbi.</li>
             <li><strong>📖 Materie</strong>: per scegliere la scuola (Media o indirizzo di Superiore), attivare o aggiungere qualsiasi materia specifica della sua classe e salvare subito.</li>
-            <li><strong>👤+ Aggiungi figlio</strong>: il pulsante in alto nella barra per richiedere l&apos;attivazione di un secondo figlio (con stanza, materie e scadenza dedicate).</li>
+            <li><strong>👤+ Aggiungi figlio</strong>: il pulsante in alto nella barra per creare il tuo primo figlio gratis (7 giorni) oppure richiedere l&apos;attivazione di figli successivi (con stanza, materie e scadenza dedicate).</li>
           </ul>
-          <p style="margin:10px 0 0;font-size:12px;color:#64748b;">
-            Vuoi cambiare il nome o le credenziali dei profili genitore o figlio? Scrivimi rispondendo direttamente a questa email e lo aggiorno subito per te.
-          </p>
         </div>
 
-        ${
-          hasInitialStudents
-            ? `<h2 style="font-size:15px;color:#0f172a;margin:22px 0 8px;">🎓 2. Accesso Studente &amp; Materie iniziali</h2>
-        ${studentBlocksHtml}`
-            : `<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:13px;color:#0c4a6e;">
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:13px;color:#0c4a6e;">
           <div style="font-weight:800;margin-bottom:6px;">🎁 2. Crea il tuo primo figlio e inizia i 7 giorni gratis!</div>
           <ol style="margin:0;padding-left:18px;line-height:1.65;">
             <li>Accedi su <strong>socratetutor.it/app</strong> con le credenziali <strong>Genitore</strong> qui sopra.</li>
             <li>Clicca sul pulsante <strong>Crea il 1° figlio gratis</strong> (o <strong>+ Aggiungi figlio</strong> in alto).</li>
-            <li>Scegli nome, nome utente, password sicura e scuola (Media o Superiore): partiranno subito i <strong>7 giorni gratuiti</strong> con countdown visibile nella scheda del figlio.</li>
+            <li>Inserisci nome, nome utente, password e scuola (Media o Superiore): partiranno subito i <strong>7 giorni gratuiti</strong> (con fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche; passando poi al mese a pagamento da 9,90 € tutti i limiti spariscono e diventa tutto illimitato).</li>
           </ol>
           <p style="margin:8px 0 0;font-size:12px;color:#0369a1;">
-            <strong>Importante:</strong> i 7 giorni di prova gratuita valgono solo per il <strong>primo figlio</strong> creato. Se vorrai aggiungere un secondo figlio, potrai richiederlo sempre da <strong>+ Aggiungi figlio</strong> con piano mensile da 9,90 € / 30 giorni.
+            <strong>Importante:</strong> i 7 giorni di prova gratuita valgono solo per il <strong>primo figlio</strong> creato. Se vorrai aggiungere un secondo figlio, potrai richiederlo sempre da <strong>+ Aggiungi figlio</strong> con piano mensile senza limiti da 9,90 € / 30 giorni.
           </p>
-        </div>`
-        }
+        </div>
 
         <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:13px;color:#0c4a6e;">
           <div style="font-weight:800;margin-bottom:6px;">📚 Come personalizzare le materie (soprattutto per le Superiori)</div>
@@ -252,34 +239,79 @@ export async function sendNewChildActivatedEmail(
 
   const namesList = params.newStudents.map((s) => s.name).join(', ');
   const isPlural = params.newStudents.length > 1;
+  const isTrialEmail = params.newStudents.every((s) => s.plan === 'trial');
+  const isFounderEmail = params.newStudents.every((s) => s.plan === 'founder' || !s.expiresAt);
+  const activationDateStr = new Date().toLocaleDateString('it-IT', {
+    timeZone: 'Europe/Rome',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 
   const studentBlocksHtml = params.newStudents
     .map((s) => {
+      const expStr = s.expiresAt
+        ? new Date(s.expiresAt).toLocaleDateString('it-IT', {
+            timeZone: 'Europe/Rome',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          })
+        : null;
       const expiryLabel =
-        s.plan === 'founder' || !s.expiresAt
-          ? 'Accesso Illimitato (Founder)'
+        s.plan === 'founder' || !expStr
+          ? `Attivato il ${activationDateStr} • Accesso Illimitato (Founder)`
           : s.plan === 'trial'
-            ? `Prova gratuita attiva fino al ${new Date(s.expiresAt).toLocaleDateString('it-IT')}`
-            : `Abbonamento attivo senza limiti fino al ${new Date(s.expiresAt).toLocaleDateString('it-IT')}`;
+            ? `Prova gratuita 7 giorni: attivata il ${activationDateStr}, scade il ${expStr}`
+            : `Abbonamento completo senza limiti: attivato il ${activationDateStr}, scade il ${expStr}`;
       return `
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-bottom:10px;">
           <div style="font-weight:800;color:#0f172a;font-size:15px;margin-bottom:4px;">🎓 ${escapeHtml(s.name)} <span style="font-weight:500;color:#64748b;font-size:12px;">(${escapeHtml(s.gradeLabel)})</span></div>
-          <div style="font-size:12.5px;color:#059669;font-weight:700;margin-bottom:8px;">✅ ${escapeHtml(expiryLabel)}</div>
+          <div style="font-size:12.5px;color:${s.plan === 'trial' ? '#b45309' : '#059669'};font-weight:700;margin-bottom:8px;">${s.plan === 'trial' ? '⏳' : '✅'} ${escapeHtml(expiryLabel)}</div>
           <div style="font-size:13.5px;color:#334155;">Nome utente: <code style="background:#e2e8f0;padding:2px 7px;border-radius:6px;font-weight:700;color:#0f172a;">${escapeHtml(s.username)}</code></div>
           <div style="font-size:13.5px;color:#334155;margin-top:4px;">Password: <code style="background:#e2e8f0;padding:2px 7px;border-radius:6px;font-weight:700;color:#0f172a;">${escapeHtml(s.password)}</code></div>
         </div>`;
     })
     .join('');
 
+  const headerTag = isTrialEmail
+    ? 'Socrate • Prova gratuita 7 giorni attiva'
+    : isFounderEmail
+      ? 'Socrate • Profilo Illimitato attivo'
+      : 'Socrate • Abbonamento mensile attivo';
+
+  const headerTitle = isTrialEmail
+    ? `🎉 Profilo di ${escapeHtml(namesList)} attivo: iniziano i 7 giorni gratuiti!`
+    : isPlural
+      ? `🎉 I profili di ${escapeHtml(namesList)} sono attivi senza limiti!`
+      : `🎉 Il profilo di ${escapeHtml(namesList)} è attivo senza limiti!`;
+
+  const planBannerHtml = isTrialEmail
+    ? `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:13px;color:#92400e;line-height:1.6;">
+        <strong>⏳ Cosa include la prova gratuita di 7 giorni:</strong><br/>
+        Chat socratica e verifiche sempre attive + fino a <strong>5 Riassunti PDF</strong>, <strong>5 Mappe Mentali</strong> e <strong>5 Infografiche illustrate</strong>.<br/>
+        Quando vorrai attivare il mese a pagamento (<strong>9,90 € / 30 giorni</strong>, senza rinnovo automatico), <strong>tutti i limiti spariscono e diventa tutto illimitato</strong>!
+      </div>`
+    : `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:13px;color:#166534;line-height:1.6;">
+        <strong>✅ Abbonamento completo senza limiti attivo:</strong><br/>
+        Chat socratica, verifiche con voto in decimi, Riassunti PDF A4, Mappe Mentali e Infografiche illustrate sono tutti <strong>illimitati</strong> fino alla data di scadenza indicata sopra.
+      </div>`;
+
+  const emailSubject = isTrialEmail
+    ? `🎉 Profilo di ${namesList} attivo: iniziano i 7 giorni gratuiti su Socrate!`
+    : isPlural
+      ? `🎉 Profili studente attivati senza limiti su Socrate (${namesList})`
+      : `🎉 Profilo di ${namesList} attivo senza limiti su Socrate!`;
+
   const html = `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f1f5f9;padding:28px 16px;color:#0f172a;">
     <div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:20px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 10px 25px rgba(15,23,42,0.06);">
       <div style="background:linear-gradient(135deg,#059669,#0284c7);padding:26px 28px;color:#ffffff;">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.9;">
-          Socrate • Nuovo profilo attivato
+          ${headerTag}
         </div>
-        <h1 style="margin:6px 0 0;font-size:22px;line-height:1.25;font-weight:800;">
-          🎉 ${isPlural ? `I profili di ${escapeHtml(namesList)} sono attivi!` : `Il profilo di ${escapeHtml(namesList)} è attivo!`}
+        <h1 style="margin:6px 0 0;font-size:21px;line-height:1.25;font-weight:800;">
+          ${headerTitle}
         </h1>
       </div>
 
@@ -289,12 +321,14 @@ export async function sendNewChildActivatedEmail(
           ti confermiamo che ${isPlural ? 'i nuovi profili studente sono stati attivati' : `il profilo studente di <strong>${escapeHtml(namesList)}</strong> è stato attivato`} ed è già pronto per iniziare a studiare su <strong>Socrate</strong>!
         </p>
 
-        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px 14px;margin:14px 0;font-size:12.5px;color:#92400e;">
+        ${planBannerHtml}
+
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:11px 14px;margin:14px 0;font-size:12.5px;color:#334155;">
           <strong>Nota importante:</strong> Nome utente e Password distinguono <strong>MAIUSCOLE e minuscole</strong> (ti consigliamo di copiarli esattamente come indicati qui sotto).
         </div>
 
         <h2 style="font-size:14px;font-weight:800;color:#0f172a;margin:18px 0 10px;">
-          Credenziali di accesso
+          Credenziali di accesso e validità
         </h2>
         ${studentBlocksHtml}
 
@@ -317,7 +351,7 @@ export async function sendNewChildActivatedEmail(
             <li><strong>Stanze dedicate per materia:</strong> ogni materia ha il proprio spazio ordinato (puoi aggiungerne o toglierne altre in qualsiasi momento dalla tua Area Genitori).</li>
             <li><strong>Chat con metodo socratico:</strong> Socrate non dà mai risposte pronte da copiare, ma guida passo passo con domande e suggerimenti per far capire davvero l&apos;argomento.</li>
             <li><strong>Foto delle pagine del libro e PDF:</strong> può scattare foto del quaderno/libro o caricare un capitolo in PDF per studiare esattamente sul programma della sua classe.</li>
-            <li><strong>Riassunti PDF, Mappe Mentali e Infografiche:</strong> con un clic trasforma il materiale caricato in dispense A4 complete, mappe mentali a raggiera e infografiche illustrate, utili anche per studenti DSA/BES.</li>
+            <li><strong>Riassunti PDF, Mappe Mentali e Infografiche:</strong> per generarli basta allegare le foto o il PDF e scrivere in chat a Socrate, ad esempio: <em>&ldquo;Socrate, creami un riassunto sulla base delle foto o del PDF che ti ho inviato&rdquo;</em> (oppure chiedere una mappa mentale o un&apos;infografica, o cliccare direttamente i pulsanti rapidi sotto gli allegati).</li>
             <li><strong>Verifiche con voto in decimi e Mini-Test di Rivincita:</strong> può simulare verifiche miste (scelta multipla e domande aperte) per allenarsi prima di interrogazioni e compiti in classe, ripassando subito gli errori.</li>
             <li><strong>100% concentrato sullo studio:</strong> l&apos;aula blocca automaticamente richieste fuori tema o distrazioni.</li>
           </ul>
@@ -353,9 +387,7 @@ export async function sendNewChildActivatedEmail(
         from: fromEmail,
         to: [params.toEmail],
         reply_to: replyTo,
-        subject: isPlural
-          ? `🎉 Profili studente attivati su Socrate (${namesList})`
-          : `🎉 Il profilo di ${namesList} su Socrate è attivo!`,
+        subject: emailSubject,
         html,
       }),
     });

@@ -148,7 +148,7 @@ async function sendParentWelcomeEmail(lead: {
         </p>
 
         <p style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 16px 0;">
-          Appena si libera il prossimo slot di accesso ti invieremo direttamente qui le tue credenziali per provare <strong>Socrate gratis per 7 giorni</strong> (senza carta di credito e senza alcun obbligo di rinnovo).
+          Appena si libera il prossimo slot di accesso ti invieremo direttamente qui le tue credenziali per provare <strong>Socrate gratis per 7 giorni</strong> (chat e verifiche sempre attive + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche</strong>), senza carta di credito e senza alcun obbligo di rinnovo. Se poi vorrai attivare il mese a pagamento (9,90 € / 30 giorni), tutti i limiti spariranno e avrai tutto illimitato.
         </p>
 
         <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:16px 18px;margin:0 0 18px 0;">
@@ -157,7 +157,7 @@ async function sendParentWelcomeEmail(lead: {
           </div>
           <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;color:#1e293b;">
             <li><strong>Studio guidato anti-copia:</strong> Socrate non dà risposte pronte, ma fa ragionare passo dopo passo.</li>
-            <li><strong>Dal vero libro di testo:</strong> crea Riassunti PDF A4, Mappe Mentali a raggiera e Infografiche illustrate.</li>
+            <li><strong>Dal vero libro di testo:</strong> allega foto o PDF e chiedi in chat a Socrate (es. <em>&ldquo;Socrate, creami un riassunto sulla base delle foto o del PDF che ti ho inviato&rdquo;</em>) per generare Riassunti PDF A4, Mappe Mentali a raggiera e Infografiche illustrate.</li>
             <li><strong>Verifiche simulate &amp; Pannello Genitori:</strong> test misti (domande chiuse + aperte) con controllo completo dal tuo account genitore.</li>
           </ul>
         </div>
