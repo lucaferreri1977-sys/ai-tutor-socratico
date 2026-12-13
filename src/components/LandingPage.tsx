@@ -59,10 +59,10 @@ const REAL_EXAMPLES = [
   {
     id: 'riassunto-1',
     badge: 'RIASSUNTO COMPLETO',
-    title: 'Riassunto Completo',
+    title: "L'Universo e il Sistema Solare",
     meta: 'Copertura verificata: 20 pagine su 20',
     description:
-      'Indice iniziale di verifica copertura pagina per pagina e spiegazione chiara con concetti chiave evidenziati.',
+      'Riassunto completo in PDF fedele al libro, pronto da stampare, con definizioni, date, formule nitide e nessun dettaglio perso.',
     src: '/examples/scienze-riassunto-p1.jpg',
     aspect: 'portrait' as const,
     accent: 'sky',
@@ -912,7 +912,7 @@ export function LandingPage() {
                 Riassunti completi, non &ldquo;bignamini&rdquo; (zero tagli)
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Quando serve preparare un capitolo intero, carica foto o PDF delle pagine del libro (fino a 50 MB). Socrate non crea riassuntini superficiali che saltano i pezzi: elenca tutte le pagine analizzate (<em>&ldquo;20 pagine su 20 analizzate&rdquo;</em>) e genera un <strong>Riassunto Completo in PDF</strong> fedele al libro, pronto da stampare, con definizioni, date, formule nitide e nessun dettaglio perso.
+                Quando serve preparare un capitolo intero, carica foto o PDF delle pagine del libro. Socrate non crea riassuntini superficiali che saltano i pezzi: verifica tutte le pagine caricate e genera un <strong>Riassunto Completo in PDF</strong> fedele al libro, pronto da stampare, con definizioni, date, formule nitide e nessun dettaglio perso.
               </p>
             </div>
 
