@@ -46,7 +46,7 @@ export default function AiStudioDsaBesPage() {
           Per un ragazzo con <strong>DSA</strong> (dislessia, disgrafia, disortografia, discalculia) o <strong>BES</strong> (Bisogni Educativi Speciali), aprire un capitolo di venti pagine fitte di testo può generare subito stanchezza, blocco e frustrazione. Il problema non è la capacità di capire, ma il tempo e l’energia necessari per estrarre i concetti chiave, organizzare gli appunti e preparare una mappa chiara.
         </p>
         <p>
-          Quando l’Intelligenza Artificiale viene progettata pensando davvero agli studenti — e non come una scorciatoia per copiare — può alleggerire proprio quella fatica iniziale, restituendo al ragazzo <strong>autonomia, ordine e fiducia</strong>.
+          Quando l’Intelligenza Artificiale viene progettata pensando davvero agli studenti, e non come una scorciatoia per copiare, può alleggerire proprio quella fatica iniziale, restituendo al ragazzo <strong>autonomia, ordine e fiducia</strong>.
         </p>
       </section>
 
@@ -61,7 +61,7 @@ export default function AiStudioDsaBesPage() {
               1. Mappe Mentali a raggiera ad alto contrasto
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              Partendo dalle foto delle pagine del vero libro scolastico, Socrate costruisce una mappa mentale vettoriale ordinata in una singola pagina A4 orizzontale, con rami chiari, parole chiave brevi e colori ben distinti — ideale da consultare a schermo o stampare.
+              Partendo dalle foto delle pagine del vero libro scolastico, Socrate costruisce una mappa mentale vettoriale ordinata in una singola pagina A4 orizzontale, con rami chiari, parole chiave brevi e colori ben distinti, ideale da consultare a schermo o stampare.
             </p>
           </div>
 

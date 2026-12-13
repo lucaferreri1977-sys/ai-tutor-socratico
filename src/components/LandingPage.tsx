@@ -48,7 +48,7 @@ const REAL_EXAMPLES = [
   {
     id: 'mappa',
     badge: 'MAPPA MENTALE A RAGGIERA',
-    title: "Mappa Mentale — L'Universo",
+    title: "Mappa Mentale: L'Universo",
     meta: 'Scienze 3ª Media • 20 pagine → 1 pagina A4',
     description:
       'Diagramma vettoriale ad alto contrasto con 6 rami colorati e riferimento esatto alle pagine del libro (ideale anche per DSA/BES).',
@@ -59,7 +59,7 @@ const REAL_EXAMPLES = [
   {
     id: 'riassunto-1',
     badge: 'DISPENSA / RIASSUNTO A4',
-    title: 'Dispensa Completa — Pag. 1 di 8',
+    title: 'Dispensa Completa (Pag. 1 di 8)',
     meta: 'Copertura verificata: 20 pagine su 20',
     description:
       'Indice iniziale di verifica copertura pagina per pagina e spiegazione chiara con concetti chiave evidenziati.',
@@ -70,7 +70,7 @@ const REAL_EXAMPLES = [
   {
     id: 'riassunto-6',
     badge: 'DISPENSA / FORMULE NITIDE',
-    title: 'Dispensa Completa — Pag. 6 di 8',
+    title: 'Dispensa Completa (Pag. 6 di 8)',
     meta: 'Leggi di Keplero e formule matematiche',
     description:
       'Impaginazione editoriale pronta per la stampa con formule matematiche e fisiche perfettamente formattate.',
@@ -177,7 +177,7 @@ const FAQS = [
   },
   {
     q: 'È utile anche per ragazzi con DSA o BES?',
-    a: 'Moltissimo. In un clic trasforma capitoli lunghi e fitti di testo in Mappe Mentali vettoriali a raggiera (1 pagina A4 orizzontale ad alto contrasto), Infografiche illustrate e dispense ordinate con parole chiave evidenziate — strumenti compensativi ideali per lo studio quotidiano.',
+    a: 'Moltissimo. In un clic trasforma capitoli lunghi e fitti di testo in Mappe Mentali vettoriali a raggiera (1 pagina A4 orizzontale ad alto contrasto), Infografiche illustrate e dispense ordinate con parole chiave evidenziate, strumenti compensativi ideali per lo studio quotidiano.',
   },
   {
     q: 'Come funzionano le verifiche simulate?',
@@ -461,11 +461,11 @@ export function LandingPage() {
 
             {/* Authentic Founder Quote */}
             <blockquote className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-sky-500 shadow-sm text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              &ldquo;Ho creato <strong>Socrate</strong> perché volevo permettere ai miei figli di usare l&apos;AI per studiare meglio, ma con la sicurezza che <strong>non avessero mai le risposte pronte</strong> — evitando compiti copiati e incollati e veri buchi nell&apos;apprendimento.&rdquo;
+              &ldquo;Ho creato <strong>Socrate</strong> perché volevo permettere ai miei figli di usare l&apos;AI per studiare meglio, ma con la sicurezza che <strong>non avessero mai le risposte pronte</strong>, evitando compiti copiati e incollati e veri buchi nell&apos;apprendimento.&rdquo;
             </blockquote>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Tuo figlio <strong>dialoga in chat</strong> con domande guidate (<strong>metodo socratico</strong>) per capire davvero, e dalle pagine del libro genera <strong>Riassunti PDF</strong>, <strong>Mappe Mentali</strong>, <strong>Infografiche</strong> e <strong>Verifiche</strong> — tutto sotto il tuo controllo.
+              Tuo figlio <strong>dialoga in chat</strong> con domande guidate (<strong>metodo socratico</strong>) per capire davvero, e dalle pagine del libro genera <strong>Riassunti PDF</strong>, <strong>Mappe Mentali</strong>, <strong>Infografiche</strong> e <strong>Verifiche</strong>, tutto sotto il tuo controllo.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
@@ -808,12 +808,12 @@ export function LandingPage() {
             <div className="p-6 sm:p-7 rounded-3xl bg-emerald-50/60 dark:bg-emerald-950/20 border-2 border-emerald-300 dark:border-emerald-800 space-y-4 shadow-sm">
               <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 font-extrabold text-base">
                 <CheckCircle2 className="w-5 h-5" />
-                <span>Socrate — Aula Studio Protetta</span>
+                <span>Socrate: Aula Studio Protetta</span>
               </div>
               <ul className="space-y-3 text-sm text-slate-800 dark:text-slate-200">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Blocco Anti-Copia non disattivabile:</strong> il metodo socratico è fisso — tuo figlio non può spegnerlo né ottenere risposte pronte.</span>
+                  <span><strong>Blocco Anti-Copia non disattivabile:</strong> il metodo socratico è fisso: tuo figlio non può spegnerlo né ottenere risposte pronte.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
@@ -985,7 +985,7 @@ export function LandingPage() {
               Guarda cosa crea Socrate da 20 pagine di un vero libro di Scienze
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              Abbiamo caricato un intero capitolo di 3ª Media (<em>&ldquo;L&apos;Universo e il Sistema Solare&rdquo;</em>, 20 pagine). Ecco l&apos;Infografica, la Mappa Mentale e la Dispensa generati in autonomia — clicca per ingrandire l&apos;anteprima.
+              Abbiamo caricato un intero capitolo di 3ª Media (<em>&ldquo;L&apos;Universo e il Sistema Solare&rdquo;</em>, 20 pagine). Ecco l&apos;Infografica, la Mappa Mentale e la Dispensa generati in autonomia. Clicca per ingrandire l&apos;anteprima.
             </p>
           </div>
 
@@ -1003,7 +1003,7 @@ export function LandingPage() {
                 <div className="relative aspect-[16/11] bg-white overflow-hidden border-b border-slate-200 dark:border-slate-800">
                   <img
                     src={ex.src}
-                    alt={`${ex.badge} — ${ex.title}`}
+                    alt={`${ex.badge}: ${ex.title}`}
                     draggable={false}
                     loading="lazy"
                     className={`w-full h-full pointer-events-none select-none transition-transform duration-300 group-hover:scale-[1.03] ${
@@ -1324,7 +1324,7 @@ export function LandingPage() {
                 </div>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
-                L&apos;Intelligenza Artificiale progettata per aiutare gli studenti di Medie e Superiori a capire davvero con il metodo socratico — senza mai copiare i compiti.
+                L&apos;Intelligenza Artificiale progettata per aiutare gli studenti di Medie e Superiori a capire davvero con il metodo socratico, senza mai copiare i compiti.
               </p>
               <a
                 href="mailto:info@socratetutor.it"

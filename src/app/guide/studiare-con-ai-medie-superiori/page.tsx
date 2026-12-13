@@ -46,7 +46,7 @@ export default function StudiareMedieSuperioriPage() {
           Uno dei limiti più grandi quando uno studente cerca spiegazioni online o usa una chat AI generica è la <strong>dispersione</strong>: i contenuti sono spesso troppo vaghi, usano una terminologia diversa da quella dell’insegnante oppure saltano date, formule e autori che invece sono sul capitolo da preparare per la verifica.
         </p>
         <p>
-          Lavorare direttamente sulle <strong>pagine del libro scolastico</strong> — fotografate dal telefono o caricate in PDF — permette di restare fedeli al programma reale della classe, senza perdere tempo e senza inventare nozioni fuori tema.
+          Lavorare direttamente sulle <strong>pagine del libro scolastico</strong> (fotografate dal telefono o caricate in PDF) permette di restare fedeli al programma reale della classe, senza perdere tempo e senza inventare nozioni fuori tema.
         </p>
       </section>
 

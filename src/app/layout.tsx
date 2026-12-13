@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.socratetutor.it'),
-  title: 'Socrate — Tutor AI per lo Studio | Medie, Superiori e DSA senza copiare',
+  title: 'Socrate: Tutor AI per lo Studio | Medie, Superiori e DSA senza copiare',
   description:
     'Socrate è il tutor AI italiano con metodo socratico per scuola media e scuola superiore: aiuta tuo figlio a ragionare senza dare risposte pronte e trasforma le pagine del libro in Riassunti PDF, Mappe Mentali, Infografiche e Verifiche Miste con Controllo Genitori.',
   alternates: {
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     'alternativa ChatGPT per studiare',
   ],
   openGraph: {
-    title: 'Socrate — L’Intelligenza Artificiale per studiare, senza mai copiare i compiti',
+    title: 'Socrate: L’Intelligenza Artificiale per studiare, senza mai copiare i compiti',
     description:
       'Trasforma le foto del libro di scuola in Riassunti PDF, Mappe Mentali, Infografiche illustrate e Verifiche simulate con correzione AI e Pannello Genitori. 7 giorni gratis.',
     url: 'https://www.socratetutor.it',
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Socrate — Tutor AI per lo Studio (Medie, Superiori e DSA)',
+    title: 'Socrate: Tutor AI per lo Studio (Medie, Superiori e DSA)',
     description:
       'Metodo socratico anti-copia, Riassunti PDF, Mappe Mentali e Infografiche dal libro di testo, Verifiche simulate e Pannello Genitori.',
   },
