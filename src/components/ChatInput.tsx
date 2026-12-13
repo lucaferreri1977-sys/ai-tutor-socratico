@@ -274,6 +274,7 @@ export function ChatInput({
                 return file.type === 'pdf' || file.isCloud ? (
                   <div
                     key={idx}
+                    title={file.name}
                     className={`relative flex-shrink-0 group rounded-xl border-2 ${
                       file.type === 'pdf'
                         ? 'border-emerald-400/70'
@@ -307,6 +308,7 @@ export function ChatInput({
                 ) : (
                   <div
                     key={idx}
+                    title={file.name || `Foto ${photoNumber}`}
                     className="relative flex-shrink-0 group rounded-xl overflow-hidden border-2 border-sky-400/60 bg-white dark:bg-slate-900 shadow-xs"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -879,6 +879,7 @@ export function QuizModal({
                         return img.isPdf || img.isCloud || img.dataUrl.startsWith('data:application/pdf') || img.dataUrl.startsWith('gemini-file:') ? (
                           <div
                             key={img.id}
+                            title={img.name}
                             className={`relative group aspect-3/4 rounded-xl overflow-hidden border-2 p-2 flex flex-col justify-between items-center text-center shadow-2xs ${
                               img.isPdf
                                 ? 'border-emerald-400/70 bg-emerald-50/80 dark:bg-emerald-950/35'
@@ -915,6 +916,7 @@ export function QuizModal({
                         ) : (
                           <div
                             key={img.id}
+                            title={img.name || `Foto ${photoNumber}`}
                             className="relative group aspect-3/4 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-black/5 dark:bg-white/5"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
