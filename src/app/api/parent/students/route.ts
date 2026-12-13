@@ -217,3 +217,70 @@ export async function PATCH(req: NextRequest) {
     });
   }
 }
+
+// Permette al genitore di eliminare un proprio figlio dalla famiglia.
+// ANTI-ABUSO: trialUsed resta SEMPRE true sulla famiglia, quindi eliminare il 1° figlio non riattiva MAI la prova gratuita di 7 giorni.
+export async function DELETE(req: NextRequest) {
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
+  if (!user || !user.isParent) {
+    return new Response(JSON.stringify({ error: 'Accesso riservato ai genitori.' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  try {
+    let studentId = req.nextUrl.searchParams.get('studentId') || '';
+    if (!studentId) {
+      const body = (await req.json().catch(() => ({}))) as { studentId?: string };
+      studentId = String(body.studentId || '').trim();
+    }
+
+    if (!studentId) {
+      return new Response(JSON.stringify({ error: 'Specifica lo studente da eliminare.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const family = await getFamilyById(user.familyId);
+    if (!family) {
+      return new Response(JSON.stringify({ error: 'Famiglia non trovata.' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const exists = (family.students || []).some((s) => s.id === studentId);
+    if (!exists) {
+      return new Response(JSON.stringify({ error: 'Profilo studente non trovato nella tua famiglia.' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    family.students = (family.students || []).filter((s) => s.id !== studentId);
+    // Blocco anti-abuso permanente: una volta eliminato un figlio, la famiglia non potrà mai più usufruire della prova gratuita di 7 giorni
+    family.trialUsed = true;
+    family.updatedAt = new Date().toISOString();
+
+    const db = getFirestoreDb();
+    await db.collection(TUTOR_FAMILIES_COLLECTION).doc(family.id).set(family);
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        deletedStudentId: studentId,
+        students: family.students.map(buildStudentProfileFromRecord),
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  } catch (error) {
+    console.error('Parent DELETE student error:', error);
+    return new Response(JSON.stringify({ error: 'Errore durante l’eliminazione del profilo.' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+}

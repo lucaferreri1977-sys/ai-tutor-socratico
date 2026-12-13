@@ -31,6 +31,7 @@ import {
   UserPlus,
   X,
   Loader2,
+  Trash2,
 } from 'lucide-react';
 import { MathMarkdown } from './MathMarkdown';
 import { SocrateLogo } from './SocrateLogo';
@@ -60,6 +61,9 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
 
   // Stato modale aggiunta figlio (1° figlio gratis 7 gg in autonomia vs 2°+ figlio con richiesta & PayPal)
   const [showAddChildModal, setShowAddChildModal] = useState(false);
+  const [studentToDelete, setStudentToDelete] = useState<StudentProfile | null>(null);
+  const [deletingStudent, setDeletingStudent] = useState(false);
+  const [deleteStudentError, setDeleteStudentError] = useState<string | null>(null);
   const [newChildName, setNewChildName] = useState('');
   const [newChildUsername, setNewChildUsername] = useState('');
   const [newChildPassword, setNewChildPassword] = useState('');
@@ -95,7 +99,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
           const data = await analyticsRes.json();
           if (data.stats) {
             setAnalytics(data.stats);
-            if (Array.isArray(data.stats.students) && data.stats.students.length > 0) {
+            if (Array.isArray(data.stats.students)) {
               setEditableStudents(data.stats.students);
             }
           }
@@ -174,6 +178,50 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
     }
   };
 
+  // Elimina un figlio dalla famiglia (mantiene trialUsed = true in modo permanente lato server)
+  const handleDeleteStudent = async () => {
+    if (!studentToDelete || deletingStudent) return;
+    setDeletingStudent(true);
+    setDeleteStudentError(null);
+    try {
+      const res = await fetch('/api/parent/students', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-auth': currentUser.token,
+        },
+        body: JSON.stringify({ studentId: studentToDelete.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDeleteStudentError(data.error || 'Impossibile eliminare il profilo.');
+        return;
+      }
+      if (Array.isArray(data.students)) {
+        setEditableStudents(data.students);
+        try {
+          const saved = localStorage.getItem('socrate_user');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            parsed.students = data.students;
+            localStorage.setItem('socrate_user', JSON.stringify(parsed));
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (selectedStudentFilter === studentToDelete.id) {
+        setSelectedStudentFilter('all');
+      }
+      setStudentToDelete(null);
+      setReloadTick((t) => t + 1);
+    } catch {
+      setDeleteStudentError('Errore di connessione. Riprova tra poco.');
+    } finally {
+      setDeletingStudent(false);
+    }
+  };
+
   // Filtered lists
   const filteredSessions =
     analytics?.allSessions?.filter((s: any) => {
@@ -187,10 +235,9 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
   });
 
   // Elenco dinamico dei figli della famiglia
-  const familyStudents: StudentProfile[] =
-    (Array.isArray(analytics?.students) && analytics.students.length > 0
-      ? analytics.students
-      : currentUser.students) || [];
+  const familyStudents: StudentProfile[] = Array.isArray(analytics?.students)
+    ? analytics.students
+    : currentUser.students || [];
 
   const studentNamesSummary =
     familyStudents.length > 0
@@ -836,16 +883,28 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                                 key={stu.id}
                                 className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3.5"
                               >
-                                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                                  <div className="flex items-center gap-2.5">
+                                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                                  <div className="flex items-center gap-2.5 min-w-0">
                                     <span className="text-2xl">{stu.avatar || '🎓'}</span>
-                                    <div>
-                                      <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                                    <div className="min-w-0">
+                                      <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
                                         {stu.name}
                                       </h3>
-                                      <p className="text-[11px] text-slate-400">{stu.grade}</p>
+                                      <p className="text-[11px] text-slate-400 truncate">{stu.grade}</p>
                                     </div>
                                   </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setDeleteStudentError(null);
+                                      setStudentToDelete(stu);
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer shrink-0"
+                                    title={`Elimina il profilo di ${stu.name}`}
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span className="hidden sm:inline">Elimina</span>
+                                  </button>
                                 </div>
 
                                 {/* Stato Abbonamento & Rinnovo PayPal per singolo figlio */}
@@ -1614,6 +1673,84 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
               )}
                 </>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modale conferma eliminazione figlio */}
+      {studentToDelete && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !deletingStudent && setStudentToDelete(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trash2 className="w-5 h-5 text-rose-500" />
+                <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Elimina profilo di {studentToDelete.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={deletingStudent}
+                onClick={() => setStudentToDelete(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                aria-label="Chiudi"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Sei sicuro di voler eliminare il profilo di <strong>{studentToDelete.name}</strong>?
+              </p>
+
+              <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200 space-y-1.5 leading-relaxed">
+                <p>• Le credenziali di accesso di <strong>{studentToDelete.name}</strong> saranno disattivate subito.</p>
+                <p>• Eventuali giorni residui di abbonamento attivo non sono rimborsabili.</p>
+                <p>• La prova gratuita di 7 giorni è valida una sola volta per famiglia e <strong>non potrà essere riattivata</strong> creando un nuovo profilo.</p>
+              </div>
+
+              {deleteStudentError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+                  {deleteStudentError}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={deletingStudent}
+                  onClick={() => setStudentToDelete(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                >
+                  Annulla
+                </button>
+                <button
+                  type="button"
+                  disabled={deletingStudent}
+                  onClick={handleDeleteStudent}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer shadow-xs"
+                >
+                  {deletingStudent ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Eliminazione...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Sì, elimina profilo</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
