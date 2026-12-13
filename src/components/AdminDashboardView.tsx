@@ -1243,7 +1243,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                           : !editingFamilyId && studentsForm.length === 0
                             ? '7'
                             : '30';
-                      setStudentsForm((prev) => [...prev, makeEmptyStudent('media', defaultDur)]);
+                      setStudentsForm((prev) => [makeEmptyStudent('media', defaultDur), ...prev]);
                     }}
                     className="text-xs font-bold text-sky-600 hover:text-sky-700 cursor-pointer shrink-0"
                   >
@@ -1253,12 +1253,12 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
 
                 {studentsForm.map((s, idx) => (
                   <div
-                    key={idx}
+                    key={s.id || `new-${idx}`}
                     className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                        Studente #{idx + 1}
+                        {s.id ? `Studente: ${s.name || `#${idx + 1}`}` : '✨ Nuovo studente'}
                         {s.currentExpirySummary && (
                           <span className="ml-2 font-normal text-[11px] text-slate-400">
                             ({s.currentExpirySummary})
