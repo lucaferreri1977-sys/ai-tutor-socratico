@@ -268,8 +268,10 @@ export function ChatInput({
               </button>
             </div>
             <div className="flex items-center gap-2 overflow-x-auto py-0.5 px-0.5 scrollbar-thin">
-              {attachedFiles.map((file, idx) => (
-                file.type === 'pdf' || file.isCloud ? (
+              {attachedFiles.map((file, idx) => {
+                const pdfNumber = attachedFiles.slice(0, idx + 1).filter((f) => f.type === 'pdf').length;
+                const photoNumber = attachedFiles.slice(0, idx + 1).filter((f) => f.type !== 'pdf').length;
+                return file.type === 'pdf' || file.isCloud ? (
                   <div
                     key={idx}
                     className={`relative flex-shrink-0 group rounded-xl border-2 ${
@@ -281,7 +283,7 @@ export function ChatInput({
                     <div className="flex items-center gap-1.5 min-w-0 pr-4">
                       <FileText className={`w-4 h-4 flex-shrink-0 ${file.type === 'pdf' ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600'}`} />
                       <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate" title={file.name}>
-                        {file.name}
+                        {file.type === 'pdf' ? `PDF ${pdfNumber}` : `Foto ${photoNumber}`}
                       </span>
                     </div>
                     <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-bold self-start ${
@@ -310,23 +312,23 @@ export function ChatInput({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={file.url}
-                      alt={file.name || `Foto ${idx + 1}`}
+                      alt={file.name || `Foto ${photoNumber}`}
                       className="w-16 h-16 sm:w-18 sm:h-18 object-cover"
                     />
                     <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-white text-center font-bold py-0.5">
-                      Foto {idx + 1}
+                      Foto {photoNumber}
                     </span>
                     <button
                       type="button"
                       onClick={() => setAttachedFiles((prev) => prev.filter((_, i) => i !== idx))}
                       className="absolute top-1 right-1 p-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-xs opacity-90 hover:opacity-100 transition-all cursor-pointer"
-                      title={`Rimuovi foto ${idx + 1}`}
+                      title={`Rimuovi foto ${photoNumber}`}
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
-                )
-              ))}
+                );
+              })}
             </div>
             {/* Azioni rapide 1-tap per generare subito Riassunto, Mappa Mentale o Infografica PDF */}
             {!isProcessing && !disabled && (

@@ -873,8 +873,10 @@ export function QuizModal({
                       </button>
                     </div>
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
-                      {images.map((img, index) => (
-                        img.isPdf || img.isCloud || img.dataUrl.startsWith('data:application/pdf') || img.dataUrl.startsWith('gemini-file:') ? (
+                      {images.map((img, index) => {
+                        const pdfNumber = images.slice(0, index + 1).filter((f) => f.isPdf).length;
+                        const photoNumber = images.slice(0, index + 1).filter((f) => !f.isPdf).length;
+                        return img.isPdf || img.isCloud || img.dataUrl.startsWith('data:application/pdf') || img.dataUrl.startsWith('gemini-file:') ? (
                           <div
                             key={img.id}
                             className={`relative group aspect-3/4 rounded-xl overflow-hidden border-2 p-2 flex flex-col justify-between items-center text-center shadow-2xs ${
@@ -885,7 +887,10 @@ export function QuizModal({
                           >
                             <div className="flex flex-col items-center justify-center flex-1 w-full pt-1">
                               <FileText className={`w-7 h-7 mb-1 flex-shrink-0 ${img.isPdf ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`} />
-                              <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 line-clamp-2 break-all px-0.5" title={img.name}>
+                              <span className="text-[11px] font-extrabold text-slate-900 dark:text-white" title={img.name}>
+                                {img.isPdf ? `PDF ${pdfNumber}` : `Foto ${photoNumber}`}
+                              </span>
+                              <span className="text-[9px] text-slate-500 dark:text-slate-400 truncate max-w-full px-0.5" title={img.name}>
                                 {img.name}
                               </span>
                               <span className={`mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${
@@ -915,12 +920,12 @@ export function QuizModal({
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={img.dataUrl}
-                              alt={`Pagina ${index + 1}`}
+                              alt={`Foto ${photoNumber}`}
                               className="w-full h-full object-cover"
                             />
                             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-1.5 text-center">
                               <span className="text-[10px] text-white font-medium">
-                                Foto {index + 1}
+                                Foto {photoNumber}
                               </span>
                             </div>
                             <button
@@ -932,8 +937,8 @@ export function QuizModal({
                               <Trash2 className="w-3 h-3" />
                             </button>
                           </div>
-                        )
-                      ))}
+                        );
+                      })}
 
                       {/* Add More Button */}
                       {images.length < MAX_FILES && (
