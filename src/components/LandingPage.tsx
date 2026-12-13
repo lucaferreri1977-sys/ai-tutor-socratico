@@ -58,8 +58,8 @@ const REAL_EXAMPLES = [
   },
   {
     id: 'riassunto-1',
-    badge: 'DISPENSA / RIASSUNTO A4',
-    title: 'Dispensa Completa (Pag. 1 di 8)',
+    badge: 'RIASSUNTO COMPLETO A4',
+    title: 'Riassunto Completo',
     meta: 'Copertura verificata: 20 pagine su 20',
     description:
       'Indice iniziale di verifica copertura pagina per pagina e spiegazione chiara con concetti chiave evidenziati.',
@@ -69,8 +69,8 @@ const REAL_EXAMPLES = [
   },
   {
     id: 'riassunto-6',
-    badge: 'DISPENSA / FORMULE NITIDE',
-    title: 'Dispensa Completa (Pag. 6 di 8)',
+    badge: 'RIASSUNTO / FORMULE NITIDE',
+    title: 'Riassunto Completo',
     meta: 'Leggi di Keplero e formule matematiche',
     description:
       'Impaginazione editoriale pronta per la stampa con formule matematiche e fisiche perfettamente formattate.',
@@ -985,7 +985,7 @@ export function LandingPage() {
               Guarda cosa crea Socrate da 20 pagine di un vero libro di Scienze
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              Abbiamo caricato un intero capitolo di 3ª Media (<em>&ldquo;L&apos;Universo e il Sistema Solare&rdquo;</em>, 20 pagine). Ecco l&apos;Infografica, la Mappa Mentale e la Dispensa generati in autonomia. Clicca per ingrandire l&apos;anteprima.
+              Abbiamo caricato un intero capitolo di 3ª Media (<em>&ldquo;L&apos;Universo e il Sistema Solare&rdquo;</em>, 20 pagine). Ecco l&apos;Infografica, la Mappa Mentale e il Riassunto Completo generati in autonomia. Clicca per ingrandire l&apos;anteprima.
             </p>
           </div>
 
