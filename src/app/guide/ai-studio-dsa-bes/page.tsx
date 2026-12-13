@@ -42,6 +42,9 @@ export default function AiStudioDsaBesPage() {
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
           Studiare con DSA o BES: la fatica non è mancanza di impegno
         </h2>
+        <div className="p-4 sm:p-5 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+          <strong>Una premessa personale:</strong> ho progettato Socrate da papà che vive da vicino, nella propria famiglia, cosa significa studiare ogni pomeriggio con un DSA e difficoltà di attenzione. So bene che la fatica sui libri non è mai pigrizia, e che bastano gli strumenti giusti, un ritmo calmo e un po&apos; di ordine visivo per vedere un ragazzo ritrovare sicurezza e autonomia.
+        </div>
         <p>
           Per un ragazzo con <strong>DSA</strong> (dislessia, disgrafia, disortografia, discalculia) o <strong>BES</strong> (Bisogni Educativi Speciali), aprire un capitolo di venti pagine fitte di testo può generare subito stanchezza, blocco e frustrazione. Il problema non è la capacità di capire, ma il tempo e l’energia necessari per estrarre i concetti chiave, organizzare gli appunti e preparare una mappa chiara.
         </p>

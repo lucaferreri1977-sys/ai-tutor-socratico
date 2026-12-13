@@ -952,7 +952,7 @@ export function LandingPage() {
                 Strumenti compensativi chiari dal libro di testo, senza sovraccarico
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Per gli studenti delle <strong>Medie e Superiori con DSA o BES</strong>, affrontare capitoli lunghi e fitti di testo è spesso la barriera più grande. Socrate li aiuta a studiare con serenità trasformando le pagine del libro in <strong>Mappe Mentali ad alto contrasto</strong>, <strong>Infografiche visive</strong> e <strong>riassunti ordinati per parole chiave</strong>, guidandoli un micro-passaggio alla volta con indizi progressivi e zero ansia da prestazione.
+                <strong>Conosco da vicino, nella mia stessa famiglia, quanto possano essere faticosi i pomeriggi sui libri quando ci sono un DSA o difficoltà di attenzione.</strong> Per gli studenti delle <strong>Medie e Superiori con DSA o BES</strong>, affrontare capitoli lunghi e fitti di testo è spesso la barriera più grande. Socrate li aiuta a studiare con serenità trasformando le pagine del libro in <strong>Mappe Mentali ad alto contrasto</strong>, <strong>Infografiche visive</strong> e <strong>riassunti ordinati per parole chiave</strong>, guidandoli un micro-passaggio alla volta con indizi progressivi e zero ansia da prestazione.
               </p>
             </div>
             <div className="flex flex-wrap md:flex-col gap-2 shrink-0 text-xs font-bold text-slate-700 dark:text-slate-200">
