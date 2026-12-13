@@ -533,24 +533,24 @@ export function LandingPage() {
               className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4 touch-pan-y"
             >
               <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-3 min-w-0">
-                  <SocrateLogo className="w-10 h-10 rounded-xl" />
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <SocrateLogo className="w-10 h-10 rounded-xl shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">
-                      Socrate • Aula Studio
+                    <div className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+                      Socrate
                     </div>
-                    <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold truncate">
-                      ● Metodo Socratico attivo
+                    <div className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
+                      ● Metodo Socratico
                     </div>
                   </div>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
+                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
                   {HERO_CHAT_EXAMPLES[heroSlideIdx].badge}
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat Carousel — Clean, airy, fixed height */}
-              <div className="h-[296px] sm:h-[305px] flex flex-col justify-center overflow-hidden">
+              {/* Simulated Socratic Chat Carousel — Clean, airy, no clipping on mobile */}
+              <div className="min-h-[340px] sm:min-h-[310px] flex flex-col justify-center py-1">
                 <div
                   key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
                   className="w-full flex flex-col gap-3 text-sm sm:text-[15px] animate-in fade-in duration-300"
