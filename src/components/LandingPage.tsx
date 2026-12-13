@@ -509,13 +509,19 @@ export function LandingPage() {
           {/* Right Interactive Product Showcase Card (Fixed-size Carousel) */}
           <div className="lg:col-span-5">
             <div
-              onMouseEnter={() => setHeroPaused(true)}
-              onMouseLeave={() => setHeroPaused(false)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setHeroPaused(true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse') setHeroPaused(false);
+              }}
               onTouchStart={(e) => {
+                setHeroPaused(true);
                 const t = e.touches[0];
                 if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
               }}
               onTouchEnd={(e) => {
+                setHeroPaused(false);
                 const start = touchStartRef.current;
                 const t = e.changedTouches[0];
                 touchStartRef.current = null;
@@ -530,6 +536,10 @@ export function LandingPage() {
                   }
                 }
               }}
+              onTouchCancel={() => {
+                setHeroPaused(false);
+                touchStartRef.current = null;
+              }}
               className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4 touch-pan-y"
             >
               <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800">
@@ -537,10 +547,10 @@ export function LandingPage() {
                   <SocrateLogo className="w-10 h-10 rounded-xl shrink-0" />
                   <div className="min-w-0">
                     <div className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">
-                      Socrate
+                      Esempi reali
                     </div>
                     <div className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
-                      ● Metodo Socratico
+                      Come aiuta a ragionare
                     </div>
                   </div>
                 </div>
