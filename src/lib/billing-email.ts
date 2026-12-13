@@ -140,7 +140,7 @@ export async function sendPaymentReminderEmail(
       intro = `La prova gratuita di 7 giorni per ${targetDisplay} scadrà il <strong>${expiresLabel}</strong>. Se si è trovato bene, puoi attivare 30 giorni di accesso completo (senza limiti su Riassunti, Mappe e Infografiche) con un semplice pagamento di <strong>9,90 €</strong> su PayPal.`;
       break;
     case 'trial_expired':
-      subject = `🦉 Prova gratuita di ${targetStudent?.name || 'Socrate'} terminata — riattiva quando vuoi`;
+      subject = `🦉 Prova gratuita di ${targetStudent?.name || 'Socrate'} terminata: riattiva quando vuoi`;
       heading = 'La prova gratuita è terminata';
       intro = `I 7 giorni di prova gratuita per ${targetDisplay} si sono conclusi. Tutti i materiali, le chat e le verifiche restano al sicuro (e la tua Area Genitori resta sempre accessibile): se vuoi continuare per altri 30 giorni senza limiti, puoi riattivare l&apos;accesso in 1 clic con PayPal (<strong>9,90 €</strong>).`;
       ctaLabel = 'Riattiva 30 giorni con PayPal (9,90 €) →';
@@ -152,14 +152,14 @@ export async function sendPaymentReminderEmail(
       ctaLabel = 'Rinnova altri 30 giorni con PayPal (9,90 €) →';
       break;
     case 'renewal_expired':
-      subject = `🦉 Profilo ${targetStudent?.name || 'Socrate'} in pausa — rinnova quando vuoi (nessun addebito automatico)`;
+      subject = `🦉 Profilo ${targetStudent?.name || 'Socrate'} in pausa: rinnova quando vuoi (nessun addebito automatico)`;
       heading = 'Il periodo di 30 giorni è terminato';
       intro = `Il periodo mensile per ${targetDisplay} è terminato ed è stato messo in pausa (nessun addebito automatico! La tua Area Genitori resta comunque sempre aperta). Quando vuoi riprendere a studiare mantenendo tutto lo storico salvato, ti basta rinnovare altri 30 giorni qui sotto.`;
       ctaLabel = 'Rinnova 30 giorni con PayPal (9,90 €) →';
       break;
     case 'manual_invite':
     default:
-      subject = `🦉 Attiva o rinnova ${targetStudent?.name || 'Socrate'} (9,90 € / 30 giorni — nessun rinnovo automatico)`;
+      subject = `🦉 Attiva o rinnova ${targetStudent?.name || 'Socrate'} (9,90 € / 30 giorni, nessun rinnovo automatico)`;
       heading = 'Attiva 30 giorni completi su Socrate';
       intro = `Ecco il link diretto per attivare o rinnovare <strong>30 giorni completi</strong> per ${targetDisplay} a <strong>9,90 €</strong> (chat, verifiche, Riassunti PDF, Mappe Mentali e Infografiche senza limiti).`;
       break;
@@ -201,7 +201,7 @@ export async function sendPaymentReminderEmail(
         </p>
         <p style="margin:14px 0 0;font-size:13px;color:#0f172a;">
           A presto,<br/>
-          <strong>Luca</strong> &mdash; <em>Papà e creatore di Socrate</em><br/>
+          <strong>Luca</strong>, <em>Papà e creatore di Socrate</em><br/>
           <a href="https://www.socratetutor.it" style="color:#0284c7;text-decoration:none;">www.socratetutor.it</a>
         </p>
       </div>
@@ -284,7 +284,7 @@ export async function sendRenewalConfirmedEmail(
         </div>
         <p style="margin:14px 0 0;font-size:13px;color:#0f172a;">
           Grazie di cuore per la fiducia e buon studio!<br/>
-          <strong>Luca</strong> &mdash; <em>Papà e creatore di Socrate</em>
+          <strong>Luca</strong>, <em>Papà e creatore di Socrate</em>
         </p>
       </div>
     </div>

@@ -89,7 +89,7 @@ L'interfaccia dell'app renderizza automaticamente **Mappe Mentali visive** e **I
    \`\`\`mindmap
    {
      "centralTopic": "Titolo centrale breve",
-     "subtitle": "Sottotitolo sintetico (es. Capitolo 4 — Sintesi visiva)",
+     "subtitle": "Sottotitolo sintetico (es. Capitolo 4: Sintesi visiva)",
      "pagesCovered": "Pag. 1–20 (20 su 20 analizzate)",
      "branches": [
        {

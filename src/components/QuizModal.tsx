@@ -219,7 +219,7 @@ export function QuizModal({
             // PDF fino a 50 MB: caricamento a blocchi su Google Gemini Files API
             const cloudRef = await uploadFileToGemini(file, authToken, (pct) => {
               setUploadStatus({
-                label: `Caricamento "${file.name}" (${formatFileSize(file.size)}${detectedPages ? ` • ${detectedPages} pag.` : ''}) — ${pct}%`,
+                label: `Caricamento "${file.name}" (${formatFileSize(file.size)}${detectedPages ? ` • ${detectedPages} pag.` : ''}): ${pct}%`,
                 progress: pct,
               });
             });

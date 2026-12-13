@@ -5,7 +5,7 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { LEGAL_INFO } from '@/lib/legal-config';
 
 export const metadata: Metadata = {
-  title: 'Informativa Privacy — Socrate Tutor',
+  title: 'Informativa Privacy | Socrate Tutor',
   description: 'Informativa sul trattamento dei dati personali ai sensi dell’art. 13 del Regolamento (UE) 2016/679 (GDPR).',
 };
 

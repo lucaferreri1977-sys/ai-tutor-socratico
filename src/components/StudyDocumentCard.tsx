@@ -45,7 +45,7 @@ function extractCoverageBadge(content: string): string | null {
 function extractSummaryTitle(content: string, subjectLabel?: string): string {
   const heading = content.match(/^#+\s+(.+)$/m)?.[1]?.replace(/[*_`🌌📚🎯✅]/g, '').trim();
   if (heading && heading.length >= 4 && heading.length <= 90) return heading;
-  return subjectLabel ? `Riassunto completo — ${subjectLabel}` : 'Riassunto completo di studio';
+  return subjectLabel ? `Riassunto completo: ${subjectLabel}` : 'Riassunto completo di studio';
 }
 
 export function StudyDocumentCard({
@@ -80,7 +80,7 @@ export function StudyDocumentCard({
     if (docType === 'mindmap') {
       return {
         badge: 'MAPPA MENTALE',
-        title: parsedMindMap?.centralTopic || (subjectLabel ? `Mappa Mentale — ${subjectLabel}` : 'Mappa Mentale'),
+        title: parsedMindMap?.centralTopic || (subjectLabel ? `Mappa Mentale: ${subjectLabel}` : 'Mappa Mentale'),
         subtitle: parsedMindMap?.subtitle || 'Diagramma vettoriale a raggiera in formato A4 orizzontale',
         coverage: parsedMindMap?.pagesCovered || extractCoverageBadge(cleanContent),
         buttonLabel: 'Crea PDF della Mappa Mentale',
@@ -93,7 +93,7 @@ export function StudyDocumentCard({
     if (docType === 'infographic') {
       return {
         badge: 'INFOGRAFICA ILLUSTRATA',
-        title: parsedInfographic?.title || (subjectLabel ? `Infografica — ${subjectLabel}` : 'Infografica di Studio'),
+        title: parsedInfographic?.title || (subjectLabel ? `Infografica: ${subjectLabel}` : 'Infografica di Studio'),
         subtitle: parsedInfographic?.subtitle || 'Poster editoriale illustrato in formato A4 orizzontale',
         coverage: parsedInfographic?.pagesCovered || extractCoverageBadge(cleanContent),
         buttonLabel: "Crea PDF dell'Infografica",

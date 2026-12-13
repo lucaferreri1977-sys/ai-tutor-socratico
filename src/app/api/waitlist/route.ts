@@ -168,7 +168,7 @@ async function sendParentWelcomeEmail(lead: {
 
         <p style="font-size:14px;color:#0f172a;margin:0;">
           A prestissimo,<br />
-          <strong>Luca</strong> — <em>Papà e creatore di Socrate</em><br />
+          <strong>Luca</strong>, <em>Papà e creatore di Socrate</em><br />
           <a href="https://www.socratetutor.it" style="color:#0284c7;text-decoration:none;font-size:13px;">www.socratetutor.it</a>
         </p>
 

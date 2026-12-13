@@ -188,7 +188,7 @@ export function exportSummaryElementToPdf(element: HTMLElement, options: PdfExpo
   const cloned = element.cloneNode(true) as HTMLElement;
   cloned.querySelectorAll('[data-no-print="true"]').forEach((el) => el.remove());
 
-  const safeTitle = escapeHtml(title.trim() || 'Riassunto di Studio — Socrate');
+  const safeTitle = escapeHtml(title.trim() || 'Riassunto di Studio | Socrate');
   const dateStr = new Date().toLocaleDateString('it-IT', {
     day: '2-digit',
     month: 'long',
@@ -340,7 +340,7 @@ export function exportSummaryElementToPdf(element: HTMLElement, options: PdfExpo
   </div>
   <div class="summary-body">${cloned.innerHTML}</div>
   <div class="doc-footer">
-    <span>Socrate — AI Tutor Socratico</span>
+    <span>Socrate | AI Tutor Socratico</span>
     <span>Generato il ${dateStr}</span>
   </div>
 </body>
@@ -354,7 +354,7 @@ export function exportSummaryElementToPdf(element: HTMLElement, options: PdfExpo
  */
 export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: string }): void {
   const svgMarkup = buildRadialMindMapSvg(data);
-  const safeTitle = escapeHtml(`Mappa Mentale — ${data.centralTopic}`);
+  const safeTitle = escapeHtml(`Mappa Mentale: ${data.centralTopic}`);
   const dateStr = new Date().toLocaleDateString('it-IT', {
     day: '2-digit',
     month: 'long',
@@ -437,7 +437,7 @@ export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: 
         <div class="mm-logo">🦉</div>
         <div>
           <h1 class="mm-title">${safeTitle}</h1>
-          <p class="mm-sub">${escapeHtml(data.subtitle || 'Mappa Mentale di studio — Socrate')}</p>
+          <p class="mm-sub">${escapeHtml(data.subtitle || 'Mappa Mentale di studio | Socrate')}</p>
         </div>
       </div>
       <div class="mm-badges">
@@ -447,7 +447,7 @@ export function exportMindMapToPdf(data: MindMapData, options: { subjectLabel?: 
     </div>
     <div class="svg-stage">${svgMarkup}</div>
     <div class="mm-footer">
-      <span>Socrate — Mappa Mentale Vettoriale</span>
+      <span>Socrate | Mappa Mentale Vettoriale</span>
       <span>Generata il ${dateStr}</span>
     </div>
   </div>
@@ -473,7 +473,7 @@ export function exportInfographicToPdf(
   data: InfographicData,
   options: { subjectLabel?: string }
 ): void {
-  const safeTitle = escapeHtml(`Infografica — ${data.title}`);
+  const safeTitle = escapeHtml(`Infografica: ${data.title}`);
   const dateStr = new Date().toLocaleDateString('it-IT', {
     day: '2-digit',
     month: 'long',
@@ -720,7 +720,7 @@ export function exportInfographicToPdf(
   ${causeEffectHtml}
   ${examTipsHtml}
   <div class="doc-footer">
-    <span>Socrate — Infografica Strutturata di Studio</span>
+    <span>Socrate | Infografica Strutturata di Studio</span>
     <span>Generata il ${dateStr}</span>
   </div>
 </body>
@@ -736,7 +736,7 @@ export function exportPosterImageToPdf(
   imageDataUrl: string,
   options: { title: string; subjectLabel?: string; pagesCovered?: string }
 ): void {
-  const safeTitle = escapeHtml(`Infografica — ${options.title}`);
+  const safeTitle = escapeHtml(`Infografica: ${options.title}`);
   const dateStr = new Date().toLocaleDateString('it-IT', {
     day: '2-digit',
     month: 'long',
@@ -802,7 +802,7 @@ export function exportPosterImageToPdf(
       <img src="${imageDataUrl}" alt="${safeTitle}" class="poster-img" />
     </div>
     <div class="poster-footer">
-      <span>🦉 Socrate — Infografica Illustrata${options.subjectLabel ? ` (${escapeHtml(options.subjectLabel)})` : ''}${options.pagesCovered ? ` • ${escapeHtml(options.pagesCovered)}` : ''}</span>
+      <span>🦉 Socrate | Infografica Illustrata${options.subjectLabel ? ` (${escapeHtml(options.subjectLabel)})` : ''}${options.pagesCovered ? ` • ${escapeHtml(options.pagesCovered)}` : ''}</span>
       <span>Generata il ${dateStr}</span>
     </div>
   </div>

@@ -377,7 +377,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
 
       if (!isEdit) {
         const lines: string[] = [
-          `Ciao! Ecco le credenziali per accedere a Socrate (https://www.socratetutor.it/app) — attenzione: Nome utente e Password distinguono MAIUSCOLE e minuscole:`,
+          `Ciao! Ecco le credenziali per accedere a Socrate (https://www.socratetutor.it/app). Attenzione: Nome utente e Password distinguono MAIUSCOLE e minuscole:`,
           ``,
           `👨‍👩‍👦 Accesso Genitore (Pannello di controllo):`,
           ...parentsForm.map((p) => `• Nome utente: ${p.username.trim()} | Password: ${p.password.trim()}`),
@@ -385,7 +385,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
           `🎓 Accesso Studente:`,
           ...studentsForm.map(
             (s) =>
-              `• ${s.name.trim()} — Nome utente: ${s.username.trim()} | Password: ${s.password.trim()}`
+              `• ${s.name.trim()}: Nome utente: ${s.username.trim()} | Password: ${s.password.trim()}`
           ),
           ``,
           trialDays !== 'unlimited'
@@ -397,10 +397,10 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
         const lines: string[] = [
           `Credenziali aggiornate per ${familyName.trim()} (Nome utente e Password sono case-sensitive):`,
           ...updatedParentsWithPwd.map(
-            (p) => `• Genitore ${p.name.trim()} — Username: ${p.username.trim()} | Nuova password: ${p.password.trim()}`
+            (p) => `• Genitore ${p.name.trim()}: Username: ${p.username.trim()} | Nuova password: ${p.password.trim()}`
           ),
           ...updatedStudentsWithPwd.map(
-            (s) => `• Studente ${s.name.trim()} — Username: ${s.username.trim()} | Nuova password: ${s.password.trim()}`
+            (s) => `• Studente ${s.name.trim()}: Username: ${s.username.trim()} | Nuova password: ${s.password.trim()}`
           ),
         ];
         setCreatedCredentialsText(lines.join('\n'));
@@ -1468,7 +1468,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                     <div className="space-y-2 pt-1">
                       <p className="text-[11px] font-bold text-slate-500 flex items-center gap-1.5">
                         <BookOpen className="w-3.5 h-3.5" />
-                        <span>Stanze materie attive ({s.subjects.length}) — clicca per attivare/disattivare:</span>
+                        <span>Stanze materie attive ({s.subjects.length}), clicca per attivare/disattivare:</span>
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {allCatalogSubjects.map((subj) => {

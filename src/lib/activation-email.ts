@@ -91,7 +91,7 @@ export async function sendFamilyActivationEmail(
           Il tuo accesso a Socrate è attivo!
         </h1>
         <p style="margin:6px 0 0;font-size:14px;opacity:0.92;">
-          Benvenuto in Socrate — ${escapeHtml(params.familyName)}
+          Benvenuto in Socrate, ${escapeHtml(params.familyName)}
         </p>
       </div>
 
@@ -170,7 +170,7 @@ export async function sendFamilyActivationEmail(
           <ul style="margin:0;padding-left:18px;line-height:1.65;">
             <li><strong>Nessun addebito automatico:</strong> alla scadenza dei 7 giorni gratuiti (e alla fine di ogni mese da 30 giorni) non viene addebitato nulla in automatico.</li>
             <li><strong>Come attivare o rinnovare 30 giorni (9,90 € per profilo studente):</strong> puoi farlo in qualsiasi momento direttamente dalla scheda di tuo figlio dentro l&apos;<strong>Area Genitori</strong>, oppure dal link che riceverai via email 2 giorni prima della scadenza.</li>
-            <li><strong>Modalità di pagamento:</strong> il pagamento avviene tramite <strong>PayPal</strong> — puoi pagare con il tuo account PayPal oppure selezionare direttamente <strong>carta di debito o credito</strong>. Appena confermato, il profilo viene sbloccato per 30 giorni senza limiti e ricevi subito un&apos;email di conferma.</li>
+            <li><strong>Modalità di pagamento:</strong> il pagamento avviene tramite <strong>PayPal</strong>: puoi pagare con il tuo account PayPal oppure selezionare direttamente <strong>carta di debito o credito</strong>. Appena confermato, il profilo viene sbloccato per 30 giorni senza limiti e ricevi subito un&apos;email di conferma.</li>
           </ul>
         </div>
 
@@ -179,7 +179,7 @@ export async function sendFamilyActivationEmail(
         </p>
         <p style="margin:14px 0 0;font-size:13px;color:#0f172a;">
           Buon studio,<br/>
-          <strong>Luca</strong> &mdash; <em>Papà e creatore di Socrate</em><br/>
+          <strong>Luca</strong>, <em>Papà e creatore di Socrate</em><br/>
           <a href="https://www.socratetutor.it" style="color:#0284c7;text-decoration:none;">www.socratetutor.it</a>
         </p>
       </div>

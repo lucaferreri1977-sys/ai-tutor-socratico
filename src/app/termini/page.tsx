@@ -5,7 +5,7 @@ import { ArrowLeft, FileText } from 'lucide-react';
 import { LEGAL_INFO } from '@/lib/legal-config';
 
 export const metadata: Metadata = {
-  title: 'Termini e Condizioni d’Uso — Socrate Tutor',
+  title: 'Termini e Condizioni d’Uso | Socrate Tutor',
   description: 'Termini e condizioni di utilizzo del sito e del servizio didattico Socrate.',
 };
 

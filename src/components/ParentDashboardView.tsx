@@ -1259,7 +1259,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                           {/* Chip materie */}
                           <div className="space-y-2">
                             <p className="text-[11px] font-bold text-slate-500">
-                              Materie attive ({stu.subjects.length}) — clicca per aggiungere o rimuovere:
+                              Materie attive ({stu.subjects.length}), clicca per aggiungere o rimuovere:
                             </p>
                             <div className="flex flex-wrap gap-1.5">
                               {Object.values(SUBJECTS).map((subj) => {
