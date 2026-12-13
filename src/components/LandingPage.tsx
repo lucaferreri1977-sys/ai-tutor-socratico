@@ -909,10 +909,10 @@ export function LandingPage() {
                 <FileCheck2 className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Riassunti PDF con verifica di copertura pagine
+                Riassunti completi, non &ldquo;bignamini&rdquo; (zero tagli)
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Quando serve preparare un capitolo intero, carica foto o PDF delle pagine del libro (fino a 50 MB). Socrate elenca esplicitamente tutte le pagine analizzate (<em>&ldquo;20 pagine su 20 analizzate&rdquo;</em>) e genera una dispensa PDF impaginata e pronta da stampare, con formule nitide e zero tagli.
+                Quando serve preparare un capitolo intero, carica foto o PDF delle pagine del libro (fino a 50 MB). Socrate non crea riassuntini superficiali che saltano i pezzi: elenca tutte le pagine analizzate (<em>&ldquo;20 pagine su 20 analizzate&rdquo;</em>) e genera un <strong>Riassunto Completo in PDF</strong> fedele al libro, pronto da stampare, con definizioni, date, formule nitide e nessun dettaglio perso.
               </p>
             </div>
 
