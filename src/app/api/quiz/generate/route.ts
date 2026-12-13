@@ -95,7 +95,7 @@ REGOLE TASSATIVE PER LE DOMANDE DEL MINI-TEST:
 1. Genera ESATTAMENTE ${reinforcementCount} domande a risposta multipla calibrate sul livello di 3ª Media (4 opzioni per domanda, 1 corretta e 3 plausibili distrattori didattici).
 2. Ciascuna domanda DEVE riguardare lo stesso concetto/abilità dell'errore corrispondente, MA DEVE ESSERE COMPLETAMENTE DIVERSA DALLA DOMANDA ORIGINALE: cambia totalmente valori numerici, figure, formule, frasi d'esempio o contesti! NON riproporre le stesse domande.
 3. DISTRIBUZIONE CASUALE: Alterna e distribuisci la risposta corretta tra tutte le posizioni (A, B, C, D).
-4. SUGGERIMENTO MAIEUTICO ("hint"): Per ciascuna domanda fornisci un breve indizio di metodo senza svelare la soluzione.
+4. SUGGERIMENTO MAIEUTICO ("hint"): Per ciascuna domanda fornisci un vero indizio autonomo di ragionamento (un richiamo alla regola, alla causa o a un passaggio logico) senza svelare la soluzione. È SEVERAMENTE VIETATO scrivere suggerimenti pigri che rimandano al libro o ai file allegati (es. MAI scrivere 'controlla la pagina allegata', 'rileggi il PDF', 'guarda il testo' o simili: lo studente sta facendo la verifica a libro chiuso!).
 5. Includi una spiegazione chiara ("explanation") per la risposta corretta.
 6. REGOLE RIGOROSE PER IL FORMATO JSON:
    - Rispondi ESCLUSIVAMENTE con un oggetto JSON valido privo di markdown o commenti esterni.
@@ -251,7 +251,7 @@ Genera la Scheda di Ripasso ("recapPoints", uno per ciascun errore) e il Mini-Te
       }
     }
 
-    const pastQuestionsList = Array.from(pastQuestionsSet).slice(0, 35);
+    const pastQuestionsList = Array.from(pastQuestionsSet).slice(0, 50);
 
     const deduplicationInstructions =
       pastQuestionsList.length > 0
@@ -318,7 +318,7 @@ REGOLE TASSATIVE:
 2. Per le domande "multiple_choice": includi ESATTAMENTE 4 opzioni di risposta ("options") e "correctOptionIndex" (0, 1, 2 o 3) distribuito in modo casuale ed equilibrato.
 3. Per le domande "open": imposta "options": [], "correctOptionIndex": -1, e includi "expectedAnswer" (la risposta modello sintetica e precisa di 1–2 frasi o il singolo valore numerico atteso).
 4. VARIETÀ ASSOLUTA: Nessuna domanda deve essere identica o quasi identica a quelle già viste in precedenza dallo studente né a un'altra domanda dello stesso test.
-5. SUGGERIMENTO MAIEUTICO ("hint"): Per ciascuna domanda DEVI generare un campo "hint" (suggerimento socratico). Deve essere un breve indizio di metodo, un promemoria di regola o una pista di ragionamento per aiutare lo studente a sbloccarsi da solo, SENZA MAI svelare la risposta esatta.
+5. SUGGERIMENTO MAIEUTICO ("hint"): Per ciascuna domanda DEVI generare un campo "hint" (suggerimento socratico) realmente utile a libro chiuso. Deve essere un vero indizio autonomo di ragionamento, un collegamento logico, una parola-chiave di richiamo alla regola o alla causa del fenomeno che aiuti lo studente a sbloccarsi da solo, SENZA MAI svelare la risposta esatta. È SEVERAMENTE VIETATO rimandare lo studente al libro o ai documenti caricati (es. NON scrivere MAI 'controlla la pagina allegata', 'rileggi il paragrafo nel PDF', 'guarda lo schema a pagina X' o 'rivedi gli appunti'): lo studente durante la verifica NON ha il libro aperto davanti!
 6. Includi una spiegazione chiara, incoraggiante e formativa ("explanation") per ciascuna domanda.
 7. REGOLE RIGOROSE PER IL FORMATO JSON (FONDAMENTALE PER EVITARE ERRORI DI PARSING):
    - Rispondi ESCLUSIVAMENTE con un oggetto JSON valido privo di testo o commenti all'esterno.

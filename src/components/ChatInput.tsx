@@ -274,24 +274,24 @@ export function ChatInput({
                     key={idx}
                     className={`relative flex-shrink-0 group rounded-xl border-2 ${
                       file.type === 'pdf'
-                        ? 'border-rose-400/70'
+                        ? 'border-emerald-400/70'
                         : 'border-sky-400/70'
                     } bg-white dark:bg-slate-900 p-2 shadow-xs flex flex-col justify-between w-28 h-18 sm:w-32 sm:h-20`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 pr-4">
-                      <FileText className={`w-4 h-4 flex-shrink-0 ${file.type === 'pdf' ? 'text-rose-600' : 'text-sky-600'}`} />
+                      <FileText className={`w-4 h-4 flex-shrink-0 ${file.type === 'pdf' ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600'}`} />
                       <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate" title={file.name}>
                         {file.name}
                       </span>
                     </div>
                     <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-bold self-start ${
                       file.type === 'pdf'
-                        ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                         : 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
                     }`}>
                       {file.type === 'pdf'
-                        ? `${file.pageCount ? `${file.pageCount} pag.` : 'PDF'}${file.isCloud ? ' • Cloud' : ''}`
-                        : 'Foto Cloud'}
+                        ? `✓ ${file.pageCount ? `${file.pageCount} pag.` : 'PDF'}${file.isCloud ? ' • Pronto' : ''}`
+                        : '✓ Foto Cloud'}
                     </span>
                     <button
                       type="button"

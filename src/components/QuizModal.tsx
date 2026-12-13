@@ -879,23 +879,23 @@ export function QuizModal({
                             key={img.id}
                             className={`relative group aspect-3/4 rounded-xl overflow-hidden border-2 p-2 flex flex-col justify-between items-center text-center shadow-2xs ${
                               img.isPdf
-                                ? 'border-rose-400/60 bg-rose-50/80 dark:bg-rose-950/40'
+                                ? 'border-emerald-400/70 bg-emerald-50/80 dark:bg-emerald-950/35'
                                 : 'border-sky-400/60 bg-sky-50/80 dark:bg-sky-950/40'
                             }`}
                           >
                             <div className="flex flex-col items-center justify-center flex-1 w-full pt-1">
-                              <FileText className={`w-7 h-7 mb-1 flex-shrink-0 ${img.isPdf ? 'text-rose-600 dark:text-rose-400' : 'text-sky-600 dark:text-sky-400'}`} />
+                              <FileText className={`w-7 h-7 mb-1 flex-shrink-0 ${img.isPdf ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`} />
                               <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200 line-clamp-2 break-all px-0.5" title={img.name}>
                                 {img.name}
                               </span>
                               <span className={`mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${
                                 img.isPdf
-                                  ? 'bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300'
+                                  ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300'
                                   : 'bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300'
                               }`}>
                                 {img.isPdf
-                                  ? `${img.pageCount ? `${img.pageCount} pag.` : 'PDF'}${img.isCloud ? ' • Cloud' : ''}`
-                                  : 'Foto Cloud'}
+                                  ? `✓ ${img.pageCount ? `${img.pageCount} pag.` : 'PDF'}${img.isCloud ? ' • Pronto' : ''}`
+                                  : '✓ Foto Cloud'}
                               </span>
                             </div>
                             <button
