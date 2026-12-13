@@ -37,6 +37,7 @@ interface StudentPatchInput {
   highSchoolTrack?: HighSchoolTrackId;
   gradeLabel?: string;
   subjects?: string[];
+  accessDuration?: 'keep' | '7' | '14' | '30' | '90' | '365' | 'unlimited';
 }
 
 export async function PATCH(
@@ -174,14 +175,47 @@ export async function PATCH(
               ? HIGH_SCHOOL_TRACKS[track || 'scientifico'].defaultSubjects
               : MIDDLE_SCHOOL_DEFAULT_SUBJECTS;
 
-        // I profili esistenti preservano la propria scadenza/piano;
-        // ogni NUOVO figlio aggiunto successivamente parte direttamente con 30 gg attivi (NO prova gratuita!)
+        // Calcola piano e scadenza per il singolo figlio in base alla scelta dell'admin
         const defaultNewPlan: 'active' | 'founder' =
           existing.plan === 'founder' ? 'founder' : 'active';
         const defaultNewExpires =
           defaultNewPlan === 'founder'
             ? null
             : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+        let nextPlan: 'trial' | 'active' | 'founder' = prev
+          ? prev.plan || existing.plan
+          : defaultNewPlan;
+        let nextStatus: 'active' | 'suspended' = prev
+          ? prev.status || existing.status
+          : 'active';
+        let nextExpiresAt: string | null = prev
+          ? prev.expiresAt !== undefined
+            ? prev.expiresAt
+            : existing.expiresAt || null
+          : defaultNewExpires;
+        let nextPaymentClickAt: string | null = prev?.lastPaymentClickAt ?? null;
+
+        if (s.accessDuration && s.accessDuration !== 'keep') {
+          nextStatus = 'active';
+          if (s.accessDuration === 'unlimited') {
+            nextPlan = 'founder';
+            nextExpiresAt = null;
+            nextPaymentClickAt = null;
+          } else if (s.accessDuration === '7' || s.accessDuration === '14') {
+            nextPlan = 'trial';
+            nextExpiresAt = new Date(
+              Date.now() + Number(s.accessDuration) * 24 * 60 * 60 * 1000
+            ).toISOString();
+          } else {
+            const days = Number(s.accessDuration);
+            if (!Number.isNaN(days) && days > 0) {
+              nextPlan = 'active';
+              nextExpiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+              nextPaymentClickAt = null;
+            }
+          }
+        }
 
         nextStudents.push({
           id: prev?.id || `stu-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
@@ -195,14 +229,10 @@ export async function PATCH(
             (s.gradeLabel || '').trim() ||
             (schoolLevel === 'superiore' ? HIGH_SCHOOL_TRACKS[track || 'scientifico'].label : 'Scuola Media'),
           subjects,
-          plan: prev ? prev.plan || existing.plan : defaultNewPlan,
-          status: prev ? prev.status || existing.status : 'active',
-          expiresAt: prev
-            ? prev.expiresAt !== undefined
-              ? prev.expiresAt
-              : existing.expiresAt || null
-            : defaultNewExpires,
-          lastPaymentClickAt: prev?.lastPaymentClickAt ?? null,
+          plan: nextPlan,
+          status: nextStatus,
+          expiresAt: nextExpiresAt,
+          lastPaymentClickAt: nextPaymentClickAt,
           trialReminderSentAt: prev?.trialReminderSentAt ?? null,
           trialExpiredEmailSentAt: prev?.trialExpiredEmailSentAt ?? null,
           renewalReminderSentAt: prev?.renewalReminderSentAt ?? null,

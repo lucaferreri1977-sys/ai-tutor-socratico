@@ -94,6 +94,8 @@ interface ParentFormRow {
   password: string;
 }
 
+type StudentDurationOption = 'keep' | '7' | '14' | '30' | '90' | '365' | 'unlimited';
+
 interface StudentFormRow {
   id?: string;
   name: string;
@@ -105,13 +107,18 @@ interface StudentFormRow {
   gradeLabel: string;
   subjects: string[];
   customSubjectInput: string;
+  accessDuration: StudentDurationOption;
+  currentExpirySummary?: string;
 }
 
 function makeEmptyParent(): ParentFormRow {
   return { name: '', username: '', password: '' };
 }
 
-function makeEmptyStudent(level: SchoolLevel = 'media'): StudentFormRow {
+function makeEmptyStudent(
+  level: SchoolLevel = 'media',
+  defaultDuration: StudentDurationOption = '30'
+): StudentFormRow {
   return {
     name: '',
     username: '',
@@ -119,12 +126,13 @@ function makeEmptyStudent(level: SchoolLevel = 'media'): StudentFormRow {
     avatar: '🎓',
     schoolLevel: level,
     highSchoolTrack: 'scientifico',
-    gradeLabel: level === 'superiore' ? '1ª Superiore — Liceo Scientifico' : 'Scuola Media',
+    gradeLabel: level === 'superiore' ? '1ª Superiore (Liceo Scientifico)' : 'Scuola Media',
     subjects:
       level === 'superiore'
         ? [...HIGH_SCHOOL_TRACKS.scientifico.defaultSubjects]
         : [...MIDDLE_SCHOOL_DEFAULT_SUBJECTS],
     customSubjectInput: '',
+    accessDuration: defaultDuration,
   };
 }
 
@@ -239,18 +247,28 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
       }))
     );
     setStudentsForm(
-      fam.students.map((s) => ({
-        id: s.id,
-        name: s.name,
-        username: s.username,
-        password: '',
-        avatar: s.avatar || '🎓',
-        schoolLevel: s.schoolLevel || 'media',
-        highSchoolTrack: s.highSchoolTrack || 'scientifico',
-        gradeLabel: s.gradeLabel || '',
-        subjects: [...(s.subjects || MIDDLE_SCHOOL_DEFAULT_SUBJECTS)],
-        customSubjectInput: '',
-      }))
+      fam.students.map((s) => {
+        const exp = s.expiresAt !== undefined ? s.expiresAt : fam.expiresAt;
+        const plan = s.plan || fam.plan;
+        const summary =
+          plan === 'founder' || !exp
+            ? 'Illimitato'
+            : `${plan === 'trial' ? 'Prova' : 'Attivo'} fino al ${new Date(exp).toLocaleDateString('it-IT')}`;
+        return {
+          id: s.id,
+          name: s.name,
+          username: s.username,
+          password: '',
+          avatar: s.avatar || '🎓',
+          schoolLevel: s.schoolLevel || 'media',
+          highSchoolTrack: s.highSchoolTrack || 'scientifico',
+          gradeLabel: s.gradeLabel || '',
+          subjects: [...(s.subjects || MIDDLE_SCHOOL_DEFAULT_SUBJECTS)],
+          customSubjectInput: '',
+          accessDuration: 'keep',
+          currentExpirySummary: summary,
+        };
+      })
     );
     setFormError(null);
     setIsModalOpen(true);
@@ -266,10 +284,6 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
     }
     if (parentsForm.length === 0) {
       setFormError('Serve almeno un genitore.');
-      return;
-    }
-    if (studentsForm.length === 0) {
-      setFormError('Serve almeno un figlio.');
       return;
     }
 
@@ -334,19 +348,15 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
           highSchoolTrack: s.schoolLevel === 'superiore' ? s.highSchoolTrack : undefined,
           gradeLabel: s.gradeLabel.trim(),
           subjects: s.subjects,
+          accessDuration: s.accessDuration,
         })),
       };
 
       if (!isEdit) {
-        payload.trialDays = trialDays === 'unlimited' ? null : Number(trialDays);
-        payload.plan = trialDays === 'unlimited' ? 'active' : 'trial';
-        payload.sendActivationEmail = sendActivationEmail;
-      } else if (trialDays === 'unlimited') {
-        payload.expiresAt = null;
+        // Il profilo genitore non scade mai: l'abbonamento è gestito per singolo figlio
+        payload.trialDays = null;
         payload.plan = 'active';
-      } else if (trialDays !== 'keep') {
-        const exp = new Date(Date.now() + Number(trialDays) * 24 * 60 * 60 * 1000);
-        payload.expiresAt = exp.toISOString();
+        payload.sendActivationEmail = sendActivationEmail;
       }
 
       const res = await fetch(url, {
@@ -768,7 +778,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                             <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusInfo.color}`}>
                               {statusInfo.label}
                             </span>
-                            {fam.lastPaymentClickAt && (
+                            {fam.lastPaymentClickAt && !fam.isBuiltIn && fam.plan !== 'founder' && (
                               <span
                                 className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300"
                                 title={`Cliccato il ${formatDateTime(fam.lastPaymentClickAt)}`}
@@ -1087,8 +1097,8 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                 <strong>Sicurezza credenziali:</strong> sia <strong>Username</strong> che <strong>Password</strong> sono <strong>case-sensitive</strong> (distinguono MAIUSCOLE e minuscole). Requisiti password: {PASSWORD_POLICY_DESCRIPTION}
               </div>
 
-              {/* Dati Famiglia */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Dati Famiglia (il profilo genitore non scade mai: la durata è impostata per singolo figlio) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-slate-500">Nome Famiglia *</label>
                   <input
@@ -1110,21 +1120,10 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-500">Durata Accesso</label>
-                  <select
-                    value={trialDays}
-                    onChange={(e) => setTrialDays(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
-                  >
-                    {editingFamilyId && <option value="keep">Mantieni scadenza attuale</option>}
-                    <option value="7">Prova gratuita 7 giorni</option>
-                    <option value="14">Prova estesa 14 giorni</option>
-                    <option value="30">30 giorni</option>
-                    <option value="unlimited">Illimitata (nessuna scadenza)</option>
-                  </select>
-                </div>
               </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 -mt-2">
+                Il profilo genitore non scade mai: la durata dell&apos;accesso si imposta singolarmente su ciascun figlio qui sotto.
+              </p>
 
               {/* GENITORI (minimo 1) */}
               <div className="space-y-3">
@@ -1208,18 +1207,31 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                 ))}
               </div>
 
-              {/* FIGLI (minimo 1) */}
+              {/* FIGLI (facoltativi in creazione: il genitore può creare il 1° figlio gratis in autonomia) */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold flex flex-wrap items-center gap-2">
                     <GraduationCap className="w-4 h-4 text-sky-600" />
                     <span>Figli / Studenti</span>
-                    <span className="text-[11px] font-normal text-slate-500">(almeno 1 con username, password e materie)</span>
+                    <span className="text-[11px] font-normal text-slate-500">
+                      (facoltativi in creazione: il genitore può aggiungere il 1° figlio gratis in autonomia)
+                    </span>
                   </h3>
                   <button
                     type="button"
-                    onClick={() => setStudentsForm((prev) => [...prev, makeEmptyStudent('media')])}
-                    className="text-xs font-bold text-sky-600 hover:text-sky-700 cursor-pointer"
+                    onClick={() => {
+                      const editingFam = editingFamilyId
+                        ? families.find((f) => f.id === editingFamilyId)
+                        : null;
+                      const defaultDur: StudentDurationOption =
+                        editingFam?.isBuiltIn || editingFam?.plan === 'founder'
+                          ? 'unlimited'
+                          : !editingFamilyId && studentsForm.length === 0
+                            ? '7'
+                            : '30';
+                      setStudentsForm((prev) => [...prev, makeEmptyStudent('media', defaultDur)]);
+                    }}
+                    className="text-xs font-bold text-sky-600 hover:text-sky-700 cursor-pointer shrink-0"
                   >
                     + Aggiungi figlio
                   </button>
@@ -1230,11 +1242,35 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                     key={idx}
                     className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
                         Studente #{idx + 1}
+                        {s.currentExpirySummary && (
+                          <span className="ml-2 font-normal text-[11px] text-slate-400">
+                            ({s.currentExpirySummary})
+                          </span>
+                        )}
                       </span>
-                      {studentsForm.length > 1 && (
+                      <div className="flex items-center gap-2.5">
+                        <select
+                          value={s.accessDuration}
+                          onChange={(e) => {
+                            const val = e.target.value as StudentDurationOption;
+                            setStudentsForm((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, accessDuration: val } : row))
+                            );
+                          }}
+                          aria-label={`Durata accesso Studente #${idx + 1}`}
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                        >
+                          {s.id && <option value="keep">Mantieni scadenza attuale</option>}
+                          <option value="7">Prova gratuita 7 giorni</option>
+                          <option value="14">Prova estesa 14 giorni</option>
+                          <option value="30">Attivo 30 giorni</option>
+                          <option value="90">Attivo 90 giorni</option>
+                          <option value="365">Attivo 1 anno</option>
+                          <option value="unlimited">Illimitato (Founder)</option>
+                        </select>
                         <button
                           type="button"
                           onClick={() => setStudentsForm((prev) => prev.filter((_, i) => i !== idx))}
@@ -1242,7 +1278,7 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                         >
                           Rimuovi
                         </button>
-                      )}
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

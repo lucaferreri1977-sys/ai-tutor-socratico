@@ -45,6 +45,7 @@ interface StudentInput {
   highSchoolTrack?: HighSchoolTrackId;
   gradeLabel?: string;
   subjects?: string[];
+  accessDuration?: '7' | '14' | '30' | '90' | '365' | 'unlimited';
 }
 
 export async function GET(req: NextRequest) {
@@ -285,20 +286,39 @@ export async function POST(req: NextRequest) {
 
       const familyPlanResolved: 'trial' | 'active' | 'founder' =
         body.plan || (expiresAt ? 'trial' : 'active');
-      // Regola anti-abuso: i 7 giorni di prova gratuita valgono SOLO per il primo figlio (idx === 0)
-      const isTrialStudent = familyPlanResolved === 'trial' && idx === 0;
-      const studentPlan: 'trial' | 'active' | 'founder' =
-        familyPlanResolved === 'founder'
-          ? 'founder'
-          : isTrialStudent
-            ? 'trial'
-            : 'active';
-      const studentExpiresAt =
-        studentPlan === 'founder'
-          ? null
-          : isTrialStudent
-            ? expiresAt
-            : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+      // Se l'admin ha scelto una durata specifica per questo singolo figlio, la rispettiamo
+      let studentPlan: 'trial' | 'active' | 'founder';
+      let studentExpiresAt: string | null;
+      if (s.accessDuration === 'unlimited') {
+        studentPlan = 'founder';
+        studentExpiresAt = null;
+      } else if (s.accessDuration === '7' || s.accessDuration === '14') {
+        studentPlan = 'trial';
+        studentExpiresAt = new Date(
+          now.getTime() + Number(s.accessDuration) * 24 * 60 * 60 * 1000
+        ).toISOString();
+      } else if (s.accessDuration === '30' || s.accessDuration === '90' || s.accessDuration === '365') {
+        studentPlan = 'active';
+        studentExpiresAt = new Date(
+          now.getTime() + Number(s.accessDuration) * 24 * 60 * 60 * 1000
+        ).toISOString();
+      } else {
+        // Fallback: i 7 giorni di prova gratuita valgono SOLO per il primo figlio (idx === 0)
+        const isTrialStudent = familyPlanResolved === 'trial' && idx === 0;
+        studentPlan =
+          familyPlanResolved === 'founder'
+            ? 'founder'
+            : isTrialStudent
+              ? 'trial'
+              : 'active';
+        studentExpiresAt =
+          studentPlan === 'founder'
+            ? null
+            : isTrialStudent
+              ? expiresAt
+              : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      }
 
       return {
         id: s.id || `stu-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
