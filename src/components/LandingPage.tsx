@@ -189,7 +189,7 @@ const FAQS = [
   },
   {
     q: 'Quanto costa dopo i 7 giorni di prova gratuita?',
-    a: 'La prova gratuita dura 7 giorni per il primo figlio senza carta di credito (chat e verifiche sempre attive + fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche). Poi, se decidi di continuare, sono 9,90 € per 30 giorni per studente con accesso illimitato a tutto e nessun rinnovo automatico: decidi tu ogni mese se rinnovare. Meno di mezz’ora di ripetizioni private.',
+    a: 'La prova gratuita dura 7 giorni per il primo figlio senza carta di credito (chat e verifiche illimitate, fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche). Poi, se decidi di continuare, sono 9,90 € per 30 giorni per studente con accesso illimitato a tutto e nessun rinnovo automatico: decidi tu ogni mese se rinnovare. Meno di mezz’ora di ripetizioni private.',
   },
 ];
 
@@ -1144,7 +1144,7 @@ export function LandingPage() {
               </ul>
 
               <p className="text-[11px] text-sky-200/90 leading-relaxed pt-2 border-t border-white/10">
-                Nei 7 giorni gratuiti: chat illimitata, verifiche + fino a <strong>5 Riassunti, 5 Mappe e 5 Infografiche</strong> per testare tutto con calma.
+                Nei 7 giorni gratuiti: chat e verifiche illimitate, fino a <strong>5 Riassunti, 5 Mappe e 5 Infografiche</strong> per testare tutto con calma.
               </p>
             </div>
 

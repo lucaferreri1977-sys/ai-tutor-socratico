@@ -72,7 +72,7 @@ export async function sendFamilyActivationEmail(
     })
     .join('');
 
-  const trialBanner = `Il tuo <strong>profilo Genitore è attivo da subito</strong> (e non scade mai!). Appena accedi all&apos;Area Genitori potrai creare in autonomia il profilo del tuo <strong>primo figlio</strong>, che avrà subito <strong>7 giorni di prova gratuita</strong> (chat socratica e verifiche sempre attive + fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong>) senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Se poi deciderai di attivare il mese completo a pagamento (9,90 € / 30 giorni), tutti i limiti spariscono e avrai tutto illimitato.`;
+  const trialBanner = `Il tuo <strong>profilo Genitore è attivo da subito</strong> (e non scade mai!). Appena accedi all&apos;Area Genitori potrai creare in autonomia il profilo del tuo <strong>primo figlio</strong>, che avrà subito <strong>7 giorni di prova gratuita</strong> (chat socratica e verifiche illimitate, fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong>) senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Se poi deciderai di attivare il mese completo a pagamento (9,90 € / 30 giorni), tutti i limiti spariscono e avrai tutto illimitato.`;
 
   const html = `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:620px;margin:0 auto;padding:20px;color:#0f172a;">
@@ -289,7 +289,7 @@ export async function sendNewChildActivatedEmail(
   const planBannerHtml = isTrialEmail
     ? `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:13px;color:#92400e;line-height:1.6;">
         <strong>⏳ Cosa include la prova gratuita di 7 giorni:</strong><br/>
-        Chat socratica e verifiche sempre attive + fino a <strong>5 Riassunti PDF</strong>, <strong>5 Mappe Mentali</strong> e <strong>5 Infografiche illustrate</strong>.<br/>
+        Chat socratica e verifiche illimitate, fino a <strong>5 Riassunti PDF</strong>, <strong>5 Mappe Mentali</strong> e <strong>5 Infografiche illustrate</strong>.<br/>
         Quando vorrai attivare il mese a pagamento (<strong>9,90 € / 30 giorni</strong>, senza rinnovo automatico), <strong>tutti i limiti spariscono e diventa tutto illimitato</strong>!
       </div>`
     : `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:13px;color:#166534;line-height:1.6;">

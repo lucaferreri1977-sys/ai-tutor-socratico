@@ -748,7 +748,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                             Crea ora il profilo del tuo primo figlio!
                           </h2>
                           <p className="text-xs sm:text-sm text-sky-100 max-w-xl leading-relaxed">
-                            Scegli tu nome, username, password e scuola: partiranno subito <strong>7 giorni di prova gratuita</strong> (chat illimitata, verifiche + fino a 5 Riassunti, 5 Mappe Mentali e 5 Infografiche) con countdown visibile e <strong>nessun rinnovo automatico</strong>.
+                            Scegli tu nome, username, password e scuola: partiranno subito <strong>7 giorni di prova gratuita</strong> (chat e verifiche illimitate, fino a 5 Riassunti, 5 Mappe Mentali e 5 Infografiche) con countdown visibile e <strong>nessun rinnovo automatico</strong>.
                           </p>
                         </div>
                         <button
@@ -1407,7 +1407,7 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
               {canCreateFreeTrialChild ? (
                 <>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    🎁 <strong>7 giorni di prova gratuita inclusi</strong> per il primo figlio (chat illimitata, verifiche + fino a 5 Riassunti, 5 Mappe e 5 Infografiche) con <strong>nessun rinnovo automatico</strong>. Potrai poi personalizzare tutte le materie dalla scheda <strong>Materie</strong>.
+                    🎁 <strong>7 giorni di prova gratuita inclusi</strong> per il primo figlio (chat e verifiche illimitate, fino a 5 Riassunti, 5 Mappe e 5 Infografiche) con <strong>nessun rinnovo automatico</strong>. Potrai poi personalizzare tutte le materie dalla scheda <strong>Materie</strong>.
                   </p>
 
                   {childReqResult?.ok ? (
