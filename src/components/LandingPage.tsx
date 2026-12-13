@@ -453,7 +453,7 @@ export function LandingPage() {
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
               <SocrateLogo className="w-5 h-5 rounded-md" />
-              <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA</span>
+              <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA/BES</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
