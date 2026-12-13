@@ -85,7 +85,7 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
         author: {
           '@type': 'Person',
           name: 'Luca',
-          description: 'Papà di tre figli e creatore di Socrate Tutor',
+          description: 'Papà e creatore di Socrate Tutor',
         },
         publisher: {
           '@type': 'Organization',
@@ -212,7 +212,7 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
               </p>
 
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                A cura di <strong className="text-slate-700 dark:text-slate-200">Luca</strong>, papà di tre figli e creatore di Socrate
+                A cura di <strong className="text-slate-700 dark:text-slate-200">Luca</strong>, papà e creatore di Socrate
               </p>
             </header>
 

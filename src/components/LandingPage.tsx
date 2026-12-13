@@ -1091,7 +1091,7 @@ export function LandingPage() {
                   Luca
                 </p>
                 <p className="text-xs italic text-slate-500 dark:text-slate-400">
-                  Papà di tre figli e creatore di Socrate
+                  Papà e creatore di Socrate
                 </p>
               </div>
             </div>
