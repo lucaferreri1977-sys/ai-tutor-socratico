@@ -157,7 +157,7 @@ async function sendParentWelcomeEmail(lead: {
           </div>
           <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;color:#1e293b;">
             <li><strong>Studio guidato anti-copia:</strong> Socrate non dà risposte pronte, ma fa ragionare passo dopo passo.</li>
-            <li><strong>Dal vero libro di testo:</strong> allega foto o PDF e chiedi in chat a Socrate (es. <em>&ldquo;Socrate, creami un riassunto sulla base delle foto o del PDF che ti ho inviato&rdquo;</em>) per generare Riassunti PDF A4, Mappe Mentali a raggiera e Infografiche illustrate.</li>
+            <li><strong>Dal vero libro di testo:</strong> allega foto o PDF e chiedi in chat a Socrate (es. <em>&ldquo;Socrate, creami un riassunto sulla base delle foto o del PDF che ti ho inviato&rdquo;</em>) per generare Riassunti PDF completi, Mappe Mentali a raggiera e Infografiche illustrate.</li>
             <li><strong>Verifiche simulate &amp; Pannello Genitori:</strong> test misti (domande chiuse + aperte) con controllo completo dal tuo account genitore.</li>
           </ul>
         </div>

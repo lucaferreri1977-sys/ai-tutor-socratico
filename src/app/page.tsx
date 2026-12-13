@@ -38,11 +38,11 @@ export default function HomePage() {
           audienceType: 'Studenti di Scuola Media, Scuola Superiore e ragazzi con DSA/BES (11-18 anni) e loro genitori',
         },
         description:
-          'Tutor AI italiano con metodo socratico non disattivabile per scuola media e scuola superiore: guida lo studente passo dopo passo senza dare risposte pronte e trasforma foto o PDF del libro di testo in Riassunti PDF A4, Mappe Mentali a raggiera, Infografiche illustrate e Verifiche Miste con Pannello Genitori.',
+          'Tutor AI italiano con metodo socratico non disattivabile per scuola media e scuola superiore: guida lo studente passo dopo passo senza dare risposte pronte e trasforma foto o PDF del libro di testo in Riassunti PDF completi, Mappe Mentali a raggiera, Infografiche illustrate e Verifiche Miste con Pannello Genitori.',
         featureList: [
           'Blocco anti-copia lato server non disattivabile (Metodo Socratico)',
-          'Riassunti PDF A4 dal vero libro di testo con verifica copertura pagine',
-          'Mappe Mentali vettoriali A4 ad alto contrasto (ideali anche per DSA/BES)',
+          'Riassunti PDF completi dal vero libro di testo con verifica copertura pagine',
+          'Mappe Mentali vettoriali ad alto contrasto pronte da stampare (ideali anche per DSA/BES)',
           'Infografiche illustrate stile poster per lo studio',
           'Verifiche simulate miste (70% scelta multipla + 30% aperte) con voto in decimi e Mini-Test di Rivincita',
           'Stanze isolate per ogni materia di Scuola Media e Scuola Superiore con blocco anti-distrazione',

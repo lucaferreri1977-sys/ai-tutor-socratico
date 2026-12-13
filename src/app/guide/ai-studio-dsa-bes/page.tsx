@@ -31,7 +31,7 @@ const FAQS: GuideFaqItem[] = [
   },
   {
     q: 'Posso stampare le mappe e i riassunti creati da Socrate?',
-    a: 'Sì. Le Mappe Mentali sono progettate in formato A4 orizzontale ad alto contrasto e i Riassunti sono scaricabili in PDF A4 impaginato, così lo studente può tenerli sul banco o nel quaderno per ripassare con ordine.',
+    a: 'Sì. Le Mappe Mentali sono progettate ad alto contrasto in formato orizzontale pronto per la stampa e i Riassunti sono scaricabili in PDF impaginato, così lo studente può tenerli sul banco o nel quaderno per ripassare con ordine.',
   },
 ];
 
@@ -61,7 +61,7 @@ export default function AiStudioDsaBesPage() {
               1. Mappe Mentali a raggiera ad alto contrasto
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              Partendo dalle foto delle pagine del vero libro scolastico, Socrate costruisce una mappa mentale vettoriale ordinata in una singola pagina A4 orizzontale, con rami chiari, parole chiave brevi e colori ben distinti, ideale da consultare a schermo o stampare.
+              Partendo dalle foto delle pagine del vero libro scolastico, Socrate costruisce una mappa mentale vettoriale ordinata in una singola pagina orizzontale, con rami chiari, parole chiave brevi e colori ben distinti, ideale da consultare a schermo o stampare.
             </p>
           </div>
 

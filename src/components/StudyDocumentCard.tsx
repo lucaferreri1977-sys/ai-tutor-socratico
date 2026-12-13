@@ -81,7 +81,7 @@ export function StudyDocumentCard({
       return {
         badge: 'MAPPA MENTALE',
         title: parsedMindMap?.centralTopic || (subjectLabel ? `Mappa Mentale: ${subjectLabel}` : 'Mappa Mentale'),
-        subtitle: parsedMindMap?.subtitle || 'Diagramma vettoriale a raggiera in formato A4 orizzontale',
+        subtitle: parsedMindMap?.subtitle || 'Diagramma vettoriale a raggiera pronto da stampare',
         coverage: parsedMindMap?.pagesCovered || extractCoverageBadge(cleanContent),
         buttonLabel: 'Crea PDF della Mappa Mentale',
         creatingLabel: 'Creazione della Mappa Mentale in corso...',
@@ -94,7 +94,7 @@ export function StudyDocumentCard({
       return {
         badge: 'INFOGRAFICA ILLUSTRATA',
         title: parsedInfographic?.title || (subjectLabel ? `Infografica: ${subjectLabel}` : 'Infografica di Studio'),
-        subtitle: parsedInfographic?.subtitle || 'Poster editoriale illustrato in formato A4 orizzontale',
+        subtitle: parsedInfographic?.subtitle || 'Poster editoriale illustrato pronto da stampare',
         coverage: parsedInfographic?.pagesCovered || extractCoverageBadge(cleanContent),
         buttonLabel: "Crea PDF dell'Infografica",
         creatingLabel: "Preparazione dell'Infografica in corso...",
@@ -106,7 +106,7 @@ export function StudyDocumentCard({
     return {
       badge: 'RIASSUNTO COMPLETO',
       title: extractSummaryTitle(cleanContent, subjectLabel),
-      subtitle: 'Dispensa di studio completa e impaginata in formato A4',
+      subtitle: 'Riassunto completo di studio pronto per la stampa',
       coverage: extractCoverageBadge(cleanContent),
       buttonLabel: 'Crea PDF del Riassunto',
       creatingLabel: 'Creazione del Riassunto in corso...',

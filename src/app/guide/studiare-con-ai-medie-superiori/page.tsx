@@ -79,7 +79,7 @@ export default function StudiareMedieSuperioriPage() {
               3. Trasformare il capitolo in strumenti visivi pronti per il ripasso
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              Dalle stesse pagine del libro lo studente può generare in un clic: <strong>Riassunti PDF A4</strong> ordinati e completi, <strong>Mappe Mentali</strong> a raggiera ad alto contrasto (perfette da stampare su un foglio A4 orizzontale) e <strong>Infografiche illustrate</strong> per fissare a colpo d’occhio date, cause-effetti e collegamenti.
+              Dalle stesse pagine del libro lo studente può generare in un clic: <strong>Riassunti PDF completi</strong> e ordinati, <strong>Mappe Mentali</strong> a raggiera ad alto contrasto (pronte da stampare su una singola pagina orizzontale) e <strong>Infografiche illustrate</strong> per fissare a colpo d’occhio date, cause-effetti e collegamenti.
             </p>
           </div>
 

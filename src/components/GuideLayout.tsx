@@ -84,7 +84,7 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
         dateModified: guide.dateModified,
         author: {
           '@type': 'Person',
-          name: 'Luca Ferreri',
+          name: 'Luca',
           description: 'Papà e creatore di Socrate Tutor',
         },
         publisher: {
@@ -212,7 +212,7 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
               </p>
 
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                A cura di <strong className="text-slate-700 dark:text-slate-200">Luca Ferreri</strong>, papà e creatore di Socrate
+                A cura di <strong className="text-slate-700 dark:text-slate-200">Luca</strong>, papà e creatore di Socrate
               </p>
             </header>
 

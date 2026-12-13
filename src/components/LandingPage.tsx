@@ -38,7 +38,7 @@ const REAL_EXAMPLES = [
     id: 'infografica',
     badge: 'INFOGRAFICA ILLUSTRATA',
     title: "L'Universo e il Sistema Solare",
-    meta: 'Scienze 3ª Media • 20 pagine → 1 poster A4',
+    meta: 'Scienze 3ª Media • 20 pagine → 1 poster illustrato',
     description:
       'Sintesi visiva illustrata con spaccato del Sole, Big Bang, leggi di Keplero, pianeti e linea del tempo pronta per il ripasso.',
     src: '/examples/scienze-infografica.jpg',
@@ -49,7 +49,7 @@ const REAL_EXAMPLES = [
     id: 'mappa',
     badge: 'MAPPA MENTALE A RAGGIERA',
     title: "Mappa Mentale: L'Universo",
-    meta: 'Scienze 3ª Media • 20 pagine → 1 pagina A4',
+    meta: 'Scienze 3ª Media • 20 pagine → 1 pagina pronta da stampare',
     description:
       'Diagramma vettoriale ad alto contrasto con 6 rami colorati e riferimento esatto alle pagine del libro (ideale anche per DSA/BES).',
     src: '/examples/scienze-mappa-mentale.jpg',
@@ -58,7 +58,7 @@ const REAL_EXAMPLES = [
   },
   {
     id: 'riassunto-1',
-    badge: 'RIASSUNTO COMPLETO A4',
+    badge: 'RIASSUNTO COMPLETO',
     title: 'Riassunto Completo',
     meta: 'Copertura verificata: 20 pagine su 20',
     description:
@@ -168,6 +168,10 @@ const FAQS = [
     a: 'NotebookLM e ChatGPT sono strumenti nati per adulti, non per ragazzi di 11–18 anni: su ChatGPT un ragazzo può spegnere la "modalità Studio" in un clic (o aprire una nuova chat per farsi risolvere subito l’esercizio), e NotebookLM fornisce direttamente le risposte pronte se richieste. Nessuno dei due offre il Pannello Genitori con accesso riservato per vedere voti, materie e trascrizioni, né le Verifiche Miste col voto in decimi e Mini-Test di Rivincita sugli errori, né un’aula studio divisa per materie con blocco anti-distrazioni. Socrate unisce tutto in un unico ambiente protetto pensato apposta per far studiare tuo figlio in autonomia.',
   },
   {
+    q: 'Studiare dai riassunti e dalle mappe non rischia di essere superficiale?',
+    a: 'È una domanda giustissima. Un riassuntino breve letto passivamente non basta per andare bene a scuola: per questo Socrate lavora in modo diverso. Primo, il Riassunto Completo copre tutte le pagine del capitolo caricato (con verifica esplicita di copertura, es. "20 pagine su 20"), senza tagliare date, formule o concetti. Secondo, mappe, infografiche e riassunti servono come bussola iniziale per togliere la fatica meccanica, così tuo figlio può dedicare le energie allo studio attivo: ragionare passo dopo passo in chat con Socrate e mettersi alla prova con le verifiche simulate a risposta aperta e il Mini-Test di Rivincita sugli errori.',
+  },
+  {
     q: 'Mio figlio può usare Socrate per chiacchierare di videogiochi, social o argomenti non scolastici?',
     a: 'No. Socrate è un’aula studio protetta e dedicata al 100% alla scuola, non una chat ludica: rifiuta automaticamente qualsiasi divagazione su videogiochi, social, serie TV o chiacchiere personali e riporta subito lo studente sui compiti della materia selezionata.',
   },
@@ -177,7 +181,7 @@ const FAQS = [
   },
   {
     q: 'È utile anche per ragazzi con DSA o BES?',
-    a: 'Moltissimo. In un clic trasforma capitoli lunghi e fitti di testo in Mappe Mentali vettoriali a raggiera (1 pagina A4 orizzontale ad alto contrasto), Infografiche illustrate e dispense ordinate con parole chiave evidenziate, strumenti compensativi ideali per lo studio quotidiano.',
+    a: 'Moltissimo. In un clic trasforma capitoli lunghi e fitti di testo in Mappe Mentali vettoriali a raggiera ad alto contrasto (pronte da stampare), Infografiche illustrate e riassunti ordinati con parole chiave evidenziate, strumenti compensativi ideali per lo studio quotidiano.',
   },
   {
     q: 'Come funzionano le verifiche simulate?',
@@ -185,7 +189,7 @@ const FAQS = [
   },
   {
     q: 'Quanto costa dopo i 7 giorni di prova gratuita?',
-    a: 'L’accesso anticipato prevede 7 giorni gratuiti senza carta di credito, poi 9,90 €/mese per 1 studente (tutte le materie, riassunti e mappe PDF, infografiche, verifiche miste e Pannello Genitori), disdicibile in qualsiasi momento con un clic. Meno di mezz’ora di ripetizioni private.',
+    a: 'La prova gratuita dura 7 giorni per il primo figlio senza carta di credito (chat e verifiche sempre attive + fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche). Poi, se decidi di continuare, sono 9,90 € per 30 giorni per studente con accesso illimitato a tutto e nessun rinnovo automatico: decidi tu ogni mese se rinnovare. Meno di mezz’ora di ripetizioni private.',
   },
 ];
 
@@ -817,7 +821,7 @@ export function LandingPage() {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Tutto integrato dal vero libro:</strong> un solo PDF o foto (fino a 50 MB) crea Tutor guidato, Riassunto PDF con verifica <em>20/20</em>, Mappa Mentale A4 e Infografica.</span>
+                  <span><strong>Tutto integrato dal vero libro:</strong> un solo PDF o foto (fino a 50 MB) crea Tutor guidato, Riassunto PDF con verifica <em>20/20</em>, Mappa Mentale e Infografica.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
@@ -920,7 +924,7 @@ export function LandingPage() {
                 Mappe Mentali a raggiera e Infografiche illustrate
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Con un solo clic trasforma il capitolo in una <strong>Mappa Mentale vettoriale A4 orizzontale</strong> (ideale anche per studenti con DSA/BES) oppure in un&apos;<strong>Infografica illustrata stile poster</strong> per fissare visivamente date, schemi e collegamenti.
+                Con un solo clic trasforma il capitolo in una <strong>Mappa Mentale vettoriale orizzontale</strong> (pronta da stampare, ideale anche per studenti con DSA/BES) oppure in un&apos;<strong>Infografica illustrata stile poster</strong> per fissare visivamente date, schemi e collegamenti.
               </p>
             </div>
 
@@ -954,7 +958,7 @@ export function LandingPage() {
             <div className="flex flex-wrap md:flex-col gap-2 shrink-0 text-xs font-bold text-slate-700 dark:text-slate-200">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                Mappe visive A4 pronte
+                Mappe visive pronte da stampare
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -1084,7 +1088,7 @@ export function LandingPage() {
               />
               <div className="leading-tight">
                 <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                  Luca Ferreri
+                  Luca
                 </p>
                 <p className="text-xs italic text-slate-500 dark:text-slate-400">
                   Papà e creatore di Socrate

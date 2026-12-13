@@ -294,7 +294,7 @@ export async function sendNewChildActivatedEmail(
       </div>`
     : `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:13px 16px;margin:14px 0;font-size:13px;color:#166534;line-height:1.6;">
         <strong>✅ Abbonamento completo senza limiti attivo:</strong><br/>
-        Chat socratica, verifiche con voto in decimi, Riassunti PDF A4, Mappe Mentali e Infografiche illustrate sono tutti <strong>illimitati</strong> fino alla data di scadenza indicata sopra.
+        Chat socratica, verifiche con voto in decimi, Riassunti PDF completi, Mappe Mentali e Infografiche illustrate sono tutti <strong>illimitati</strong> fino alla data di scadenza indicata sopra.
       </div>`;
 
   const emailSubject = isTrialEmail
