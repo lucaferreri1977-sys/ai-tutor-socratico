@@ -1323,7 +1323,17 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                         </select>
                         <button
                           type="button"
-                          onClick={() => setStudentsForm((prev) => prev.filter((_, i) => i !== idx))}
+                          onClick={() => {
+                            if (
+                              s.id &&
+                              !window.confirm(
+                                `Vuoi davvero rimuovere il profilo di "${s.name || 'questo studente'}"? Al salvataggio le credenziali saranno disattivate e verrà inviata l'email di conferma.`
+                              )
+                            ) {
+                              return;
+                            }
+                            setStudentsForm((prev) => prev.filter((_, i) => i !== idx));
+                          }}
                           className="text-xs font-semibold text-rose-500 hover:underline cursor-pointer"
                         >
                           Rimuovi

@@ -3,7 +3,7 @@ import { getFirestoreDb, TUTOR_FAMILIES_COLLECTION } from '@/lib/firebase-admin'
 import { isAdminAuthorized } from '@/lib/auth-check';
 import { hashPassword } from '@/lib/auth-token';
 import { validateStrongPassword } from '@/lib/password-policy';
-import { sendNewChildActivatedEmail } from '@/lib/activation-email';
+import { sendChildDeletedEmails, sendNewChildActivatedEmail } from '@/lib/activation-email';
 import {
   checkUsernamesAvailability,
   getFamilyById,
@@ -295,6 +295,21 @@ export async function PATCH(
         newStudents: newlyAddedStudentsForEmail,
       });
       newChildEmailSent = emailRes.sent;
+    }
+
+    // Se l'admin ha rimosso uno o più figli esistenti, invia le email di conferma eliminazione (genitore + admin)
+    if (Array.isArray(body.students)) {
+      const nextIds = new Set((updated.students || []).map((s) => s.id));
+      const removedStudents = (existing.students || []).filter((s) => !nextIds.has(s.id));
+      for (const removed of removedStudents) {
+        await sendChildDeletedEmails({
+          familyName: updated.name,
+          parentEmail: updated.email,
+          studentName: removed.name,
+          studentUsername: removed.username,
+          remainingStudentsCount: (updated.students || []).length,
+        }).catch(() => {});
+      }
     }
 
     return new Response(
