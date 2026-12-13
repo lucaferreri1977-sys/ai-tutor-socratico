@@ -858,15 +858,15 @@ export function ParentDashboardView({ currentUser, onLogout }: ParentDashboardVi
                                         </span>
                                       ) : isExpired ? (
                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 font-bold text-[11px]">
-                                          ⏸️ {isTrial ? 'Prova terminata' : 'Abbonamento scaduto'} {expDateStr ? `(${expDateStr})` : ''}
+                                          ⏸️ {isTrial ? 'Prova terminata' : 'Abbonamento scaduto'}{expDateStr ? ` (${expDateStr})` : ''}
                                         </span>
                                       ) : isTrial ? (
                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 font-bold text-[11px]">
-                                          ⏳ Prova 7 giorni • {stuSub.daysLeft === 1 ? '1 giorno rimasto' : `${stuSub.daysLeft ?? 0} giorni rimasti`}
+                                          ⏳ Prova 7 giorni • {stuSub.daysLeft === 1 ? '1 giorno rimasto' : `${stuSub.daysLeft ?? 0} giorni rimasti`}{expDateStr ? ` (fino al ${expDateStr})` : ''}
                                         </span>
                                       ) : (
                                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-bold text-[11px]">
-                                          ✅ Attivo fino al {expDateStr} ({stuSub.daysLeft ?? 0} gg)
+                                          ✅ Abbonamento attivo • {stuSub.daysLeft === 1 ? '1 giorno rimasto' : `${stuSub.daysLeft ?? 0} giorni rimasti`}{expDateStr ? ` (fino al ${expDateStr})` : ''}
                                         </span>
                                       )}
 

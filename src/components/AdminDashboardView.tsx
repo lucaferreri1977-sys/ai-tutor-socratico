@@ -921,7 +921,18 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                             {fam.students.map((s) => {
                               const stuExp = s.expiresAt !== undefined ? s.expiresAt : fam.expiresAt;
                               const stuPlan = s.plan || fam.plan;
-                              const stuExpired = stuExp ? new Date(stuExp).getTime() < Date.now() : false;
+                              const isStuUnlimited = stuPlan === 'founder' || !stuExp;
+                              const msLeft = stuExp ? new Date(stuExp).getTime() - Date.now() : null;
+                              const stuExpired = msLeft !== null && msLeft <= 0;
+                              const daysLeft = msLeft !== null ? Math.ceil(msLeft / (1000 * 60 * 60 * 24)) : null;
+                              const daysExpiredAgo =
+                                msLeft !== null && msLeft <= 0
+                                  ? Math.max(0, Math.floor(Math.abs(msLeft) / (1000 * 60 * 60 * 24)))
+                                  : null;
+                              const expDateStr = stuExp
+                                ? new Date(stuExp).toLocaleDateString('it-IT')
+                                : null;
+
                               return (
                                 <div
                                   key={s.id}
@@ -939,32 +950,35 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                                     </code>
                                   </div>
 
-                                  {!fam.isBuiltIn && (
-                                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/60">
-                                      <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                                        <span
-                                          className={`px-2 py-0.5 rounded-full font-bold ${
-                                            stuExpired
-                                              ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                                              : stuPlan === 'trial'
-                                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                                              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                          }`}
-                                        >
-                                          {stuExpired
-                                            ? 'Scaduto'
+                                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/60">
+                                    <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                      <span
+                                        className={`px-2 py-0.5 rounded-full font-bold ${
+                                          isStuUnlimited
+                                            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                            : stuExpired
+                                            ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
                                             : stuPlan === 'trial'
-                                            ? 'Prova 7 gg'
-                                            : 'Attivo'}
-                                          {stuExp ? ` · ${new Date(stuExp).toLocaleDateString('it-IT')}` : ''}
+                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                        }`}
+                                      >
+                                        {isStuUnlimited
+                                          ? '♾️ Illimitato (Founder)'
+                                          : stuExpired
+                                          ? `⏸️ Scaduto${daysExpiredAgo ? ` da ${daysExpiredAgo} gg` : ''}${expDateStr ? ` (${expDateStr})` : ''}`
+                                          : stuPlan === 'trial'
+                                          ? `⏳ Prova • ${daysLeft === 1 ? '1 giorno rimasto' : `${daysLeft} giorni rimasti`} (fino al ${expDateStr})`
+                                          : `✅ Attivo • ${daysLeft === 1 ? '1 giorno rimasto' : `${daysLeft} giorni rimasti`} (fino al ${expDateStr})`}
+                                      </span>
+                                      {s.lastPaymentClickAt && !isStuUnlimited && (
+                                        <span className="px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                          💳 Clic PayPal
                                         </span>
-                                        {s.lastPaymentClickAt && (
-                                          <span className="px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                                            💳 Clic PayPal
-                                          </span>
-                                        )}
-                                      </div>
+                                      )}
+                                    </div>
 
+                                    {!isStuUnlimited && (
                                       <div className="flex items-center gap-1">
                                         <button
                                           type="button"
@@ -987,18 +1001,18 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                                               handleBillingAction(
                                                 fam.id,
                                                 'send_paypal_invite',
-                                                `Inviare link PayPal per ${s.name} a ${fam.email}?`,
+                                                `Inviare l'email di pagamento PayPal per ${s.name} a ${fam.email}?`,
                                                 s.id
                                               )
                                             }
                                             className="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 text-[10px] font-bold cursor-pointer"
                                           >
-                                            📧 PayPal
+                                            📧 Invia mail pagamento
                                           </button>
                                         )}
                                       </div>
-                                    </div>
-                                  )}
+                                    )}
+                                  </div>
 
                                   <div className="flex flex-wrap gap-1">
                                     {(s.subjects || []).map((subjId) => {
