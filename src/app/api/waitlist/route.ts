@@ -349,3 +349,47 @@ export async function GET(req: Request) {
     });
   }
 }
+
+/**
+ * DELETE /api/waitlist
+ * Permette all'Amministratore di eliminare una richiesta dalla lista d'attesa.
+ */
+export async function DELETE(req: Request) {
+  const user = getAuthorizedUser(req);
+  if (!user || !user.isAdmin) {
+    return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  try {
+    const url = new URL(req.url);
+    let leadId = url.searchParams.get('id') || '';
+    if (!leadId) {
+      const body = (await req.json().catch(() => ({}))) as { id?: string };
+      leadId = String(body.id || '').trim();
+    }
+
+    if (!leadId) {
+      return new Response(JSON.stringify({ error: 'ID richiesta mancante.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const db = getFirestoreDb();
+    await db.collection(WAITLIST_COLLECTION).doc(leadId).delete();
+
+    return new Response(JSON.stringify({ success: true, deletedId: leadId }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (err: unknown) {
+    console.error('Waitlist DELETE error:', err);
+    return new Response(JSON.stringify({ error: 'Errore durante l’eliminazione dalla lista d’attesa.' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+}

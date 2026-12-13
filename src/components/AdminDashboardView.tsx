@@ -451,6 +451,27 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
     }
   };
 
+  const handleDeleteWaitlistLead = async (lead: WaitlistLead) => {
+    if (!window.confirm(`Vuoi eliminare "${lead.email}" dalla lista d'attesa?`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/waitlist?id=${encodeURIComponent(lead.id)}`, {
+        method: 'DELETE',
+        headers: { 'x-user-auth': currentUser.token },
+      });
+      if (res.ok) {
+        setWaitlistLeads((prev) => prev.filter((item) => item.id !== lead.id));
+        setFeedbackBanner({ type: 'ok', text: `Richiesta di "${lead.email}" eliminata dalla lista d'attesa.` });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setFeedbackBanner({ type: 'err', text: data.error || 'Errore durante l’eliminazione.' });
+      }
+    } catch {
+      setFeedbackBanner({ type: 'err', text: 'Errore di rete durante l’eliminazione.' });
+    }
+  };
+
   const handleDeleteFamily = async (fam: AdminFamilySummary) => {
     if (!window.confirm(`Vuoi davvero eliminare la famiglia "${fam.name}"? Gli account non potranno più accedere.`)) {
       return;
@@ -1062,19 +1083,30 @@ export function AdminDashboardView({ currentUser, onLogout }: AdminDashboardView
                         Percorso: <strong>{lead.schoolLevel}</strong> · Registrato: {formatDateTime(lead.createdAt)}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openCreateModal({
-                          email: lead.email,
-                          schoolLevel: isHighSchool ? 'superiore' : 'media',
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer"
-                    >
-                      <span>Attiva prova</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openCreateModal({
+                            email: lead.email,
+                            schoolLevel: isHighSchool ? 'superiore' : 'media',
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer"
+                      >
+                        <span>Attiva prova</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteWaitlistLead(lead)}
+                        className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer transition-colors"
+                        title={`Elimina ${lead.email} dalla lista d'attesa`}
+                        aria-label={`Elimina ${lead.email} dalla lista d'attesa`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 );
               })
