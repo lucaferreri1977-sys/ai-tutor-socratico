@@ -465,7 +465,7 @@ export function LandingPage() {
 
             {/* Authentic Founder Quote */}
             <blockquote className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-sky-500 shadow-sm text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              &ldquo;Ho creato <strong>Socrate</strong> perché volevo permettere ai miei figli di usare l&apos;AI per studiare meglio, ma con la sicurezza che <strong>non avessero mai le risposte pronte</strong>, evitando compiti copiati e incollati e veri buchi nell&apos;apprendimento.&rdquo;
+              &ldquo;Ho creato <strong>Socrate</strong> perché volevo permettere ai miei tre figli di usare l&apos;AI per studiare meglio, ma con la sicurezza che <strong>non avessero mai le risposte pronte</strong>, evitando compiti copiati e incollati e veri buchi nell&apos;apprendimento.&rdquo;
             </blockquote>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
