@@ -490,7 +490,7 @@ export function LandingPage() {
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-4 gap-y-2.5 text-xs text-slate-500 dark:text-slate-400 font-medium pt-1">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                 Zero risposte copiate
