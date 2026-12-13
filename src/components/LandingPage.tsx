@@ -362,14 +362,6 @@ export function LandingPage() {
     if (activeExampleIdx === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveExampleIdx(null);
-      if (e.key === 'ArrowRight') {
-        setActiveExampleIdx((i) => (i === null ? null : (i + 1) % REAL_EXAMPLES.length));
-      }
-      if (e.key === 'ArrowLeft') {
-        setActiveExampleIdx((i) =>
-          i === null ? null : (i - 1 + REAL_EXAMPLES.length) % REAL_EXAMPLES.length
-        );
-      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -1290,13 +1282,9 @@ export function LandingPage() {
                   />
                   {/* Transparent anti-save shield */}
                   <div
-                    className="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity flex items-end justify-between p-3"
+                    className="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity flex items-end justify-end p-3"
                     onContextMenu={(e) => e.preventDefault()}
                   >
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-xs">
-                      <Lock className="w-3 h-3" />
-                      Solo anteprima
-                    </span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-[11px] font-extrabold shadow-sm">
                       <ZoomIn className="w-3.5 h-3.5 text-sky-600" />
                       Ingrandisci
@@ -1324,12 +1312,6 @@ export function LandingPage() {
                     <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                       {ex.description}
                     </p>
-                  </div>
-                  <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                    <span>{ex.meta}</span>
-                    <span className="text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform">
-                      Apri →
-                    </span>
                   </div>
                 </div>
               </div>
@@ -1721,10 +1703,6 @@ export function LandingPage() {
                   <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
                     {REAL_EXAMPLES[activeExampleIdx].badge}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                    <Lock className="w-3 h-3" />
-                    Solo anteprima • Non scaricabile
-                  </span>
                 </div>
                 <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate mt-0.5">
                   {REAL_EXAMPLES[activeExampleIdx].title} — {REAL_EXAMPLES[activeExampleIdx].meta}
@@ -1747,63 +1725,13 @@ export function LandingPage() {
                   src={REAL_EXAMPLES[activeExampleIdx].src}
                   alt={REAL_EXAMPLES[activeExampleIdx].title}
                   draggable={false}
-                  className="block max-w-full h-auto max-h-[68dvh] object-contain pointer-events-none select-none"
+                  className="block max-w-full h-auto max-h-[78dvh] object-contain pointer-events-none select-none"
                 />
                 {/* Transparent anti-right-click & anti-drag shield */}
                 <div
                   className="absolute inset-0 z-10"
                   onContextMenu={(e) => e.preventDefault()}
                 />
-              </div>
-            </div>
-
-            {/* Bottom Switcher */}
-            <div className="px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {REAL_EXAMPLES.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveExampleIdx(idx)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                      idx === activeExampleIdx
-                        ? 'bg-sky-600 text-white shadow-xs'
-                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-sky-400'
-                    }`}
-                  >
-                    {idx === 0
-                      ? 'Infografica'
-                      : idx === 1
-                      ? 'Mappa Mentale'
-                      : idx === 2
-                      ? 'Riassunto (Pag. 1)'
-                      : 'Riassunto (Pag. 6)'}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveExampleIdx(
-                      (activeExampleIdx - 1 + REAL_EXAMPLES.length) % REAL_EXAMPLES.length
-                    )
-                  }
-                  aria-label="Esempio precedente"
-                  className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveExampleIdx((activeExampleIdx + 1) % REAL_EXAMPLES.length)
-                  }
-                  aria-label="Esempio successivo"
-                  className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
               </div>
             </div>
           </div>
