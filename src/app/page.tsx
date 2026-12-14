@@ -52,7 +52,7 @@ export default function HomePage() {
           '@type': 'Offer',
           price: '9.90',
           priceCurrency: 'EUR',
-          description: '7 giorni di prova gratuita senza carta di credito, poi 9,90 €/mese per 1 studente (IVA inclusa).',
+          description: '7 giorni di prova gratuita senza impegno e senza rinnovo automatico, poi 9,90 €/mese per 1 studente (IVA inclusa).',
           availability: 'https://schema.org/InStock',
           url: 'https://www.socratetutor.it/#lista-attesa',
         },
@@ -105,7 +105,7 @@ export default function HomePage() {
             name: 'Quanto costa Socrate dopo i 7 giorni di prova gratuita?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'La prova dura 7 giorni gratuiti senza carta di credito. Successivamente l’abbonamento costa 9,90 € al mese (IVA inclusa) per 1 studente, con accesso completo a tutte le materie, materiali PDF e Pannello Genitori, disdicibile in qualsiasi momento.',
+              text: 'La prova dura 7 giorni gratuiti senza impegno e senza rinnovo automatico. Successivamente l’abbonamento costa 9,90 € per 30 giorni (IVA inclusa) per 1 studente, con accesso illimitato a tutte le materie, materiali PDF e Pannello Genitori, senza alcun rinnovo automatico.',
             },
           },
         ],

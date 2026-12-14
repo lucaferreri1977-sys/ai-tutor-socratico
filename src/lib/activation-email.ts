@@ -72,7 +72,7 @@ export async function sendFamilyActivationEmail(
     })
     .join('');
 
-  const trialBanner = `Il tuo <strong>profilo Genitore è attivo da subito</strong> (e non scade mai!). Appena accedi all&apos;Area Genitori potrai creare in autonomia il profilo del tuo <strong>primo figlio</strong>, che avrà subito <strong>7 giorni di prova gratuita</strong> (chat socratica e verifiche illimitate, fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong>) senza carta di credito e con <strong>nessun rinnovo automatico</strong>. Se poi deciderai di attivare il mese completo a pagamento (9,90 € / 30 giorni), tutti i limiti spariscono e avrai tutto illimitato.`;
+  const trialBanner = `Il tuo <strong>profilo Genitore è attivo da subito</strong> (e non scade mai!). Appena accedi all&apos;Area Genitori potrai creare in autonomia il profilo del tuo <strong>primo figlio</strong>, che avrà subito <strong>7 giorni di prova gratuita</strong> (chat socratica e verifiche illimitate, fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche illustrate</strong>) senza impegno e con <strong>nessun rinnovo automatico</strong>. Se poi deciderai di attivare il mese completo a pagamento (9,90 € / 30 giorni), tutti i limiti spariscono e avrai tutto illimitato.`;
 
   const html = `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:620px;margin:0 auto;padding:20px;color:#0f172a;">

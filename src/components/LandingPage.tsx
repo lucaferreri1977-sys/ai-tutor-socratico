@@ -189,7 +189,7 @@ const FAQS = [
   },
   {
     q: 'Quanto costa dopo i 7 giorni di prova gratuita?',
-    a: 'La prova gratuita dura 7 giorni per il primo figlio senza carta di credito (chat e verifiche illimitate, fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche). Poi, se decidi di continuare, sono 9,90 € per 30 giorni per studente con accesso illimitato a tutto e nessun rinnovo automatico: decidi tu ogni mese se rinnovare. Meno di mezz’ora di ripetizioni private.',
+    a: 'La prova gratuita dura 7 giorni per il primo figlio senza impegno (chat e verifiche illimitate, fino a 5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche). Poi, se decidi di continuare, sono 9,90 € per 30 giorni per studente con accesso illimitato a tutto e nessun rinnovo automatico: decidi tu ogni mese se rinnovare. Meno di mezz’ora di ripetizioni private.',
   },
 ];
 
@@ -1111,6 +1111,9 @@ export function LandingPage() {
                   <h2 className="text-2xl sm:text-3xl font-black leading-tight">
                     9,90 €/mese
                   </h2>
+                  <p className="text-xs font-semibold text-amber-200/90">
+                    Nessun rinnovo automatico
+                  </p>
                 </div>
 
                 {/* Visual price anchor vs private tutoring */}
@@ -1157,7 +1160,7 @@ export function LandingPage() {
                   Prenota la tua prova gratuita
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  Stiamo aprendo Socrate alle prime famiglie italiane. Lascia la tua email per ricevere l&apos;invito prioritario con 7 giorni gratis (senza carta di credito).
+                  Stiamo aprendo Socrate alle prime famiglie italiane. Lascia la tua email per ricevere l&apos;invito prioritario con 7 giorni gratis, senza impegno e senza rinnovo automatico.
                 </p>
               </div>
 

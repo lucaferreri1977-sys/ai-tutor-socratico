@@ -148,7 +148,7 @@ async function sendParentWelcomeEmail(lead: {
         </p>
 
         <p style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 16px 0;">
-          Appena si libera il prossimo slot di accesso ti invieremo direttamente qui le tue credenziali per provare <strong>Socrate gratis per 7 giorni</strong> (chat e verifiche illimitate, fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche</strong>), senza carta di credito e senza alcun obbligo di rinnovo. Se poi vorrai attivare il mese a pagamento (9,90 € / 30 giorni), tutti i limiti spariranno e avrai tutto illimitato.
+          Appena si libera il prossimo slot di accesso ti invieremo direttamente qui le tue credenziali per provare <strong>Socrate gratis per 7 giorni</strong> (chat e verifiche illimitate, fino a <strong>5 Riassunti PDF, 5 Mappe Mentali e 5 Infografiche</strong>), senza impegno e senza alcun rinnovo automatico. Se poi vorrai attivare il mese a pagamento (9,90 € / 30 giorni), tutti i limiti spariranno e avrai tutto illimitato.
         </p>
 
         <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:16px 18px;margin:0 0 18px 0;">
