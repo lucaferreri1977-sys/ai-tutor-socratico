@@ -501,7 +501,7 @@ export function LandingPage() {
               </span>
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                Senza carta
+                Mappe e Verifiche
               </span>
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -1102,14 +1102,16 @@ export function LandingPage() {
             <div className="md:col-span-5 p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-900 text-white flex flex-col justify-between space-y-6">
               <div className="space-y-3">
                 <span className="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-extrabold uppercase tracking-wider">
-                  7 giorni gratis • Senza carta
+                  7 giorni gratis senza impegno
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black leading-tight">
-                  9,90 €/mese
-                  <span className="block text-sm font-semibold text-sky-200 mt-1">
-                    dopo 7 giorni di prova gratuita • 1 studente
-                  </span>
-                </h2>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-sky-200">
+                    dopo la prova gratuita • 1 studente
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-black leading-tight">
+                    9,90 €/mese
+                  </h2>
+                </div>
 
                 {/* Visual price anchor vs private tutoring */}
                 <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-2 text-xs">

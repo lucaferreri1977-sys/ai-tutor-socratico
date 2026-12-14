@@ -249,7 +249,7 @@ export function GuideLayout({ guide, faqs, children }: GuideLayoutProps) {
           <section className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-900 text-white border border-sky-500/30 shadow-lg space-y-4">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>7 giorni gratis • Senza carta • Nessun rinnovo automatico</span>
+              <span>7 giorni gratis senza impegno • Nessun rinnovo automatico</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black leading-tight">
               Metti alla prova Socrate con tuo figlio per 7 giorni
