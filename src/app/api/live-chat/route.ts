@@ -77,6 +77,14 @@ async function sendToTelegram(params: {
   }
 }
 
+function escapeHtml(str: string): string {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 async function sendFallbackEmail(params: {
   visitorName?: string;
   visitorEmail?: string;
@@ -100,7 +108,7 @@ async function sendFallbackEmail(params: {
         to: [notifyEmail],
         reply_to: params.visitorEmail || notifyEmail,
         subject: `💬 Messaggio live chat su Socrate da ${params.visitorName || params.visitorEmail || 'Visitatore'}`,
-        html: `<p><strong>Nome:</strong> ${params.visitorName || '—'}</p><p><strong>Email:</strong> ${params.visitorEmail || '—'}</p><p style="white-space:pre-wrap;">${params.text}</p>`,
+        html: `<p><strong>Nome:</strong> ${escapeHtml(params.visitorName || 'Non indicato')}</p><p><strong>Email:</strong> ${escapeHtml(params.visitorEmail || 'Non indicata')}</p><p style="white-space:pre-wrap;">${escapeHtml(params.text)}</p>`,
       }),
     });
   } catch (err) {

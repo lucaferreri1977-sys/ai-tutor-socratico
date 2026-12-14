@@ -19,12 +19,18 @@ export interface SignedTokenPayload {
 }
 
 function getSigningSecret(): string {
-  return (
+  const secret =
     process.env.AUTH_TOKEN_SECRET ||
     process.env.FIREBASE_PRIVATE_KEY ||
-    process.env.RESEND_API_KEY ||
-    'socrate-local-dev-secret-change-in-prod'
-  );
+    process.env.RESEND_API_KEY;
+
+  if (secret) return secret;
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Missing signing secret environment variable in production.');
+  }
+
+  return 'socrate-local-dev-secret-change-in-prod';
 }
 
 export function hashPassword(plain: string): string {

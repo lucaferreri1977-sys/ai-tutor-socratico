@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { getFirestoreDb, TUTOR_FAMILIES_COLLECTION } from '@/lib/firebase-admin';
 import { listAllFamilies } from '@/lib/families';
 import { sendPaymentReminderEmail } from '@/lib/billing-email';
@@ -5,16 +6,27 @@ import { DEFAULT_FAMILY_ID, resolveStudentSubscription } from '@/lib/types';
 
 export const runtime = 'nodejs';
 
+function safeBearerEquals(provided: string, expected: string): boolean {
+  const hashA = crypto.createHash('sha256').update(provided).digest();
+  const hashB = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
 export async function GET(req: Request) {
   const cronSecret = process.env.CRON_SECRET?.trim();
-  if (cronSecret) {
-    const authHeader = req.headers.get('authorization') || '';
-    if (authHeader !== `Bearer ${cronSecret}`) {
-      return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
+  if (!cronSecret) {
+    return new Response(JSON.stringify({ error: 'CRON_SECRET non configurato.' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const authHeader = req.headers.get('authorization') || '';
+  if (!safeBearerEquals(authHeader, `Bearer ${cronSecret}`)) {
+    return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   try {
@@ -26,7 +38,6 @@ export async function GET(req: Request) {
     const results: Array<{
       familyId: string;
       studentId: string;
-      email?: string;
       action: string;
       sent: boolean;
     }> = [];
@@ -63,7 +74,6 @@ export async function GET(req: Request) {
             results.push({
               familyId: fam.id,
               studentId: stu.id,
-              email: fam.email,
               action: 'trial_expired',
               sent: r.sent,
             });
@@ -80,7 +90,6 @@ export async function GET(req: Request) {
             results.push({
               familyId: fam.id,
               studentId: stu.id,
-              email: fam.email,
               action: 'trial_ending',
               sent: r.sent,
             });
@@ -99,7 +108,6 @@ export async function GET(req: Request) {
             results.push({
               familyId: fam.id,
               studentId: stu.id,
-              email: fam.email,
               action: 'renewal_expired',
               sent: r.sent,
             });
@@ -116,7 +124,6 @@ export async function GET(req: Request) {
             results.push({
               familyId: fam.id,
               studentId: stu.id,
-              email: fam.email,
               action: 'renewal_ending',
               sent: r.sent,
             });

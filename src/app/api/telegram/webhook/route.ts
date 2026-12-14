@@ -1,4 +1,6 @@
+import crypto from 'crypto';
 import { getFirestoreDb } from '@/lib/firebase-admin';
+import { isAdminAuthorized } from '@/lib/auth-check';
 import {
   LIVE_CHATS_COLLECTION,
   LIVE_CHAT_TG_MAP_COLLECTION,
@@ -7,6 +9,12 @@ import {
 } from '@/app/api/live-chat/route';
 
 export const runtime = 'nodejs';
+
+function safeSecretEqual(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a).digest();
+  const hashB = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
 
 interface TelegramMessage {
   message_id: number;
@@ -40,25 +48,36 @@ async function sendTelegramReplyNotice(chatId: string | number, text: string, re
   }
 }
 
-// Endpoint di registrazione rapida webhook (GET /api/telegram/webhook?setup=1)
+// Endpoint di registrazione rapida webhook (riservato esclusivamente all'Amministratore)
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const setup = url.searchParams.get('setup');
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-
-  if (!token) {
-    return new Response(
-      JSON.stringify({ ok: false, error: 'TELEGRAM_BOT_TOKEN non configurata su Vercel.' }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } }
-    );
-  }
 
   if (setup === '1') {
+    if (!isAdminAuthorized(req)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Non autorizzato.' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    if (!token) {
+      return new Response(
+        JSON.stringify({ ok: false, error: 'TELEGRAM_BOT_TOKEN non configurata su Vercel.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
     const webhookUrl = 'https://www.socratetutor.it/api/telegram/webhook';
+    const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
     const res = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: webhookUrl }),
+      body: JSON.stringify({
+        url: webhookUrl,
+        ...(webhookSecret ? { secret_token: webhookSecret } : {}),
+      }),
     });
     const data = await res.json();
     return new Response(JSON.stringify({ ok: res.ok, webhookUrl, telegram: data }), {
@@ -76,6 +95,14 @@ export async function GET(req: Request) {
 // Webhook chiamato da Telegram quando Luca risponde a un messaggio del bot
 export async function POST(req: Request) {
   try {
+    const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+    if (webhookSecret) {
+      const incomingSecret = (req.headers.get('x-telegram-bot-api-secret-token') || '').trim();
+      if (!incomingSecret || !safeSecretEqual(incomingSecret, webhookSecret)) {
+        return new Response(JSON.stringify({ ok: false }), { status: 401 });
+      }
+    }
+
     const update = (await req.json()) as TelegramUpdate;
     const msg = update?.message;
     if (!msg || !msg.text || !msg.chat?.id) {
