@@ -451,8 +451,7 @@ export function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
-              <SocrateLogo className="w-5 h-5 rounded-md" />
+            <div className="inline-flex items-center justify-center text-center w-full sm:w-auto px-4 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
               <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA/BES</span>
             </div>
 
@@ -547,15 +546,12 @@ export function LandingPage() {
               className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 p-5 sm:p-6 space-y-4 touch-pan-y"
             >
               <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <SocrateLogo className="w-10 h-10 rounded-xl shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">
-                      Esempi reali
-                    </div>
-                    <div className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
-                      Come aiuta a ragionare
-                    </div>
+                <div className="min-w-0">
+                  <div className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+                    Esempi reali
+                  </div>
+                  <div className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
+                    Come aiuta a ragionare
                   </div>
                 </div>
                 <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
