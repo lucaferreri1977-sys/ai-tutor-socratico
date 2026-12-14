@@ -855,8 +855,7 @@ export function LandingPage() {
           {/* Pillar 1 Hero Card: Chat & Metodo Socratico spiegato semplice */}
           <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-900 text-white border border-sky-500/30 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-3 max-w-3xl">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
-                <SocrateLogo className="w-4 h-4 rounded-sm" />
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
                 Il cuore di Socrate • Chat con Metodo Socratico
               </span>
               <h3 className="text-xl sm:text-2xl font-black leading-tight">
@@ -1062,8 +1061,7 @@ export function LandingPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
           {/* Founder Story & Transparent Pricing Note */}
           <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-500/30 shadow-sm space-y-3">
-            <div className="flex items-center gap-2.5">
-              <SocrateLogo className="w-8 h-8 rounded-xl" />
+            <div>
               <span className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                 Nato in casa, testato sul campo ogni pomeriggio
               </span>
