@@ -547,14 +547,14 @@ export function LandingPage() {
             >
               <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800">
                 <div className="min-w-0">
-                  <div className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+                  <div className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-tight">
                     Esempi reali
                   </div>
-                  <div className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
+                  <div className="text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
                     Come aiuta a ragionare
                   </div>
                 </div>
-                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
+                <span className="px-3 sm:px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
                   {HERO_CHAT_EXAMPLES[heroSlideIdx].badge}
                 </span>
               </div>
