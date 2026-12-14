@@ -1,4 +1,4 @@
-# Socrate: Tutor AI Italiano per lo Studio (Metodo Socratico Anti-Copia)
+# Socrate: Aiuto Compiti Online e Tutor AI Italiano per lo Studio (Medie, Superiori e DSA/BES)
 
 > Socrate è una web app italiana progettata da un genitore per studenti di Scuola Media e Scuola Superiore (11–18 anni), ideale anche come strumento compensativo di metodo di studio per ragazzi con DSA e BES. Aiuta a studiare con l'Intelligenza Artificiale senza mai fornire compiti svolti o risposte pronte.
 
@@ -11,7 +11,7 @@
 1. **Blocco Anti-Copia non disattivabile (Metodo Socratico lato server)**: Socrate rifiuta sempre di fornire soluzioni pronte, calcoli finali o temi svolti. Parte dalle basi senza salti logici e guida lo studente un micro-passaggio alla volta.
 2. **Materiali di studio dal vero libro di testo (foto o PDF fino a 50 MB)**:
    - **Riassunti PDF completi** con verifica esplicita di copertura pagine (es. "20 pagine su 20 analizzate").
-   - **Mappe Mentali vettoriali a raggiera** (1 pagina orizzontale ad alto contrasto, pronta da stampare).
+   - **Mappe Concettuali e Mentali vettoriali a raggiera** (1 pagina orizzontale ad alto contrasto, pronta da stampare).
    - **Infografiche illustrate stile poster** per memorizzare date, schemi e collegamenti.
 3. **Verifiche Simulate Miste & Mini-Test di Rivincita**: simulazioni da 20 o 30 domande tratte dal libro (70% scelta multipla + 30% risposta aperta breve valutata sul significato), voto in decimi e mini-test mirato solo sugli errori.
 4. **Stanze isolate per materia & blocco anti-distrazione**: ogni materia (Scuola Media e indirizzi di Scuola Superiore, con materie personalizzabili) ha la propria stanza dedicata. L'AI blocca divagazioni su videogiochi, social o svago e riconduce allo studio.
@@ -30,6 +30,8 @@ Socrate è particolarmente utile come strumento compensativo di metodo di studio
 - **Piano completo**: 9,90 € per 30 giorni per singolo profilo studente (pagamento tramite PayPal, dal proprio account PayPal usando il saldo oppure i metodi di pagamento collegati; nessun rinnovo automatico). Sblocca accesso illimitato a tutte le materie, chat socratica, riassunti PDF, mappe mentali, infografiche, verifiche simulate e Pannello Genitori (che rimane sempre accessibile e non scade mai).
 
 ## Guide allo studio (approfondimenti per genitori e studenti)
+- Aiuto compiti online con l'AI per Medie e Superiori (senza copiare): https://www.socratetutor.it/guide/aiuto-compiti-online-ai-medie-superiori
+- Come creare Mappe Concettuali e Riassunti da PDF o foto del libro con l'AI: https://www.socratetutor.it/guide/mappe-concettuali-riassunti-pdf-ai
 - Metodo Socratico con l'AI (studiare senza copiare): https://www.socratetutor.it/guide/metodo-socratico-ai
 - Come studiare con l'AI alle Medie e Superiori dal libro di testo: https://www.socratetutor.it/guide/studiare-con-ai-medie-superiori
 - AI e supporto allo studio per ragazzi con DSA e BES: https://www.socratetutor.it/guide/ai-studio-dsa-bes

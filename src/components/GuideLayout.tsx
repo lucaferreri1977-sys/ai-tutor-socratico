@@ -52,10 +52,34 @@ export const ALL_GUIDES: GuideMeta[] = [
     title: 'AI e supporto allo studio per ragazzi con DSA e BES: mappe, riassunti e autonomia',
     shortTitle: 'AI per lo studio con DSA e BES',
     description:
-      'Come usare mappe mentali ad alto contrasto, infografiche visive e spiegazioni guidate passo dopo passo per aiutare gli studenti con DSA e BES a studiare con più serenità.',
+      'Come usare mappe concettuali e mentali ad alto contrasto, infografiche visive e spiegazioni guidate passo dopo passo per aiutare gli studenti con DSA e BES a studiare con più serenità.',
     readingTime: '5 min di lettura',
     datePublished: '2026-12-11',
-    dateModified: '2026-12-13',
+    dateModified: '2026-12-14',
+  },
+  {
+    slug: 'aiuto-compiti-online-ai-medie-superiori',
+    href: '/guide/aiuto-compiti-online-ai-medie-superiori',
+    category: 'Aiuto Compiti Online',
+    title: 'Aiuto compiti online con l’AI per Medie e Superiori: come funziona senza copiare',
+    shortTitle: 'Aiuto compiti online con l’AI',
+    description:
+      'Come usare un’app di aiuto compiti online con Intelligenza Artificiale per scuole medie e superiori: supporto quotidiano passo dopo passo, zero risposte copiate e Pannello Genitori.',
+    readingTime: '5 min di lettura',
+    datePublished: '2026-12-14',
+    dateModified: '2026-12-14',
+  },
+  {
+    slug: 'mappe-concettuali-riassunti-pdf-ai',
+    href: '/guide/mappe-concettuali-riassunti-pdf-ai',
+    category: 'Mappe & Riassunti da PDF',
+    title: 'Come creare Mappe Concettuali e Riassunti da PDF o foto del libro con l’AI',
+    shortTitle: 'Mappe Concettuali e Riassunti da PDF con AI',
+    description:
+      'Guida pratica per trasformare foto del libro o PDF in riassunti completi, mappe concettuali e mentali ad alto contrasto (ideali anche per DSA/BES) e verifiche di ripasso.',
+    readingTime: '5 min di lettura',
+    datePublished: '2026-12-14',
+    dateModified: '2026-12-14',
   },
 ];
 

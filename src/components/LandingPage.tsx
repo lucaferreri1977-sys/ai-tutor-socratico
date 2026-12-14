@@ -1371,6 +1371,24 @@ export function LandingPage() {
                     <span>AI e supporto DSA / BES</span>
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/guide/aiuto-compiti-online-ai-medie-superiori"
+                    className="inline-flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                    <span>Aiuto compiti online con l&apos;AI</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/guide/mappe-concettuali-riassunti-pdf-ai"
+                    className="inline-flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                    <span>Mappe Concettuali e Riassunti da PDF</span>
+                  </Link>
+                </li>
               </ul>
             </div>
 
