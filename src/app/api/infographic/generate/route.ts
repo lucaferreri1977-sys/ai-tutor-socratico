@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import type { InfographicData } from '@/components/InfographicRenderer';
 
 export const runtime = 'nodejs';
@@ -85,7 +85,8 @@ ${timelineText ? `\nBottom Visual Timeline (short complete labels only):\n${time
 }
 
 export async function POST(req: Request) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
       status: 401,

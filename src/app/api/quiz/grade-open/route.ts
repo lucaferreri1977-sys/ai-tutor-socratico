@@ -1,6 +1,6 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { generateText } from 'ai';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { parseQuizJson } from '@/lib/quiz-parser';
 import { SubjectId, getSubjectMeta } from '@/lib/types';
 
@@ -22,7 +22,8 @@ interface GradeOpenResponse {
 }
 
 export async function POST(req: Request) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
       status: 401,

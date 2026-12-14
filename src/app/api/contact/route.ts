@@ -1,3 +1,5 @@
+import { checkPublicRateLimit, rateLimitExceededResponse } from '@/lib/rate-limit';
+
 export const runtime = 'nodejs';
 
 function escapeHtml(str: string): string {
@@ -9,6 +11,9 @@ function escapeHtml(str: string): string {
 }
 
 export async function POST(req: Request) {
+  const rl = checkPublicRateLimit(req, 'contact', 6, 10 * 60 * 1000);
+  if (!rl.allowed) return rateLimitExceededResponse(rl.retryAfterSec);
+
   try {
     const body = (await req.json()) as {
       name?: string;

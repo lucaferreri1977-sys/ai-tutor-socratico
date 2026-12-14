@@ -1,5 +1,6 @@
 import { getFirestoreDb } from '@/lib/firebase-admin';
 import { getAuthorizedUser } from '@/lib/auth-check';
+import { checkPublicRateLimit, rateLimitExceededResponse } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -211,6 +212,9 @@ async function sendParentWelcomeEmail(lead: {
  * Iscrizione pubblica alla lista d'attesa di Socrate (socratetutor.it).
  */
 export async function POST(req: Request) {
+  const rl = checkPublicRateLimit(req, 'waitlist', 8, 10 * 60 * 1000);
+  if (!rl.allowed) return rateLimitExceededResponse(rl.retryAfterSec);
+
   try {
     const body = (await req.json()) as {
       email?: string;

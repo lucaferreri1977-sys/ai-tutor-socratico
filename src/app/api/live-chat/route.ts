@@ -1,4 +1,5 @@
 import { getFirestoreDb } from '@/lib/firebase-admin';
+import { checkPublicRateLimit, rateLimitExceededResponse } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -162,6 +163,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const rl = checkPublicRateLimit(req, 'live-chat', 20, 10 * 60 * 1000);
+  if (!rl.allowed) return rateLimitExceededResponse(rl.retryAfterSec);
+
   try {
     const body = (await req.json()) as {
       chatId?: string;

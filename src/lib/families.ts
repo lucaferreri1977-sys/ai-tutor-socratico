@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { getFirestoreDb, TUTOR_FAMILIES_COLLECTION } from './firebase-admin';
 import { hashPassword } from './auth-token';
 import {
@@ -25,9 +26,11 @@ export function getReservedUsernames(excludeFamilyId?: string): Set<string> {
 }
 
 export function buildDefaultFamilySeed(): FamilyRecord {
-  const passAlessio = (process.env.PASSWORD_ALESSIO || 'Alessio07!').trim();
-  const passMattia = (process.env.PASSWORD_MATTIA || 'Mattia06!').trim();
-  const passParent = (process.env.PARENT_PASSWORD || process.env.PARENT_PIN || '1488').trim();
+  const randomFallback = () => crypto.randomBytes(16).toString('hex');
+  const passAlessio = (process.env.PASSWORD_ALESSIO || '').trim() || randomFallback();
+  const passMattia = (process.env.PASSWORD_MATTIA || '').trim() || randomFallback();
+  const passParent =
+    (process.env.PARENT_PASSWORD || process.env.PARENT_PIN || '').trim() || randomFallback();
   const now = new Date().toISOString();
 
   return {

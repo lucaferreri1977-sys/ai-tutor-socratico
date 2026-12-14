@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { getAuthorizedUser } from '@/lib/auth-check';
+import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { getFirestoreDb } from '@/lib/firebase-admin';
 
 export const runtime = 'nodejs';
@@ -58,7 +58,8 @@ async function deleteWindowDocs(
  * Inizializza una sessione di upload resumable su Google Gemini Files API (fino a 50 MB).
  */
 export async function POST(req: Request) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
       status: 401,
@@ -168,7 +169,8 @@ export async function POST(req: Request) {
  * e li invia a Google Gemini Files API, ripulendo subito i dati temporanei.
  */
 export async function PUT(req: Request) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
       status: 401,
@@ -354,7 +356,8 @@ export async function PUT(req: Request) {
  * Verifica lo stato del file caricato su Gemini (es. PROCESSING -> ACTIVE).
  */
 export async function GET(req: NextRequest) {
-  const user = getAuthorizedUser(req);
+  const { user, replaced } = await verifyAuthorizedSession(req);
+  if (replaced) return sessionReplacedResponse();
   if (!user) {
     return new Response(JSON.stringify({ error: 'Non autorizzato' }), {
       status: 401,
