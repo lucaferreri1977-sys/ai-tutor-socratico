@@ -388,7 +388,7 @@ export function LandingPage() {
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="/app"
-              className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors whitespace-nowrap shrink-0"
             >
               {hasExistingSession ? 'Vai all’App →' : 'Accedi'}
             </Link>
@@ -399,7 +399,7 @@ export function LandingPage() {
                 trackClarityEvent('cta_nav_click');
                 scrollToSection('lista-attesa', true);
               }}
-              className="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               Prova Gratis
             </a>
@@ -432,13 +432,17 @@ export function LandingPage() {
                   {item.label}
                 </a>
               ))}
-              <Link
-                href="/app"
-                onClick={() => setMobileMenuOpen(false)}
-                className="sm:hidden mt-1 inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700"
+              <a
+                href="#lista-attesa"
+                onClick={(e) => {
+                  e.preventDefault();
+                  trackClarityEvent('cta_nav_click');
+                  scrollToSection('lista-attesa', true);
+                }}
+                className="sm:hidden mt-1 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-sky-500/20 cursor-pointer"
               >
-                {hasExistingSession ? 'Vai all’App →' : 'Accedi'}
-              </Link>
+                Prova Gratis (7 giorni)
+              </a>
             </nav>
           </div>
         )}
