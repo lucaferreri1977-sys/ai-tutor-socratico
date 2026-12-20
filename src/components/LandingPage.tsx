@@ -627,22 +627,19 @@ export function LandingPage() {
                         </span>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs sm:text-[13px] font-semibold">
-                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                    <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-[13px] font-semibold">
+                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         A. 18,84 cm²
                       </div>
-                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         B. 37,68 cm²
                       </div>
-                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         C. 113,04 cm²
                       </div>
-                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         D. 36 cm²
                       </div>
-                    </div>
-                    <div className="text-[11px] text-center font-medium text-slate-500 dark:text-slate-400">
-                      Figura generata automaticamente • Dati nuovi • Zero soluzioni visibili
                     </div>
                   </div>
                 ) : (
