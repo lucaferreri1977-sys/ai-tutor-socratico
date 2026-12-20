@@ -583,12 +583,12 @@ export function LandingPage() {
                 {HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'quiz_geo' ? (
                   <div
                     key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
-                    className="w-full h-full flex flex-col justify-between py-0.5 animate-in fade-in duration-300"
+                    className="w-full h-full flex flex-col gap-3.5 animate-in fade-in duration-300"
                   >
-                    <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4">
+                    <div className="flex-1 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 flex items-center gap-4">
                       <svg
                         viewBox="0 0 148 148"
-                        className="w-[108px] h-[108px] sm:w-[124px] sm:h-[124px] shrink-0"
+                        className="w-[120px] h-[120px] sm:w-[136px] sm:h-[136px] shrink-0"
                         role="img"
                         aria-label="Esempio di figura geometrica: cerchio di raggio 6 cm"
                       >
