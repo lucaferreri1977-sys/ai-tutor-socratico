@@ -1076,7 +1076,9 @@ export function QuizModal({
                   {currentQ.question}
                 </h3>
 
-                {currentQ.diagram && <QuizDiagramRenderer diagram={currentQ.diagram} />}
+                {currentQ.diagram && (
+                  <QuizDiagramRenderer diagram={currentQ.diagram} authToken={authToken} />
+                )}
 
                 {/* Pulsante o Box Suggerimento Maieutico */}
                 {!isAnswerConfirmed && (
@@ -1542,7 +1544,10 @@ export function QuizModal({
                 </h3>
 
                 {currentReinforcementQ.diagram && (
-                  <QuizDiagramRenderer diagram={currentReinforcementQ.diagram} />
+                  <QuizDiagramRenderer
+                    diagram={currentReinforcementQ.diagram}
+                    authToken={authToken}
+                  />
                 )}
 
                 {/* Suggerimento maieutico */}

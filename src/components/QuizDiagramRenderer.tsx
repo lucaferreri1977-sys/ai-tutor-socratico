@@ -1,19 +1,127 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { QuizDiagram } from '@/lib/types';
 
 interface QuizDiagramRendererProps {
   diagram?: QuizDiagram | null;
+  authToken?: string;
 }
+
+const clientWikiCache = new Map<string, string | null>();
 
 function cleanLabel(val?: string | number | null): string {
   if (val === null || val === undefined) return '';
-  return String(val).trim().slice(0, 40);
+  return String(val).trim().slice(0, 80);
 }
 
-export function QuizDiagramRenderer({ diagram }: QuizDiagramRendererProps) {
+function WikiArtworkBox({
+  query,
+  caption,
+  authToken,
+}: {
+  query: string;
+  caption?: string;
+  authToken?: string;
+}) {
+  const normalizedKey = query.trim().toLowerCase();
+  const [imageUrl, setImageUrl] = useState<string | null>(() =>
+    clientWikiCache.has(normalizedKey) ? (clientWikiCache.get(normalizedKey) ?? null) : null
+  );
+  const [status, setStatus] = useState<'loading' | 'ready' | 'empty'>(() => {
+    if (!normalizedKey || !authToken) return 'empty';
+    if (clientWikiCache.has(normalizedKey)) {
+      return clientWikiCache.get(normalizedKey) ? 'ready' : 'empty';
+    }
+    return 'loading';
+  });
+
+  useEffect(() => {
+    if (!normalizedKey || !authToken) {
+      setStatus('empty');
+      return;
+    }
+    if (clientWikiCache.has(normalizedKey)) {
+      const cached = clientWikiCache.get(normalizedKey) ?? null;
+      setImageUrl(cached);
+      setStatus(cached ? 'ready' : 'empty');
+      return;
+    }
+
+    let cancelled = false;
+    setStatus('loading');
+
+    fetch(`/api/quiz/wiki-image?q=${encodeURIComponent(query.trim())}`, {
+      headers: {
+        'x-user-auth': authToken,
+        'x-family-pin': authToken,
+      },
+    })
+      .then((res) => (res.ok ? res.json() : { ok: false }))
+      .then((data: { ok?: boolean; imageUrl?: string }) => {
+        if (cancelled) return;
+        const resolved = data?.ok && data.imageUrl ? data.imageUrl : null;
+        clientWikiCache.set(normalizedKey, resolved);
+        setImageUrl(resolved);
+        setStatus(resolved ? 'ready' : 'empty');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        clientWikiCache.set(normalizedKey, null);
+        setStatus('empty');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [normalizedKey, query, authToken]);
+
+  if (status === 'empty') return null;
+
+  if (status === 'loading') {
+    return (
+      <div className="my-3 p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/90 dark:border-slate-800 flex items-center justify-center h-36">
+        <span className="text-xs font-medium text-slate-400 animate-pulse">
+          Caricamento immagine storica di riferimento...
+        </span>
+      </div>
+    );
+  }
+
+  if (!imageUrl) return null;
+
+  return (
+    <div className="my-3 p-3 sm:p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/90 dark:border-slate-800 space-y-2">
+      <div className="flex justify-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl}
+          alt={cleanLabel(caption) || 'Immagine storica di riferimento'}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => {
+            clientWikiCache.set(normalizedKey, null);
+            setStatus('empty');
+          }}
+          className="max-h-60 w-auto max-w-full rounded-xl object-contain shadow-sm bg-white dark:bg-slate-900"
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 px-1">
+        <span className="font-medium">{cleanLabel(caption) || 'Immagine di riferimento'}</span>
+        <span className="text-[10px] opacity-80">Fonte: Wikimedia Commons</span>
+      </div>
+    </div>
+  );
+}
+
+export function QuizDiagramRenderer({ diagram, authToken }: QuizDiagramRendererProps) {
   if (!diagram || typeof diagram !== 'object' || !diagram.type) return null;
+
+  if (diagram.type === 'wiki_image') {
+    const q = cleanLabel(diagram.wikiQuery);
+    if (!q) return null;
+    return <WikiArtworkBox query={q} caption={diagram.caption} authToken={authToken} />;
+  }
 
   const renderSvg = (): React.ReactNode => {
     switch (diagram.type) {
@@ -387,6 +495,58 @@ export function QuizDiagramRenderer({ diagram }: QuizDiagramRendererProps) {
                   </div>
                   {idx < events.length - 1 && (
                     <div className="self-center text-slate-400 dark:text-slate-500 font-bold text-sm">→</div>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        );
+      }
+
+      case 'cause_effect': {
+        const steps = [
+          { tag: 'CAUSA', text: cleanLabel(diagram.cause) },
+          { tag: (cleanLabel(diagram.eventLabel) || 'EVENTO').toUpperCase(), text: cleanLabel(diagram.event) },
+          { tag: 'CONSEGUENZA', text: cleanLabel(diagram.effect) },
+        ].filter((s) => s.text.length > 0);
+        if (steps.length < 2) return null;
+        return (
+          <div className="flex flex-col sm:flex-row items-stretch justify-center gap-2 sm:gap-2.5 py-1">
+            {steps.map((step, idx) => {
+              const isBlank = step.text.includes('?');
+              return (
+                <React.Fragment key={idx}>
+                  <div
+                    className={`flex-1 px-3 py-2.5 rounded-xl border text-center flex flex-col justify-center ${
+                      isBlank
+                        ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-600'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    <div
+                      className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                        isBlank
+                          ? 'text-amber-700 dark:text-amber-300'
+                          : 'text-sky-700 dark:text-sky-400'
+                      }`}
+                    >
+                      {step.tag}
+                    </div>
+                    <div
+                      className={`text-xs font-bold leading-snug mt-1 ${
+                        isBlank
+                          ? 'text-amber-800 dark:text-amber-200 text-base'
+                          : 'text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      {step.text}
+                    </div>
+                  </div>
+                  {idx < steps.length - 1 && (
+                    <div className="self-center text-slate-400 dark:text-slate-500 font-extrabold text-sm">
+                      <span className="hidden sm:inline">→</span>
+                      <span className="sm:hidden">↓</span>
+                    </div>
                   )}
                 </React.Fragment>
               );

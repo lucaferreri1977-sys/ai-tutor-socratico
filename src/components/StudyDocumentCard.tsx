@@ -111,7 +111,7 @@ export function StudyDocumentCard({
         badge: 'VERIFICA SCRITTA',
         readyBadge: 'VERIFICA SCRITTA PRONTA',
         title: extractSummaryTitle(cleanContent, subjectLabel).replace(/^Riassunto completo:/i, 'Verifica scritta:'),
-        subtitle: 'Verifica stampabile basata sui tuoi allegati (senza soluzioni)',
+        subtitle: 'Stampala, svolgila su carta e poi invia a Socrate la foto del foglio svolto per la correzione guidata',
         coverage: extractCoverageBadge(cleanContent),
         buttonLabel: 'Crea PDF della Verifica',
         creatingLabel: 'Preparazione della Verifica scritta in corso...',

@@ -335,7 +335,10 @@ Formati supportati per "diagram":
 - Frazione visiva: { "type": "fraction_bar", "numerator": 3, "denominator": 8 }
 - Grafico a barre (Scienze/Geografia/Statistica): { "type": "bar_chart", "bars": [{"label": "A", "value": 20}, {"label": "B", "value": 45}], "unit": "°C" }
 - Linea del tempo con incognita (Storia/Scienze): { "type": "timeline", "events": [{"date": "1789", "label": "Presa della Bastiglia"}, {"date": "?", "label": "Evento chiave"}] }
-Usa "diagram" SOLO sui quesiti dove la figura aggiunge chiarezza reale (es. 4–8 domande di una verifica di geometria/scienze/storia, non su domande puramente teoriche).`;
+- Schema Causa -> Evento -> Conseguenza con incognita "?" (Storia/Scienze/Geografia): { "type": "cause_effect", "cause": "Crisi fiscale del 1789", "eventLabel": "Evento", "event": "?", "effect": "Fine della monarchia assoluta" }
+- Opera d'arte, monumento o personaggio storico reale da Wikipedia Italia (SOLO per Storia, Arte, Letteratura, Geografia quando l'argomento cita una vera opera celebre, un monumento o un personaggio storico pubblico dominio, es. "Il Quarto Stato", "La Libertà che guida il popolo", "Colosseo", "Giuseppe Garibaldi"): { "type": "wiki_image", "wikiQuery": "Titolo esatto su Wikipedia Italia", "caption": "Opera storica di riferimento" }
+  ATTENZIONE per "wiki_image": la "caption" NON deve MAI rivelare la risposta della domanda! E il testo della domanda deve restare comunque chiaro e comprensibile anche se l'immagine non fosse disponibile su Wikimedia (es. opere moderne sotto copyright).
+Usa "diagram" SOLO sui quesiti dove la figura aggiunge chiarezza reale (es. 4–8 domande di una verifica di geometria/scienze/storia/arte, non su domande puramente teoriche).`;
 
     const systemPrompt = `
 Sei un esperto docente italiano per la **${schoolLevelDesc}**.

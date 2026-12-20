@@ -190,7 +190,9 @@ export interface QuizDiagram {
     | 'cartesian'
     | 'fraction_bar'
     | 'bar_chart'
-    | 'timeline';
+    | 'timeline'
+    | 'cause_effect'
+    | 'wiki_image';
   caption?: string;
   // Geometria circolare
   radiusLabel?: string;
@@ -226,6 +228,13 @@ export interface QuizDiagram {
   unit?: string;
   // Linea del tempo (Storia / Scienze / Letteratura)
   events?: Array<{ date: string; label: string }>;
+  // Schema Causa -> Evento -> Conseguenza (Storia / Scienze / Geografia)
+  cause?: string;
+  event?: string;
+  effect?: string;
+  eventLabel?: string;
+  // Immagine reale verificata da Wikipedia/Wikimedia (Opere d'arte, monumenti, personaggi storici)
+  wikiQuery?: string;
 }
 
 export interface QuizQuestion {
