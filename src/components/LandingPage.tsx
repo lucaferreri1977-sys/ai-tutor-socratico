@@ -107,8 +107,8 @@ const HERO_CHAT_EXAMPLES: HeroChatSlide[] = [
   },
   {
     id: 'verifica-geometria',
-    badge: '📝 Verifica • Geometria',
-    subtitle: 'Verifica a libro chiuso con figura',
+    badge: '📝 Geometria',
+    subtitle: 'Verifica con figura',
     kind: 'quiz_geo',
     messages: [],
   },
@@ -567,7 +567,7 @@ export function LandingPage() {
                   <div className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-tight">
                     Esempi reali
                   </div>
-                  <div className="text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
+                  <div className="text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold truncate">
                     {HERO_CHAT_EXAMPLES[heroSlideIdx].subtitle || 'Come aiuta a ragionare'}
                   </div>
                 </div>
@@ -585,35 +585,35 @@ export function LandingPage() {
                   >
                     <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col items-center">
                       <svg
-                        viewBox="0 0 280 128"
-                        className="w-full max-w-[240px] h-auto"
+                        viewBox="0 0 280 132"
+                        className="w-full max-w-[250px] h-auto"
                         role="img"
                         aria-label="Esempio di figura geometrica: cerchio di raggio 6 cm"
                       >
                         <circle
                           cx="140"
-                          cy="64"
-                          r="48"
+                          cy="66"
+                          r="54"
                           className="fill-sky-100/80 dark:fill-sky-900/40 stroke-sky-600 dark:stroke-sky-400"
                           strokeWidth="2.4"
                         />
-                        <circle cx="140" cy="64" r="3" className="fill-slate-800 dark:fill-slate-100" />
-                        <text x="132" y="59" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-bold">
+                        <circle cx="140" cy="66" r="3" className="fill-slate-800 dark:fill-slate-100" />
+                        <text x="131" y="61" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-bold">
                           O
                         </text>
                         <line
                           x1="140"
-                          y1="64"
-                          x2="184"
-                          y2="44"
+                          y1="66"
+                          x2="194"
+                          y2="66"
                           className="stroke-rose-600 dark:stroke-rose-400"
                           strokeWidth="2.4"
                         />
                         <text
-                          x="166"
-                          y="45"
+                          x="167"
+                          y="58"
                           textAnchor="middle"
-                          className="fill-rose-700 dark:fill-rose-300 text-[12px] font-extrabold"
+                          className="fill-rose-700 dark:fill-rose-300 text-[11.5px] font-extrabold"
                         >
                           r = 6 cm
                         </text>

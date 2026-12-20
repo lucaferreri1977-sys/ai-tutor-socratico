@@ -142,12 +142,21 @@ export function QuizDiagramRenderer({ diagram, authToken }: QuizDiagramRendererP
               </>
             ) : null}
             {rLabel || !dLabel ? (
-              <>
-                <line x1="160" y1="100" x2="222" y2="64" className="stroke-rose-600 dark:stroke-rose-400" strokeWidth="2.4" />
-                <text x="198" y="72" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[13px] font-extrabold">
-                  {rLabel || 'r'}
-                </text>
-              </>
+              dLabel ? (
+                <>
+                  <line x1="160" y1="100" x2="210" y2="50" className="stroke-rose-600 dark:stroke-rose-400" strokeWidth="2.4" />
+                  <text x="180" y="64" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[12px] font-extrabold">
+                    {rLabel || 'r'}
+                  </text>
+                </>
+              ) : (
+                <>
+                  <line x1="160" y1="100" x2="232" y2="100" className="stroke-rose-600 dark:stroke-rose-400" strokeWidth="2.4" />
+                  <text x="196" y="91" textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-[12.5px] font-extrabold">
+                    {rLabel || 'r'}
+                  </text>
+                </>
+              )
             ) : null}
           </svg>
         );
