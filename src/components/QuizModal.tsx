@@ -8,6 +8,7 @@ import { compressImage } from '@/lib/image-utils';
 import { countPdfPages } from '@/lib/pdf-utils';
 import { cleanTopicInput } from '@/lib/topic-utils';
 import { parseQuizJson, shuffleQuizOptions } from '@/lib/quiz-parser';
+import { QuizDiagramRenderer } from './QuizDiagramRenderer';
 import {
   MAX_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_MB,
@@ -1075,6 +1076,8 @@ export function QuizModal({
                   {currentQ.question}
                 </h3>
 
+                {currentQ.diagram && <QuizDiagramRenderer diagram={currentQ.diagram} />}
+
                 {/* Pulsante o Box Suggerimento Maieutico */}
                 {!isAnswerConfirmed && (
                   <div className="pt-0.5">
@@ -1537,6 +1540,10 @@ export function QuizModal({
                 <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-snug">
                   {currentReinforcementQ.question}
                 </h3>
+
+                {currentReinforcementQ.diagram && (
+                  <QuizDiagramRenderer diagram={currentReinforcementQ.diagram} />
+                )}
 
                 {/* Suggerimento maieutico */}
                 {!reinforcementIsConfirmed && (

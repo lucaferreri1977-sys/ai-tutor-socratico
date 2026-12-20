@@ -6,6 +6,7 @@ import { getFirestoreDb, TUTOR_QUIZZES_COLLECTION } from '@/lib/firebase-admin';
 import { cleanTopicInput } from '@/lib/topic-utils';
 import { parseQuizJson, shuffleQuizOptions } from '@/lib/quiz-parser';
 import { isValidGeminiFileUri, parseAttachment } from '@/lib/gemini-upload';
+import { resolveLiveStudentSchoolContext } from '@/lib/families';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -78,6 +79,17 @@ export async function POST(req: Request) {
     const rawAttachments = images || files || attachments || [];
     const hasAttachments = Array.isArray(rawAttachments) && rawAttachments.length > 0;
 
+    // Legge in diretta da Firestore il livello scolastico aggiornato (Medie / Superiori + indirizzo)
+    const liveSchool = await resolveLiveStudentSchoolContext(
+      user.familyId,
+      user.studentId || studentId,
+      { schoolLevel: user.schoolLevel, gradeLabel: user.gradeLabel }
+    );
+    const schoolLevelDesc =
+      liveSchool.schoolLevel === 'superiore'
+        ? `Scuola Superiore (${liveSchool.gradeLabel}, 14-19 anni)`
+        : `Scuola Media (${liveSchool.gradeLabel}, 11-14 anni)`;
+
     // ==========================================
     // MODALITÀ REINFORCEMENT (RIPASSO & RECUPERO ERRORI)
     // ==========================================
@@ -85,15 +97,15 @@ export async function POST(req: Request) {
       const reinforcementCount = Math.min(missedQuestions.length, 10);
 
       const reinforcementSystemPrompt = `
-Sei Socrate, esperto docente e tutor empatico per la scuola secondaria di primo grado italiana, specificamente per la classe **3ª Media (Terza Media, 13-14 anni, anno dell'esame di Stato)**.
-Uno studente di 3ª Media ha terminato una verifica di **${subjectMeta.name}** (${subjectMeta.category}) e ha risposto in modo errato a ${missedQuestions.length} quesiti.
+Sei Socrate, esperto docente e tutor empatico per la **${schoolLevelDesc}** in Italia.
+Uno studente di **${schoolLevelDesc}** ha terminato una verifica di **${subjectMeta.name}** (${subjectMeta.category}) e ha risposto in modo errato a ${missedQuestions.length} quesiti.
 Il tuo compito ora è guidarlo nel **RECUPERO E RINFORZO DEGLI ERRORI (Mastery Learning Socratico)**:
-1. Genera una **Scheda di Ripasso Mirato** ("recapPoints"): per ciascun errore, isola il concetto didattico sottostante, spiega la regola in modo chiarissimo e semplice (max 2 frasi) con livello adeguato a uno studente di 3ª Media, e fornisci un trucco pratico o consiglio mentale di Socrate per non cadere più in trappola.
+1. Genera una **Scheda di Ripasso Mirato** ("recapPoints"): per ciascun errore, isola il concetto didattico sottostante, spiega la regola in modo chiarissimo e semplice (max 2 frasi) calibrata su **${schoolLevelDesc}**, e fornisci un trucco pratico o consiglio mentale di Socrate per non cadere più in trappola.
 2. Genera un **Mini-Test di Rivincita** ("questions"): esattamente ${reinforcementCount} domande a risposta multipla inedite (una per ciascun concetto errato).
 
 REGOLE TASSATIVE PER LE DOMANDE DEL MINI-TEST:
-1. Genera ESATTAMENTE ${reinforcementCount} domande a risposta multipla calibrate sul livello di 3ª Media (4 opzioni per domanda, 1 corretta e 3 plausibili distrattori didattici).
-2. Ciascuna domanda DEVE riguardare lo stesso concetto/abilità dell'errore corrispondente, MA DEVE ESSERE COMPLETAMENTE DIVERSA DALLA DOMANDA ORIGINALE: cambia totalmente valori numerici, figure, formule, frasi d'esempio o contesti! NON riproporre le stesse domande.
+1. Genera ESATTAMENTE ${reinforcementCount} domande a risposta multipla calibrate sul livello **${schoolLevelDesc}** (4 opzioni per domanda, 1 corretta e 3 plausibili distrattori didattici).
+2. Ciascuna domanda DEVE riguardare ESATTAMENTE lo stesso concetto/formula dell'errore corrispondente (senza introdurre formule inverse o concetti nuovi non richiesti), MA DEVE ESSERE COMPLETAMENTE DIVERSA DALLA DOMANDA ORIGINALE: cambia valori numerici, frasi d'esempio o contesti! NON riproporre le stesse domande.
 3. DISTRIBUZIONE CASUALE: Alterna e distribuisci la risposta corretta tra tutte le posizioni (A, B, C, D).
 4. SUGGERIMENTO MAIEUTICO ("hint"): Per ciascuna domanda fornisci un vero indizio autonomo di ragionamento (un richiamo alla regola, alla causa o a un passaggio logico) senza svelare la soluzione. È SEVERAMENTE VIETATO scrivere suggerimenti pigri che rimandano al libro o ai file allegati (es. MAI scrivere 'controlla la pagina allegata', 'rileggi il PDF', 'guarda il testo' o simili: lo studente sta facendo la verifica a libro chiuso!).
 5. Includi una spiegazione chiara ("explanation") per la risposta corretta.
@@ -108,8 +120,8 @@ Formato JSON atteso:
   "topic": "${promptTopic || subjectMeta.name}",
   "recapPoints": [
     {
-      "concept": "Nome del concetto chiave (es. Precedenza delle operazioni o Accordo del participio)",
-      "summary": "Spiegazione chiara e semplice della regola per un ragazzo delle medie.",
+      "concept": "Nome del concetto chiave",
+      "summary": "Spiegazione chiara e semplice della regola calibrata sul livello dello studente.",
       "tip": "Un trucco mnemonico o consiglio pratico di Socrate."
     }
   ],
@@ -263,7 +275,7 @@ ${pastQuestionsList.map((q, idx) => `${idx + 1}. "${q}"`).join('\n')}
 
 COME CREARE DOMANDE NUOVE E DIVERSIFICATE:
 - Esplora altri aspetti teorici, definizioni, proprietà, eccezioni o applicazioni pratiche dell'argomento.
-- Se si tratta di quesiti o problemi matematici/scientifici con calcoli: CAMBIA COMPLETAMENTE TUTTI I NUMERI, formule, figure geometriche, valori o grandezze in gioco.
+- Se si tratta di quesiti o problemi matematici/scientifici con calcoli: CAMBIA COMPLETAMENTE TUTTI I NUMERI, i valori e i contesti pratici (restando RIGOROSAMENTE sulle sole formule e figure presenti negli allegati se ci sono file caricati!).
 - Se si tratta di lingue/grammatica/letteratura/storia/geografia: usa frasi di esempio, contesti, eventi, personaggi o termini totalmente diversi.
 - Se ci sono foto del libro o quaderno: individua altri paragrafi, concetti, dettagli o esercizi presenti nelle immagini.`
         : `
@@ -279,14 +291,54 @@ Formula domande originali, variegate e stimolanti. Non limitarti alle domande pi
 REGOLA RIGIDA PER LE DOMANDE APERTE DI MATEMATICA:
 - Per le ${openCount} domande a risposta aperta ("type": "open") di Matematica/Geometria è SEVERAMENTE VIETATO chiedere di scrivere espressioni algebriche lunghe, frazioni complesse, radici, esponenti o simboli speciali scomodi da digitare su tastiera.
 - Le domande aperte di Matematica DEVONO chiedere ESCLUSIVAMENTE:
-  a) Una definizione o regola a parole (es. "Enuncia il Teorema di Pitagora", "Come si calcola l'area di un trapezio?", "Cosa indica il coefficiente angolare di una retta?"), OPPURE
-  b) Un singolo risultato numerico semplice e pulito (es. "Quanto misura l'ipotenusa di un triangolo rettangolo con cateti 3 cm e 4 cm? Scrivi solo il numero", "Risolvi l'equazione 2x + 4 = 10 e scrivi il valore di x").`
+  a) Una definizione o regola a parole tratta dall'argomento della verifica, OPPURE
+  b) Un singolo risultato numerico semplice e pulito (specificando di scrivere solo il numero o con l'unità di misura).`
       : `
 REGOLA PER LE DOMANDE APERTE ("type": "open"):
 - Le ${openCount} domande a risposta aperta devono richiedere una risposta sintetica e chiara di 1–2 frasi (o una breve traduzione / coniugazione / definizione / spiegazione del perché di un fenomeno). Evita risposte troppo lunghe da tema.`;
 
+    const attachmentFidelityBlock = hasAttachments
+      ? `
+VINCOLO ASSOLUTO DI FEDELTÀ ESCLUSIVA AI DOCUMENTI / FOTO ALLEGATI (MASSIMA PRIORITÀ — TUTTE LE MATERIE):
+Lo studente ha caricato ${rawAttachments.length} allegati (foto di pagine di libro/quaderno o file PDF).
+1. ANALIZZA CON ESTREMA CURA solo ciò che è effettivamente spiegato, definito o dimostrato in queste pagine.
+2. IL 100% DELLE ${questionCount} DOMANDE DEVE RIGUARDARE ESCLUSIVAMENTE GLI ARGOMENTI, LE DEFINIZIONI, LE REGOLE E LE FORMULE PRESENTI IN QUESTE PAGINE ALLEGATE.
+3. DIVIETO TASSATIVO DI SCONFINARE O AGGIUNGERE ARGOMENTI ESTERNI:
+   - Se una pagina di geometria spiega SOLO la formula diretta dell'area del cerchio (A = pi * r^2) e NON menziona la formula inversa, la corona circolare o il settore circolare, È SEVERAMENTE VIETATO fare domande su formule inverse, corone circolari, settori o altri poligoni/teoremi non presenti nella pagina!
+   - Se le pagine di storia/scienze/inglese trattano solo un determinato paragrafo o regola grammaticale, È SEVERAMENTE VIETATO inserire periodi successivi, fenomeni o regole non trattati in quelle pagine!
+   - Per raggiungere ${questionCount} domande restando al 100% dentro poche pagine: varia i valori numerici dei problemi diretti, crea problemi pratici quotidiani sulla stessa formula, fai confronti qualitativi (es. cosa succede se raddoppio il raggio?), verifica le definizioni e le proprietà spiegate nel testo.
+4. DIVIETO ASSOLUTO DI RIFERIMENTI ALLE IMMAGINI O AGLI ESERCIZI DEL DOCUMENTO ALLEGATO (VERIFICA A LIBRO CHIUSO!):
+   - È SEVERAMENTE VIETATO scrivere frasi come 'osserva la figura nella pagina allegata', 'guarda il disegno della foto', 'nell'esercizio 2 del PDF' o 'come mostrato nell'immagine del libro'.
+   - Lo studente NON deve riaprire le foto allegate (dove spesso compaiono anche le soluzioni svolte!).
+   - Ogni domanda DEVE essere 100% autosufficiente con dati numerici/testuali NUOVI (diversi dagli esercizi già svolti nella pagina allegata).
+   - Se un problema geometrico o visivo ha bisogno di una figura di supporto, usa il campo opzionale "diagram" descritto sotto (così l'app disegna una figura pulita e NUOVA senza soluzione!).
+${promptTopic ? `5. Argomento specifico richiesto dallo studente dentro gli allegati: "${promptTopic}". Concentrati esclusivamente su quella parte degli allegati.` : '5. Copri in modo equilibrato i soli concetti presenti nei documenti/foto e indica l\'argomento nel campo "topic".'}`
+      : `
+LIVELLO SCOLASTICO OBBLIGATORIO (${schoolLevelDesc.toUpperCase()}):
+Lo studente frequenta **${schoolLevelDesc}** in Italia. Calibra linguaggio, difficoltà e rigore esattamente su questo livello scolastico e sull'argomento richiesto (${promptTopic || subjectMeta.name}).`;
+
+    const diagramSupportBlock = `
+DIAGRAMMI E FIGURE DI SUPPORTO VISIVO OPZIONALI ("diagram"):
+Quando una domanda di Geometria, Matematica, Scienze, Geografia o Storia beneficia davvero di una figura o schema pulito (soprattutto al posto di rimandare alle immagini del libro!), puoi includere nella singola domanda il campo opzionale "diagram" (altrimenti omettilo o metti null).
+REGOLA D'ORO DEI DIAGRAMMI: inserisci nel diagramma SOLO i dati noti del problema (o "?" per l'incognita), MAI la soluzione! I valori nel diagramma DEVONO coincidere al 100% con i numeri scritti nel testo della domanda.
+Formati supportati per "diagram":
+- Cerchio: { "type": "circle", "radiusLabel": "r = 6 cm", "caption": "Cerchio di centro O" } (oppure "diameterLabel": "d = 12 cm")
+- Corona circolare: { "type": "annulus", "outerRadiusLabel": "R = 10 cm", "innerRadiusLabel": "r = 4 cm" }
+- Settore circolare: { "type": "sector", "radiusLabel": "r = 8 cm", "angleDeg": 90, "angleLabel": "90°" }
+- Cerchio inscritto in quadrato: { "type": "inscribed_circle", "sideLabel": "l = 10 cm", "radiusLabel": "r = 5 cm", "shaded": "outside" }
+- Triangolo rettangolo: { "type": "right_triangle", "aLabel": "6 cm", "bLabel": "8 cm", "cLabel": "?" }
+- Triangolo generico: { "type": "triangle", "baseLabel": "10 cm", "heightLabel": "h = 6 cm" }
+- Rettangolo o Quadrato: { "type": "rectangle", "widthLabel": "12 cm", "heightLabel": "5 cm" } (oppure "type": "square", "sideLabel": "7 cm")
+- Trapezio: { "type": "trapezoid", "baseMajorLabel": "14 cm", "baseMinorLabel": "8 cm", "heightLabel": "h = 5 cm" }
+- Rombo: { "type": "rhombus", "d1Label": "D = 12 cm", "d2Label": "d = 8 cm" }
+- Piano cartesiano: { "type": "cartesian", "points": [{"label": "A", "x": 2, "y": 3}, {"label": "B", "x": -2, "y": 1}], "connect": true }
+- Frazione visiva: { "type": "fraction_bar", "numerator": 3, "denominator": 8 }
+- Grafico a barre (Scienze/Geografia/Statistica): { "type": "bar_chart", "bars": [{"label": "A", "value": 20}, {"label": "B", "value": 45}], "unit": "°C" }
+- Linea del tempo con incognita (Storia/Scienze): { "type": "timeline", "events": [{"date": "1789", "label": "Presa della Bastiglia"}, {"date": "?", "label": "Evento chiave"}] }
+Usa "diagram" SOLO sui quesiti dove la figura aggiunge chiarezza reale (es. 4–8 domande di una verifica di geometria/scienze/storia, non su domande puramente teoriche).`;
+
     const systemPrompt = `
-Sei un esperto docente per la scuola secondaria di primo grado italiana, specificamente per la classe **3ª Media (Terza Media, 13-14 anni, anno dell'esame conclusivo di Stato)**.
+Sei un esperto docente italiano per la **${schoolLevelDesc}**.
 Il tuo compito è creare un test didattico formativo **in modalità MISTA** di ${questionCount} domande per la materia: **${subjectMeta.name}** (${subjectMeta.category}):
 - **${mcCount} domande a scelta multipla** ("type": "multiple_choice")
 - **${openCount} domande a risposta aperta breve** ("type": "open")
@@ -295,26 +347,18 @@ Distribuisci le ${openCount} domande aperte in modo alternato e ben mescolato de
 REGOLA IMPERATIVA E NON NEGOZIABILE SUL NUMERO DI DOMANDE (${questionCount}):
 - DEVI GENERARE TASSATIVAMENTE ED ESATTAMENTE ${questionCount} DOMANDE NELL'ARRAY "questions" (${mcCount} "multiple_choice" + ${openCount} "open").
 - L'utente ha selezionato ${questionCount} domande tramite i pulsanti ufficiali dell'interfaccia.
-- SE NEL TESTO DELL'ARGOMENTO L'UTENTE HA INDICATO O RICHIESTO UN ALTRO NUMERO DI DOMANDE (ad es. "fammi 5 domande", "15 domande", ecc.), DEVI IGNORARE TOTALMENTE QUEL NUMERO: IL NUMERO UFFICIALE ED INDISCUTIBILE È ESCLUSIVAMENTE ${questionCount}. L'argomento dell'utente serve solo a identificare i temi didattici da trattare, non il numero di domande.
+- SE NEL TESTO DELL'ARGOMENTO L'UTENTE HA INDICATO O RICHIESTO UN ALTRO NUMERO DI DOMANDE (ad es. "fammi 5 domande", "15 domande", ecc.), DEVI IGNORARE TOTALMENTE QUEL NUMERO: IL NUMERO UFFICIALE ED INDISCUTIBILE È ESCLUSIVAMENTE ${questionCount}.
 
-LIVELLO SCOLASTICO OBBLIGATORIO (3ª MEDIA):
-Lo studente frequenta la **3ª Media in Italia**. Formula quesiti, esercizi e problemi esattamente calibrati sul programma ministeriale di 3ª Media:
-- Matematica e Geometria: calcolo letterale, monomi, polinomi, equazioni di primo grado, piano cartesiano e rette, Teorema di Pitagora, aree e perimetri di poligoni complessi, elementi di geometria solida (prismi, piramidi, cilindri).
-- Scienze: genetica e leggi di Mendel, DNA, sistema nervoso ed endocrino, astronomia e sistema solare, tettonica delle placche.
-- Italiano e altre materie: analisi logica del periodo, figure retoriche, Novecento storico, Costituzione e cittadinanza.
+${attachmentFidelityBlock}
 
-${hasAttachments ? `ATTENZIONE SPECIFICA SUI DOCUMENTI / FOTO FORNITI:
-Lo studente ha caricato ${rawAttachments.length} allegati (documenti PDF e/o foto contenenti pagine di libro di testo o quaderno di 3ª Media).
-DEVI LEGGERE E ANALIZZARE ATTENTAMENTE IL TESTO, LE IMMAGINI, I GRAFICI (es. grafici cartesiani), LE DEFINIZIONI, LE FORMULE E GLI ESERCIZI NELLE PAGINE DEI DOCUMENTI/FOTO FORNITI.
-Le ${questionCount} domande DEVONO essere basate direttamente su quanto spiegato o illustrato in queste pagine.
-Se lo studente ha indicato un argomento ("${promptTopic || 'non specificato'}"), concentrati su quella sezione delle pagine; altrimenti copri i punti chiave dei documenti/foto e indica l'argomento dedotto nel campo "topic".` : ''}
+${diagramSupportBlock}
 
 ${mathOpenRule}
 
 ${deduplicationInstructions}
 
 REGOLE TASSATIVE:
-1. Genera ESATTAMENTE ${questionCount} domande calibrate per il livello scolastico di 3ª Media: ${mcCount} con "type": "multiple_choice" e ${openCount} con "type": "open".
+1. Genera ESATTAMENTE ${questionCount} domande calibrate per **${schoolLevelDesc}**: ${mcCount} con "type": "multiple_choice" e ${openCount} con "type": "open".
 2. Per le domande "multiple_choice": includi ESATTAMENTE 4 opzioni di risposta ("options") e "correctOptionIndex" (0, 1, 2 o 3) distribuito in modo casuale ed equilibrato.
 3. Per le domande "open": imposta "options": [], "correctOptionIndex": -1, e includi "expectedAnswer" (la risposta modello sintetica e precisa di 1–2 frasi o il singolo valore numerico atteso).
 4. VARIETÀ ASSOLUTA: Nessuna domanda deve essere identica o quasi identica a quelle già viste in precedenza dallo studente né a un'altra domanda dello stesso test.
@@ -322,8 +366,8 @@ REGOLE TASSATIVE:
 6. Includi una spiegazione chiara, incoraggiante e formativa ("explanation") per ciascuna domanda.
 7. REGOLE RIGOROSE PER IL FORMATO JSON (FONDAMENTALE PER EVITARE ERRORI DI PARSING):
    - Rispondi ESCLUSIVAMENTE con un oggetto JSON valido privo di testo o commenti all'esterno.
-   - NON usare MAI virgolette doppie (") all'interno del testo delle domande, delle opzioni o delle spiegazioni: usa sempre apici singoli (') oppure apici caporali (« »). Esempio corretto: "Qual è il valore di 'x' nell'equazione?" (NON "Qual è il valore di "x"").
-   - Nelle formule matematiche, NON usare backslash isolati di LaTeX (scrivi "sqrt(25)" anziché "\\sqrt{25}", "x^2" anziché "x^{2}", "18 gradi" o "18°" senza caratteri di escape non standard).
+   - NON usare MAI virgolette doppie (") all'interno del testo delle domande, delle opzioni o delle spiegazioni: usa sempre apici singoli (') oppure apici caporali (« »).
+   - Nelle formule matematiche, NON usare backslash isolati di LaTeX (scrivi "sqrt(25)" anziché "\\sqrt{25}", "x^2" anziché "x^{2}", "pi" o "π", "18 gradi" o "18°" senza caratteri di escape non standard).
    - Non inserire virgole finali superflue dopo l'ultimo elemento di array o oggetti.
 
 Formato JSON atteso:
@@ -333,7 +377,8 @@ Formato JSON atteso:
     {
       "id": "q1",
       "type": "multiple_choice",
-      "question": "Testo chiaro della domanda a scelta multipla...",
+      "question": "Testo chiaro e 100% autosufficiente della domanda a scelta multipla...",
+      "diagram": null,
       "options": ["Distrattore A", "Risposta corretta", "Distrattore C", "Distrattore D"],
       "correctOptionIndex": 1,
       "hint": "Indizio di metodo senza dare la soluzione...",
@@ -342,7 +387,8 @@ Formato JSON atteso:
     {
       "id": "q2",
       "type": "open",
-      "question": "Testo chiaro della domanda a risposta aperta breve...",
+      "question": "Testo chiaro e 100% autosufficiente della domanda a risposta aperta breve...",
+      "diagram": null,
       "options": [],
       "correctOptionIndex": -1,
       "expectedAnswer": "Risposta modello sintetica attesa (1-2 frasi o numero semplice)...",
@@ -356,11 +402,11 @@ Formato JSON atteso:
     // Construct prompt content
     let userPromptText = '';
     if (hasAttachments) {
-      userPromptText = `Ecco i documenti PDF / foto delle pagine del libro/quaderno su cui basare il test di verifica MISTO per ${subjectMeta.name}.
-${promptTopic ? `Argomento di riferimento specificato: "${promptTopic}".` : 'Identifica l\'argomento dalle pagine.'}
-Genera ESATTAMENTE ${questionCount} domande (${mcCount} a scelta multipla + ${openCount} a risposta aperta breve, ben mescolate) basate su queste pagine. Rispondi solo in formato JSON.`;
+      userPromptText = `Ecco i documenti PDF / foto delle pagine del libro/quaderno su cui basare ESCLUSIVAMENTE il test di verifica MISTO per ${subjectMeta.name} (${schoolLevelDesc}).
+${promptTopic ? `Argomento di riferimento specificato: "${promptTopic}".` : 'Identifica l\'argomento esclusivamente dalle pagine allegate.'}
+Genera ESATTAMENTE ${questionCount} domande (${mcCount} a scelta multipla + ${openCount} a risposta aperta breve, ben mescolate) basate SOLO ED ESCLUSIVAMENTE sui concetti e sulle formule presenti in queste pagine (ZERO formule inverse o concetti esterni assenti dal documento, ZERO rimandi alle figure allegate; usa il campo "diagram" se serve una figura di supporto pulita). Rispondi solo in formato JSON.`;
     } else {
-      userPromptText = `Genera un test di verifica MISTO di ESATTAMENTE ${questionCount} domande (${mcCount} a scelta multipla + ${openCount} a risposta aperta breve, ben mescolate) per ${subjectMeta.name} ${promptTopic ? `sull'argomento: "${promptTopic}"` : 'sul programma generale delle medie'}. Rispondi solo in formato JSON.`;
+      userPromptText = `Genera un test di verifica MISTO di ESATTAMENTE ${questionCount} domande (${mcCount} a scelta multipla + ${openCount} a risposta aperta breve, ben mescolate) per ${subjectMeta.name} (${schoolLevelDesc}) ${promptTopic ? `sull'argomento: "${promptTopic}"` : `sul programma di ${schoolLevelDesc}`}. Rispondi solo in formato JSON.`;
     }
 
     const userContent: Array<

@@ -3,6 +3,7 @@ import { generateText } from 'ai';
 import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { parseQuizJson } from '@/lib/quiz-parser';
 import { SubjectId, getSubjectMeta } from '@/lib/types';
+import { resolveLiveStudentSchoolContext } from '@/lib/families';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -69,10 +70,14 @@ export async function POST(req: Request) {
     const google = createGoogleGenerativeAI({ apiKey });
     const modelName = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 
+    const liveSchool = await resolveLiveStudentSchoolContext(user.familyId, user.studentId, {
+      schoolLevel: user.schoolLevel,
+      gradeLabel: user.gradeLabel,
+    });
     const schoolLabel =
-      user.schoolLevel === 'superiore'
-        ? `Scuola Superiore (${user.gradeLabel || 'Superiori'})`
-        : `Scuola Media (${user.gradeLabel || 'Medie'})`;
+      liveSchool.schoolLevel === 'superiore'
+        ? `Scuola Superiore (${liveSchool.gradeLabel})`
+        : `Scuola Media (${liveSchool.gradeLabel})`;
 
     const systemPrompt = `Sei Socrate, un professore di ${schoolLabel} giusto, incoraggiante e rigoroso in ${subjectMeta.name}.
 Devi valutare la risposta aperta scritta da uno studente confrontandola con la risposta attesa.

@@ -5,6 +5,7 @@ import {
   BookOpen,
   Network,
   LayoutGrid,
+  ClipboardCheck,
   Download,
   CheckCircle2,
   Loader2,
@@ -20,7 +21,7 @@ import {
   exportPosterImageToPdf,
 } from '@/lib/pdf-utils';
 
-export type StudyDocType = 'summary' | 'mindmap' | 'infographic';
+export type StudyDocType = 'summary' | 'mindmap' | 'infographic' | 'worksheet';
 
 interface StudyDocumentCardProps {
   docType: StudyDocType;
@@ -80,6 +81,7 @@ export function StudyDocumentCard({
     if (docType === 'mindmap') {
       return {
         badge: 'MAPPA MENTALE',
+        readyBadge: 'MAPPA MENTALE PRONTA',
         title: parsedMindMap?.centralTopic || (subjectLabel ? `Mappa Mentale: ${subjectLabel}` : 'Mappa Mentale'),
         subtitle: parsedMindMap?.subtitle || 'Diagramma vettoriale a raggiera pronto da stampare',
         coverage: parsedMindMap?.pagesCovered || extractCoverageBadge(cleanContent),
@@ -93,6 +95,7 @@ export function StudyDocumentCard({
     if (docType === 'infographic') {
       return {
         badge: 'INFOGRAFICA ILLUSTRATA',
+        readyBadge: 'INFOGRAFICA ILLUSTRATA PRONTA',
         title: parsedInfographic?.title || (subjectLabel ? `Infografica: ${subjectLabel}` : 'Infografica di Studio'),
         subtitle: parsedInfographic?.subtitle || 'Poster editoriale illustrato pronto da stampare',
         coverage: parsedInfographic?.pagesCovered || extractCoverageBadge(cleanContent),
@@ -103,14 +106,29 @@ export function StudyDocumentCard({
         icon: LayoutGrid,
       };
     }
+    if (docType === 'worksheet') {
+      return {
+        badge: 'VERIFICA SCRITTA',
+        readyBadge: 'VERIFICA SCRITTA PRONTA',
+        title: extractSummaryTitle(cleanContent, subjectLabel).replace(/^Riassunto completo:/i, 'Verifica scritta:'),
+        subtitle: 'Verifica stampabile basata sui tuoi allegati (senza soluzioni)',
+        coverage: extractCoverageBadge(cleanContent),
+        buttonLabel: 'Crea PDF della Verifica',
+        creatingLabel: 'Preparazione della Verifica scritta in corso...',
+        creatingDetail: 'Lettura delle pagine allegate e creazione degli esercizi da stampare...',
+        accent: 'violet',
+        icon: ClipboardCheck,
+      };
+    }
     return {
       badge: 'RIASSUNTO COMPLETO',
+      readyBadge: 'RIASSUNTO COMPLETO PRONTO',
       title: extractSummaryTitle(cleanContent, subjectLabel),
       subtitle: 'Riassunto completo di studio pronto per la stampa',
       coverage: extractCoverageBadge(cleanContent),
       buttonLabel: 'Crea PDF del Riassunto',
       creatingLabel: 'Creazione del Riassunto in corso...',
-      creatingDetail: 'Lettura di tutte le pagine allegate e stesura della dispensa...',
+      creatingDetail: 'Lettura di tutte le pagine allegate e stesura del riassunto...',
       accent: 'sky',
       icon: BookOpen,
     };
@@ -204,6 +222,14 @@ export function StudyDocumentCard({
           btnBg: 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20',
           barBg: 'bg-emerald-600',
         }
+      : docMeta.accent === 'violet'
+      ? {
+          cardBorder: 'border-violet-200 dark:border-violet-800/80',
+          iconBg: 'bg-violet-600 text-white',
+          badgeBg: 'bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-300',
+          btnBg: 'bg-violet-600 hover:bg-violet-700 shadow-violet-500/20',
+          barBg: 'bg-violet-600',
+        }
       : {
           cardBorder: 'border-sky-200 dark:border-sky-800/80',
           iconBg: 'bg-sky-600 text-white',
@@ -259,7 +285,7 @@ export function StudyDocumentCard({
             <div className="flex flex-wrap items-center gap-2">
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider ${theme.badgeBg}`}>
                 <FileCheck2 className="w-3 h-3" />
-                {docMeta.badge} PRONTO
+                {docMeta.readyBadge}
               </span>
               {docMeta.coverage && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
@@ -300,8 +326,8 @@ export function StudyDocumentCard({
         </div>
       </div>
 
-      {/* Container nascosto per esportazione KaTeX/HTML istantanea del Riassunto */}
-      {docType === 'summary' && (
+      {/* Container nascosto per esportazione KaTeX/HTML istantanea del Riassunto o Verifica Scritta */}
+      {(docType === 'summary' || docType === 'worksheet') && (
         <div ref={hiddenSummaryRef} className="hidden" aria-hidden="true">
           <MathMarkdown content={cleanContent} subjectLabel={subjectLabel} />
         </div>

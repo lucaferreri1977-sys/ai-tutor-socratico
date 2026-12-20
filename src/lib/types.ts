@@ -175,10 +175,64 @@ export interface ChatSessionSummary {
   messageCount: number;
 }
 
+export interface QuizDiagram {
+  type:
+    | 'circle'
+    | 'annulus'
+    | 'sector'
+    | 'inscribed_circle'
+    | 'right_triangle'
+    | 'triangle'
+    | 'rectangle'
+    | 'square'
+    | 'trapezoid'
+    | 'rhombus'
+    | 'cartesian'
+    | 'fraction_bar'
+    | 'bar_chart'
+    | 'timeline';
+  caption?: string;
+  // Geometria circolare
+  radiusLabel?: string;
+  diameterLabel?: string;
+  outerRadiusLabel?: string;
+  innerRadiusLabel?: string;
+  angleDeg?: number;
+  angleLabel?: string;
+  sideLabel?: string;
+  shaded?: 'circle' | 'outside' | 'inside';
+  // Poligoni
+  aLabel?: string;
+  bLabel?: string;
+  cLabel?: string;
+  baseLabel?: string;
+  heightLabel?: string;
+  leftLabel?: string;
+  rightLabel?: string;
+  widthLabel?: string;
+  diagonalLabel?: string;
+  baseMajorLabel?: string;
+  baseMinorLabel?: string;
+  d1Label?: string;
+  d2Label?: string;
+  // Piano cartesiano
+  points?: Array<{ label: string; x: number; y: number }>;
+  connect?: boolean;
+  // Frazioni visive
+  numerator?: number;
+  denominator?: number;
+  // Grafico a barre (Scienze / Geografia / Statistica)
+  bars?: Array<{ label: string; value: number }>;
+  unit?: string;
+  // Linea del tempo (Storia / Scienze / Letteratura)
+  events?: Array<{ date: string; label: string }>;
+}
+
 export interface QuizQuestion {
   id: string;
   type?: 'multiple_choice' | 'open';
   question: string;
+  diagram?: QuizDiagram | null;
   options: string[];
   correctOptionIndex: number;
   expectedAnswer?: string;

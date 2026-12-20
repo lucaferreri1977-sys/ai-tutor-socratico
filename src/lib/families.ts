@@ -224,3 +224,39 @@ export function sanitizeFamilyForAdmin(family: FamilyRecord) {
     })),
   };
 }
+
+/**
+ * Legge in diretta da Firestore il livello scolastico aggiornato (Medie / Superiori + indirizzo)
+ * dello studente, così eventuali modifiche dal Pannello Genitori hanno effetto immediato ovunque
+ * senza dover rifare il login.
+ */
+export async function resolveLiveStudentSchoolContext(
+  familyId: string | undefined,
+  studentId: string | undefined,
+  fallback?: { schoolLevel?: 'media' | 'superiore'; gradeLabel?: string }
+): Promise<{ schoolLevel: 'media' | 'superiore'; gradeLabel: string }> {
+  const defaultLevel: 'media' | 'superiore' =
+    fallback?.schoolLevel === 'superiore' ? 'superiore' : 'media';
+  const defaultGrade =
+    fallback?.gradeLabel || (defaultLevel === 'superiore' ? 'Scuola Superiore' : 'Scuola Media');
+
+  if (!familyId || !studentId || familyId === '__admin__') {
+    return { schoolLevel: defaultLevel, gradeLabel: defaultGrade };
+  }
+
+  try {
+    const family = await getFamilyById(familyId);
+    const stu = family?.students?.find((s) => s.id === studentId);
+    if (stu) {
+      const liveLevel: 'media' | 'superiore' =
+        stu.schoolLevel === 'superiore' ? 'superiore' : 'media';
+      const liveGrade =
+        stu.gradeLabel?.trim() || (liveLevel === 'superiore' ? 'Scuola Superiore' : 'Scuola Media');
+      return { schoolLevel: liveLevel, gradeLabel: liveGrade };
+    }
+  } catch {
+    // Fallback silenzioso al contesto del token in caso di errore temporaneo
+  }
+
+  return { schoolLevel: defaultLevel, gradeLabel: defaultGrade };
+}

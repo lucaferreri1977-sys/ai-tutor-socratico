@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
+import { resolveLiveStudentSchoolContext } from '@/lib/families';
 import type { InfographicData } from '@/components/InfographicRenderer';
 
 export const runtime = 'nodejs';
@@ -34,7 +35,11 @@ function cleanCompletePhrase(text: string, maxWords = 18): string {
   return sliced.join(' ').replace(/[,;:\-(]+$/, '');
 }
 
-function buildEditorialInfographicPrompt(data: InfographicData, subjectLabel?: string): string {
+function buildEditorialInfographicPrompt(
+  data: InfographicData,
+  subjectLabel?: string,
+  schoolContext?: { schoolLevel: 'media' | 'superiore'; gradeLabel: string }
+): string {
   const highlightsText = (data.highlights || [])
     .slice(0, 4)
     .map((h) => `- ${cleanCompletePhrase(h.label, 8)}: ${cleanCompletePhrase(h.value, 10)}`)
@@ -74,6 +79,7 @@ VISUAL STYLE & COMPOSITION:
 
 CONTENT TO VISUALIZE (in concise, complete Italian):
 Subject: ${subjectLabel || 'Studio Scolastico'}
+Target School Level: ${schoolContext?.schoolLevel === 'superiore' ? `Italian High School (${schoolContext.gradeLabel}, ages 14-19 — mature, rigorous academic visual style)` : `Italian Middle School (${schoolContext?.gradeLabel || 'Scuola Media'}, ages 11-14 — clear, friendly educational visual style)`}
 Main Title: ${data.title}
 
 Key Visual Callout Numbers / Facts:
@@ -118,8 +124,12 @@ export async function POST(req: Request) {
       );
     }
 
+    const liveSchool = await resolveLiveStudentSchoolContext(user.familyId, user.studentId, {
+      schoolLevel: user.schoolLevel,
+      gradeLabel: user.gradeLabel,
+    });
     const ai = new GoogleGenAI({ apiKey });
-    const prompt = buildEditorialInfographicPrompt(body.data, body.subjectLabel);
+    const prompt = buildEditorialInfographicPrompt(body.data, body.subjectLabel, liveSchool);
 
     // Prova prima Gemini 3 Pro Image (massima qualità per testi italiani e infografiche),
     // con fallback automatico su Gemini 2.5 Flash Image

@@ -669,6 +669,10 @@ export default function Home() {
                   const isInfographic =
                     message.content.includes('```infographic') ||
                     /\b(infografica|scheda\s+visiva)\b/i.test(userText);
+                  const askedForWorksheet =
+                    /\b(verifica|compito|esercizi|test\s+scritto|scheda\s+di\s+esercizi)\b/i.test(userText) &&
+                    /\b(pdf|scritt[ao]|stamp\w*|genera\w*|crea\w*|prepara\w*|foglio)\b/i.test(userText);
+                  const isWorksheetHeading = /^#\s+verifica\s+scritta/im.test(message.content);
                   const askedForSummary = /\b(riassunt\w*|sintes\w*|schem\w*|riassumi\w*)\b/i.test(
                     userText
                   );
@@ -676,12 +680,14 @@ export default function Home() {
                     message.content
                   );
 
-                  let studyDocType: 'summary' | 'mindmap' | 'infographic' | null = null;
+                  let studyDocType: 'summary' | 'mindmap' | 'infographic' | 'worksheet' | null = null;
                   if (message.role === 'assistant') {
                     if (isMindMap) {
                       studyDocType = 'mindmap';
                     } else if (isInfographic) {
                       studyDocType = 'infographic';
+                    } else if (isWorksheetHeading || askedForWorksheet) {
+                      studyDocType = 'worksheet';
                     } else if (hasCoverageCheck || (hasAttachedDocInChat && askedForSummary)) {
                       studyDocType = 'summary';
                     }

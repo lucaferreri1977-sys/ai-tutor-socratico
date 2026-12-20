@@ -161,20 +161,20 @@ export function ChatMessage({
                       <div
                         key={pIdx}
                         onClick={() => handleOpenPdf(pdf.url, pdf.name)}
-                        className={`group flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 transition-all ${
-                          pdf.isCloud ? 'cursor-default' : 'hover:border-rose-400 hover:shadow-xs cursor-pointer'
+                        className={`group flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/60 transition-all ${
+                          pdf.isCloud ? 'cursor-default' : 'hover:border-sky-400 hover:shadow-xs cursor-pointer'
                         }`}
                         title={pdf.isCloud ? `${pdf.name} (caricato su Socrate Cloud)` : `Apri ${pdf.name}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                          <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                               {pdf.name}
                             </p>
-                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
+                            <span className="text-[10px] text-sky-600 dark:text-sky-400 font-medium">
                               {pdf.isPdf
                                 ? pdf.isCloud
                                   ? 'Documento PDF (Cloud)'
@@ -186,7 +186,7 @@ export function ChatMessage({
                         {!pdf.isCloud && (
                           <button
                             type="button"
-                            className="p-1 rounded-lg text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors flex-shrink-0"
+                            className="p-1 rounded-lg text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors flex-shrink-0"
                             title="Visualizza documento"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />

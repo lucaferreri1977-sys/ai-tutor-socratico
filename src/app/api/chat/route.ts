@@ -5,6 +5,7 @@ import { SubjectId } from '@/lib/types';
 import { verifyAuthorizedSession, sessionReplacedResponse } from '@/lib/auth-check';
 import { isValidGeminiFileUri, parseAttachment } from '@/lib/gemini-upload';
 import { detectRequestedDocType, checkFamilyTrialDocLimit } from '@/lib/trial-limits';
+import { resolveLiveStudentSchoolContext } from '@/lib/families';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -78,9 +79,13 @@ export async function POST(req: Request) {
 
     const modelName = process.env.GEMINI_MODEL || 'gemini-flash-latest';
     const effectiveStudentName = studentName || user.name;
-    const systemPrompt = buildSocraticSystemPrompt(subject, effectiveStudentName, {
+    const liveSchool = await resolveLiveStudentSchoolContext(user.familyId, user.studentId, {
       schoolLevel: user.schoolLevel,
       gradeLabel: user.gradeLabel,
+    });
+    const systemPrompt = buildSocraticSystemPrompt(subject, effectiveStudentName, {
+      schoolLevel: liveSchool.schoolLevel,
+      gradeLabel: liveSchool.gradeLabel,
     });
 
     // 3. Gestione della memoria didattica, visiva e finestra contestuale:
