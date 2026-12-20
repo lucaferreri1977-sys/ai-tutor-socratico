@@ -83,6 +83,8 @@ const REAL_EXAMPLES = [
 interface HeroChatSlide {
   id: string;
   badge: string;
+  subtitle?: string;
+  kind?: 'chat' | 'quiz_geo';
   messages: { role: 'user' | 'assistant'; text: string }[];
 }
 
@@ -102,6 +104,13 @@ const HERO_CHAT_EXAMPLES: HeroChatSlide[] = [
         text: 'Esatto! Quindi 3x = 15. Quale numero per 3 fa 15?',
       },
     ],
+  },
+  {
+    id: 'verifica-geometria',
+    badge: '📝 Verifica • Geometria',
+    subtitle: 'Verifica a libro chiuso con figura',
+    kind: 'quiz_geo',
+    messages: [],
   },
   {
     id: 'storia',
@@ -177,7 +186,11 @@ const FAQS = [
   },
   {
     q: 'Funziona davvero con i libri di testo cartacei di mio figlio?',
-    a: 'Sì! Basta fotografare le pagine del libro o caricare un PDF unico fino a 50 MB (anche 20–30 pagine di un intero capitolo). Socrate legge ogni singola pagina, mostra la verifica di copertura ("20 pagine su 20 analizzate") e basa riassunti, mappe, infografiche e verifiche fedelmente sul libro adottato dal professore.',
+    a: 'Sì! Basta fotografare le pagine del libro o caricare un PDF unico fino a 50 MB (anche 20–30 pagine di un intero capitolo). Socrate legge ogni singola pagina, mostra la verifica di copertura ("20 pagine su 20 analizzate") e basa riassunti, mappe, infografiche e verifiche fedelmente sui soli argomenti e formule presenti nelle pagine caricate, senza inserire nozioni non ancora studiate in classe.',
+  },
+  {
+    q: 'Mio figlio può esercitarsi anche su carta a penna e non solo davanti allo schermo?',
+    a: 'Sì! Oltre alle verifiche interattive, tuo figlio può chiedere in chat una Verifica Scritta in PDF pronta da stampare (senza soluzioni), basata solo sugli argomenti del libro allegato. Una volta svolta a mano su carta come in classe, basta inviare la foto del foglio a Socrate: conferma gli esercizi giusti, segnala quelli da rivedere senza mai regalare soluzioni né formule pronte e propone un mini-esercizio gemello su ogni errore per fissare la regola.',
   },
   {
     q: 'È utile anche per ragazzi con DSA o BES?',
@@ -185,7 +198,7 @@ const FAQS = [
   },
   {
     q: 'Come funzionano le verifiche simulate?',
-    a: 'Ogni verifica è in modalità mista (70% domande a scelta multipla + 30% domande a risposta aperta breve) per allenare sia il riconoscimento sia la capacità di spiegare a parole proprie. Socrate corregge le risposte aperte in tempo reale, assegna un voto in decimi e crea un Mini-Test di Rivincita mirato solo sugli errori.',
+    a: 'Ogni verifica è a libro chiuso in modalità mista (70% domande a scelta multipla + 30% domande a risposta aperta breve) e resta fedele al 100% alle pagine caricate. Quando serve, Socrate disegna figure geometriche pulite con numeri sempre nuovi, grafici, schemi causa-effetto, linee del tempo o immagini storiche di riferimento. Alla fine assegna il voto in decimi e crea un Mini-Test di Rivincita mirato solo sugli errori.',
   },
   {
     q: 'Quanto costa dopo i 7 giorni di prova gratuita?',
@@ -555,7 +568,7 @@ export function LandingPage() {
                     Esempi reali
                   </div>
                   <div className="text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">
-                    Come aiuta a ragionare
+                    {HERO_CHAT_EXAMPLES[heroSlideIdx].subtitle || 'Come aiuta a ragionare'}
                   </div>
                 </div>
                 <span className="px-3 sm:px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0">
@@ -563,34 +576,103 @@ export function LandingPage() {
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat Carousel — Clean, airy, no clipping on mobile */}
+              {/* Simulated Socratic Chat & Visual Quiz Carousel — Clean, airy, no clipping on mobile */}
               <div className="min-h-[340px] sm:min-h-[310px] flex flex-col justify-center py-1">
-                <div
-                  key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
-                  className="w-full flex flex-col gap-3 text-sm sm:text-[15px] animate-in fade-in duration-300"
-                >
-                  {HERO_CHAT_EXAMPLES[heroSlideIdx].messages.map((msg, mIdx) =>
-                    msg.role === 'user' ? (
-                      <div
-                        key={mIdx}
-                        className="ml-auto max-w-[90%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
+                {HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'quiz_geo' ? (
+                  <div
+                    key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
+                    className="w-full flex flex-col gap-3 animate-in fade-in duration-300"
+                  >
+                    <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col items-center">
+                      <svg
+                        viewBox="0 0 280 128"
+                        className="w-full max-w-[240px] h-auto"
+                        role="img"
+                        aria-label="Esempio di figura geometrica: cerchio di raggio 6 cm"
                       >
-                        {msg.text}
+                        <circle
+                          cx="140"
+                          cy="64"
+                          r="48"
+                          className="fill-sky-100/80 dark:fill-sky-900/40 stroke-sky-600 dark:stroke-sky-400"
+                          strokeWidth="2.4"
+                        />
+                        <circle cx="140" cy="64" r="3" className="fill-slate-800 dark:fill-slate-100" />
+                        <text x="132" y="59" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-bold">
+                          O
+                        </text>
+                        <line
+                          x1="140"
+                          y1="64"
+                          x2="184"
+                          y2="44"
+                          className="stroke-rose-600 dark:stroke-rose-400"
+                          strokeWidth="2.4"
+                        />
+                        <text
+                          x="166"
+                          y="45"
+                          textAnchor="middle"
+                          className="fill-rose-700 dark:fill-rose-300 text-[12px] font-extrabold"
+                        >
+                          r = 6 cm
+                        </text>
+                      </svg>
+                    </div>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      Calcola l&apos;area del cerchio di raggio r = 6 cm (usando &pi; = 3,14).
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                        A. 18,84 cm²
                       </div>
-                    ) : (
-                      <div
-                        key={mIdx}
-                        className="max-w-[95%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
-                      >
-                        <span className="inline-flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
-                          <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
-                          <span>Socrate:</span>
-                        </span>
-                        <span>{msg.text}</span>
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                        B. 37,68 cm²
                       </div>
-                    )
-                  )}
-                </div>
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                        C. 113,04 cm²
+                      </div>
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                        D. 36 cm²
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300">
+                        💡 Suggerimento guidato
+                      </span>
+                      <span className="text-slate-500 dark:text-slate-400">
+                        Dati nuovi • Zero soluzioni visibili
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
+                    className="w-full flex flex-col gap-3 text-sm sm:text-[15px] animate-in fade-in duration-300"
+                  >
+                    {HERO_CHAT_EXAMPLES[heroSlideIdx].messages.map((msg, mIdx) =>
+                      msg.role === 'user' ? (
+                        <div
+                          key={mIdx}
+                          className="ml-auto max-w-[90%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-sky-600 text-white font-medium leading-snug shadow-xs"
+                        >
+                          {msg.text}
+                        </div>
+                      ) : (
+                        <div
+                          key={mIdx}
+                          className="max-w-[95%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-slate-800/95 border border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 leading-snug"
+                        >
+                          <span className="inline-flex items-center gap-1.5 font-bold text-sky-700 dark:text-sky-400 mr-1.5 align-middle">
+                            <SocrateLogo className="w-4 h-4 rounded-sm inline-block" />
+                            <span>Socrate:</span>
+                          </span>
+                          <span>{msg.text}</span>
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Carousel Controls (nessun finto campo chat per evitare clic a vuoto) */}
@@ -817,19 +899,19 @@ export function LandingPage() {
               <ul className="space-y-3 text-sm text-slate-800 dark:text-slate-200">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Blocco Anti-Copia non disattivabile:</strong> il metodo socratico è fisso: tuo figlio non può spegnerlo né ottenere risposte pronte.</span>
+                  <span><strong>Blocco Anti-Copia non disattivabile:</strong> metodo socratico fisso: niente risposte pronte, blocca tentativi a caso e non regala neppure la formula già pronta.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Tutto integrato dal vero libro:</strong> un solo PDF o foto (fino a 50 MB) crea Tutor guidato, Riassunto PDF con verifica <em>20/20</em>, Mappa Mentale e Infografica.</span>
+                  <span><strong>Fedele al 100% alle sole pagine caricate:</strong> da foto o PDF del libro crea Tutor guidato, Riassunto Completo, Mappa Mentale e Infografica senza mai inserire argomenti non studiati.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Pannello Genitori con accesso riservato:</strong> controlli materie, media voti, trascrizioni complete e lacune recuperate dal tuo telefono.</span>
+                  <span><strong>Pannello Genitori con accesso riservato:</strong> controlli materie, media voti, trascrizioni complete e aggiorni scuola (Medie/Superiori) o materie con effetto immediato.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                  <span><strong>Verifiche Miste + Mini-Test di Rivincita:</strong> 70% domande chiuse + 30% aperte valutate sul significato, voto in decimi e ripasso mirato sugli errori.</span>
+                  <span><strong>Verifiche Miste (anche su carta in PDF!) + Rivincita:</strong> a libro chiuso con figure geometriche, schemi e immagini storiche, voto in decimi e correzione guidata anche via foto del foglio svolto.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
@@ -896,10 +978,10 @@ export function LandingPage() {
                 </span>
               </div>
               <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Verifiche Simulate con Suggerimenti e Rinforzo sugli Errori
+                Verifiche Simulate (anche su carta!) con Figure e Rinforzo Errori
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Mettersi alla prova prima del compito in classe con simulazioni miste (70% scelta multipla + 30% <strong>risposta aperta valutata sul significato</strong>) e voto in decimi. Se tuo figlio si blocca può chiedere un <strong>suggerimento mirato durante la verifica</strong>; alla fine Socrate attiva il <strong>Learning Reinforcement</strong>: un ripasso mirato e un <strong>Mini-Test di Rivincita</strong> esclusivamente sugli errori commessi, finché non colma ogni lacuna.
+                Simulazioni a libro chiuso fedeli al 100% alle pagine caricate (70% scelta multipla + 30% <strong>risposta aperta valutata sul significato</strong>), arricchite quando serve da <strong>figure geometriche con numeri nuovi, grafici, linee del tempo, schemi causa-effetto e immagini storiche</strong>. Vuoi farlo esercitare a penna? Può anche stampare una <strong>Verifica Scritta in PDF senza soluzioni</strong> e inviare la foto del foglio svolto per la <strong>correzione socratica con mini-esercizi gemelli</strong> sugli errori.
               </p>
             </div>
 
@@ -935,7 +1017,7 @@ export function LandingPage() {
                 Pannello Genitori separato con accesso dedicato
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Dal tuo pannello riservato vedi l&apos;andamento per materia, la media dei voti, le trascrizioni complete delle chat, le risposte alle verifiche e se ha completato il ripasso delle lacune. In più puoi personalizzare le materie dei tuoi figli in qualsiasi momento.
+                Dal tuo pannello riservato vedi l&apos;andamento per materia, la media dei voti, le trascrizioni complete delle chat, le risposte alle verifiche e se ha completato il ripasso delle lacune. In più puoi personalizzare materie e cambiare livello scolastico (Medie o Superiori) in qualsiasi momento con adeguamento immediato su tutta l&apos;app.
               </p>
             </div>
           </div>

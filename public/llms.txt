@@ -8,13 +8,14 @@
 - Contatti: info@socratetutor.it
 
 ## Cosa fa Socrate
-1. **Blocco Anti-Copia non disattivabile (Metodo Socratico lato server)**: Socrate rifiuta sempre di fornire soluzioni pronte, calcoli finali o temi svolti. Parte dalle basi senza salti logici e guida lo studente un micro-passaggio alla volta.
-2. **Materiali di studio dal vero libro di testo (foto o PDF fino a 50 MB)**:
-   - **Riassunti PDF completi** con verifica esplicita di copertura pagine (es. "20 pagine su 20 analizzate").
-   - **Mappe Concettuali e Mentali vettoriali a raggiera** (1 pagina orizzontale ad alto contrasto, pronta da stampare).
+1. **Blocco Anti-Copia non disattivabile (Metodo Socratico lato server)**: Socrate rifiuta sempre soluzioni pronte, calcoli finali, temi svolti, tentativi a caso senza procedimento e non regala neppure la formula corretta prima che lo studente ci provi. Guida un micro-passaggio alla volta.
+2. **Materiali di studio fedeli al 100% alle sole pagine allegate (foto o PDF fino a 50 MB)**:
+   - **Riassunti Completi in PDF** con verifica esplicita di copertura pagine, senza tagli né argomenti esterni non ancora studiati.
+   - **Mappe Concettuali e Mentali vettoriali a raggiera** (1 pagina orizzontale ad alto contrasto, pronta da stampare, con rami proporzionati al contenuto).
    - **Infografiche illustrate stile poster** per memorizzare date, schemi e collegamenti.
-3. **Verifiche Simulate Miste & Mini-Test di Rivincita**: simulazioni da 20 o 30 domande tratte dal libro (70% scelta multipla + 30% risposta aperta breve valutata sul significato), voto in decimi e mini-test mirato solo sugli errori.
-4. **Stanze isolate per materia & blocco anti-distrazione**: ogni materia (Scuola Media e indirizzi di Scuola Superiore, con materie personalizzabili) ha la propria stanza dedicata. L'AI blocca divagazioni su videogiochi, social o svago e riconduce allo studio.
+   - **Verifiche Scritte stampabili in PDF (senza soluzioni) + Correzione Socratica su carta**: lo studente può stampare la verifica, svolgerla a penna e inviare la foto del foglio finito in chat; Socrate conferma gli esercizi giusti, segnala gli errori senza svelare risposte/formule e propone un mini-esercizio gemello su ogni errore per fissare la regola.
+3. **Verifiche Simulate Miste a libro chiuso + Figure SVG, Schemi e Immagini Storiche + Mini-Test di Rivincita**: simulazioni da 20 o 30 domande fedeli esclusivamente alle pagine caricate (70% scelta multipla + 30% risposta aperta breve valutata sul significato), con diagrammi geometrici vettoriali a dati nuovi, grafici, linee del tempo, schemi causa-effetto e immagini storiche da Wikimedia Commons quando pertinenti, voto in decimi e mini-test mirato solo sugli errori.
+4. **Stanze isolate per materia & blocco anti-distrazione**: ogni materia (Scuola Media e indirizzi di Scuola Superiore, con materie personalizzabili e cambio livello con adeguamento immediato in diretta su tutta l'app) ha la propria stanza dedicata. L'AI blocca divagazioni su videogiochi, social o svago e riconduce allo studio.
 5. **Pannello Genitori separato (che non scade mai)**: accesso dedicato con username e password per monitorare statistiche live (chat, messaggi, verifiche, media voti, riassunti, mappe, infografiche), trascrizioni complete delle chat, materie personalizzabili e gestione indipendente dei profili dei figli.
 
 ## Differenze rispetto a ChatGPT (modalità Studio) e NotebookLM
