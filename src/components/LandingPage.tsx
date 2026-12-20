@@ -462,22 +462,24 @@ export function LandingPage() {
       </header>
 
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden pt-6 pb-14 sm:pt-10 sm:pb-20">
+      <section className="relative overflow-hidden pt-9 pb-14 sm:pt-12 sm:pb-20">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-100/70 via-slate-50 to-slate-50 dark:from-sky-950/40 dark:via-slate-950 dark:to-slate-950" />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center justify-center text-center w-full sm:w-auto px-4 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
-              <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA/BES</span>
-            </div>
+            <div className="space-y-3.5">
+              <div className="inline-flex items-center justify-center text-center w-full sm:w-auto px-4 py-1.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
+                <span>Nato da un papà per i propri figli • Medie, Superiori e supporto DSA/BES</span>
+              </div>
 
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
-              L&apos;Intelligenza Artificiale per studiare,{' '}
-              <span className="bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:via-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent">
-                senza mai copiare i compiti.
-              </span>
-            </h1>
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+                L&apos;Intelligenza Artificiale per studiare,{' '}
+                <span className="bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:via-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent">
+                  senza mai copiare i compiti.
+                </span>
+              </h1>
+            </div>
 
             {/* Authentic Founder Quote */}
             <blockquote className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-sky-500 shadow-sm text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
