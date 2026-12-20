@@ -581,68 +581,68 @@ export function LandingPage() {
                 {HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'quiz_geo' ? (
                   <div
                     key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
-                    className="w-full flex flex-col gap-2.5 animate-in fade-in duration-300"
+                    className="w-full flex flex-col gap-3 animate-in fade-in duration-300"
                   >
-                    <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 py-2 px-3 flex flex-col items-center">
+                    <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-3.5 flex items-center gap-3.5 sm:gap-4">
                       <svg
-                        viewBox="0 0 280 108"
-                        className="w-full max-w-[220px] h-auto"
+                        viewBox="0 0 148 148"
+                        className="w-[108px] h-[108px] sm:w-[124px] sm:h-[124px] shrink-0"
                         role="img"
                         aria-label="Esempio di figura geometrica: cerchio di raggio 6 cm"
                       >
                         <circle
-                          cx="140"
-                          cy="54"
-                          r="44"
+                          cx="74"
+                          cy="74"
+                          r="62"
                           className="fill-sky-100/80 dark:fill-sky-900/40 stroke-sky-600 dark:stroke-sky-400"
-                          strokeWidth="2.4"
+                          strokeWidth="2.8"
                         />
-                        <circle cx="140" cy="54" r="3" className="fill-slate-800 dark:fill-slate-100" />
-                        <text x="131" y="49" className="fill-slate-700 dark:fill-slate-200 text-[11px] font-bold">
+                        <circle cx="74" cy="74" r="3.5" className="fill-slate-800 dark:fill-slate-100" />
+                        <text x="64" y="79" textAnchor="end" className="fill-slate-700 dark:fill-slate-200 text-[12px] font-bold">
                           O
                         </text>
                         <line
-                          x1="140"
-                          y1="54"
-                          x2="184"
-                          y2="54"
+                          x1="74"
+                          y1="74"
+                          x2="136"
+                          y2="74"
                           className="stroke-rose-600 dark:stroke-rose-400"
-                          strokeWidth="2.4"
+                          strokeWidth="2.8"
                         />
                         <text
-                          x="162"
-                          y="46"
+                          x="105"
+                          y="63"
                           textAnchor="middle"
-                          className="fill-rose-700 dark:fill-rose-300 text-[11px] font-extrabold"
+                          className="fill-rose-700 dark:fill-rose-300 text-[13px] font-extrabold"
                         >
                           r = 6 cm
                         </text>
                       </svg>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                          Calcola l&apos;area del cerchio di raggio r = 6 cm (&pi; = 3,14).
+                        </p>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[11px] font-semibold">
+                          💡 Suggerimento guidato
+                        </span>
+                      </div>
                     </div>
-                    <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                      Calcola l&apos;area del cerchio di raggio r = 6 cm (&pi; = 3,14).
-                    </p>
-                    <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
-                      <div className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                    <div className="grid grid-cols-2 gap-2 text-xs sm:text-[13px] font-semibold">
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         A. 18,84 cm²
                       </div>
-                      <div className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         B. 37,68 cm²
                       </div>
-                      <div className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         C. 113,04 cm²
                       </div>
-                      <div className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         D. 36 cm²
                       </div>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300">
-                        💡 Suggerimento guidato
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400 truncate">
-                        Dati nuovi • Zero soluzioni
-                      </span>
+                    <div className="text-[11px] text-center font-medium text-slate-500 dark:text-slate-400">
+                      Figura generata automaticamente • Dati nuovi • Zero soluzioni visibili
                     </div>
                   </div>
                 ) : (
