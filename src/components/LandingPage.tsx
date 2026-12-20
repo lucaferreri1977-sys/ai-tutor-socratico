@@ -620,13 +620,13 @@ export function LandingPage() {
                           r = 6 cm
                         </text>
                       </svg>
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                          Domanda 3 di 20
+                        </span>
+                        <p className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug">
                           Calcola l&apos;area del cerchio di raggio r = 6 cm (&pi; = 3,14).
                         </p>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[11px] font-semibold">
-                          💡 Suggerimento guidato
-                        </span>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-[13px] font-semibold">
