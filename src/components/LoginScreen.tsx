@@ -86,7 +86,7 @@ export function LoginScreen({ onLoginSuccess, initialNotice = null }: LoginScree
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-100 via-white to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/40 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-sky-100 via-white to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/40 flex flex-col items-center justify-start sm:justify-center pt-5 pb-8 px-4 sm:p-4">
       <div className="max-w-md w-full space-y-4">
         {/* Back to Landing Page */}
         <div className="flex justify-start">
@@ -115,13 +115,13 @@ export function LoginScreen({ onLoginSuccess, initialNotice = null }: LoginScree
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 text-left">
-            {/* Username / Email */}
+            {/* Username */}
             <div className="space-y-1.5">
               <label
                 htmlFor="socrate-username"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
               >
-                Nome utente o Email
+                Nome utente
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

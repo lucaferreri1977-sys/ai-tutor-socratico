@@ -401,7 +401,7 @@ export function LandingPage() {
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="/app"
-              className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors whitespace-nowrap shrink-0"
             >
               {hasExistingSession ? 'Vai all’App →' : 'Accedi'}
             </Link>
@@ -421,9 +421,9 @@ export function LandingPage() {
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Chiudi menu' : 'Apri menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex items-center justify-center p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
@@ -585,34 +585,34 @@ export function LandingPage() {
                     key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
                     className="w-full h-full flex flex-col gap-3.5 animate-in fade-in duration-300"
                   >
-                    <div className="flex-1 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 flex items-center gap-4">
+                    <div className="flex-1 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-5">
                       <svg
                         viewBox="0 0 148 148"
-                        className="w-[120px] h-[120px] sm:w-[136px] sm:h-[136px] shrink-0"
+                        className="w-[144px] h-[144px] sm:w-[154px] sm:h-[154px] shrink-0"
                         role="img"
                         aria-label="Esempio di figura geometrica: cerchio di raggio 6 cm"
                       >
                         <circle
                           cx="74"
                           cy="74"
-                          r="62"
+                          r="65"
                           className="fill-sky-100/80 dark:fill-sky-900/40 stroke-sky-600 dark:stroke-sky-400"
                           strokeWidth="2.8"
                         />
                         <circle cx="74" cy="74" r="3.5" className="fill-slate-800 dark:fill-slate-100" />
-                        <text x="64" y="79" textAnchor="end" className="fill-slate-700 dark:fill-slate-200 text-[12px] font-bold">
+                        <text x="64" y="79" textAnchor="end" className="fill-slate-700 dark:fill-slate-200 text-[12.5px] font-bold">
                           O
                         </text>
                         <line
                           x1="74"
                           y1="74"
-                          x2="136"
+                          x2="139"
                           y2="74"
                           className="stroke-rose-600 dark:stroke-rose-400"
                           strokeWidth="2.8"
                         />
                         <text
-                          x="105"
+                          x="106"
                           y="63"
                           textAnchor="middle"
                           className="fill-rose-700 dark:fill-rose-300 text-[13px] font-extrabold"
@@ -621,11 +621,11 @@ export function LandingPage() {
                         </text>
                       </svg>
                       <div className="min-w-0 flex-1 space-y-1.5">
-                        <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                        <span className="inline-block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                           Domanda 3 di 20
                         </span>
-                        <p className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug">
-                          Calcola l&apos;area del cerchio di raggio r = 6 cm (&pi; = 3,14).
+                        <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                          Calcola l&apos;area del cerchio di raggio r = 6&nbsp;cm (&pi; = 3,14).
                         </p>
                       </div>
                     </div>
