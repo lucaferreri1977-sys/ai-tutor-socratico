@@ -371,12 +371,12 @@ export function LandingPage() {
             }}
             className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer shrink-0"
           >
-            <SocrateLogo className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl group-hover:scale-105 transition-transform" />
+            <SocrateLogo className="w-12 h-12 rounded-2xl group-hover:scale-105 transition-transform" />
             <div className="leading-tight">
-              <span className="font-black text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white block whitespace-nowrap">
+              <span className="font-black text-2xl tracking-tight text-slate-900 dark:text-white block whitespace-nowrap">
                 Socrate
               </span>
-              <span className="block text-[11px] sm:text-xs font-semibold text-sky-600 dark:text-sky-400 -mt-0.5 whitespace-nowrap">
+              <span className="block text-xs font-semibold text-sky-600 dark:text-sky-400 -mt-0.5 whitespace-nowrap">
                 Il tuo tutor AI per lo studio
               </span>
             </div>
@@ -585,35 +585,35 @@ export function LandingPage() {
                     key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
                     className="w-full h-full flex flex-col gap-3.5 animate-in fade-in duration-300"
                   >
-                    <div className="flex-1 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-5">
+                    <div className="flex-1 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 flex items-center gap-3.5 sm:gap-5">
                       <svg
-                        viewBox="0 0 148 148"
-                        className="w-[144px] h-[144px] sm:w-[154px] sm:h-[154px] shrink-0"
+                        viewBox="0 0 140 140"
+                        className="w-[158px] h-[158px] sm:w-[168px] sm:h-[168px] shrink-0"
                         role="img"
                         aria-label="Esempio di figura geometrica: cerchio di raggio 6 cm"
                       >
                         <circle
-                          cx="74"
-                          cy="74"
-                          r="65"
+                          cx="70"
+                          cy="70"
+                          r="67"
                           className="fill-sky-100/80 dark:fill-sky-900/40 stroke-sky-600 dark:stroke-sky-400"
                           strokeWidth="2.8"
                         />
-                        <circle cx="74" cy="74" r="3.5" className="fill-slate-800 dark:fill-slate-100" />
-                        <text x="64" y="79" textAnchor="end" className="fill-slate-700 dark:fill-slate-200 text-[12.5px] font-bold">
+                        <circle cx="70" cy="70" r="3.5" className="fill-slate-800 dark:fill-slate-100" />
+                        <text x="60" y="75" textAnchor="end" className="fill-slate-700 dark:fill-slate-200 text-[12.5px] font-bold">
                           O
                         </text>
                         <line
-                          x1="74"
-                          y1="74"
-                          x2="139"
-                          y2="74"
+                          x1="70"
+                          y1="70"
+                          x2="137"
+                          y2="70"
                           className="stroke-rose-600 dark:stroke-rose-400"
                           strokeWidth="2.8"
                         />
                         <text
-                          x="106"
-                          y="63"
+                          x="103"
+                          y="59"
                           textAnchor="middle"
                           className="fill-rose-700 dark:fill-rose-300 text-[13px] font-extrabold"
                         >
@@ -624,22 +624,22 @@ export function LandingPage() {
                         <span className="inline-block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                           Domanda 3 di 20
                         </span>
-                        <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
-                          Calcola l&apos;area del cerchio di raggio r = 6&nbsp;cm (&pi; = 3,14).
+                        <p className="text-[15px] sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                          Calcola l&apos;area del cerchio con r&nbsp;=&nbsp;6&nbsp;cm (&pi;&nbsp;=&nbsp;3,14).
                         </p>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-[13px] font-semibold">
-                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                    <div className="grid grid-cols-2 gap-2.5 text-[13px] font-semibold">
+                      <div className="px-3.5 py-3 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         A. 18,84 cm²
                       </div>
-                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3.5 py-3 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         B. 37,68 cm²
                       </div>
-                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3.5 py-3 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         C. 113,04 cm²
                       </div>
-                      <div className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                      <div className="px-3.5 py-3 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
                         D. 36 cm²
                       </div>
                     </div>
