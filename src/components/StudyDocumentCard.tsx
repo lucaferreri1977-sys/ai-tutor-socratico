@@ -58,6 +58,9 @@ export function StudyDocumentCard({
 }: StudyDocumentCardProps) {
   const hiddenSummaryRef = useRef<HTMLDivElement>(null);
   const [isDrawingPoster, setIsDrawingPoster] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [cachedPosterUrl, setCachedPosterUrl] = useState<string | null>(null);
 
   const cleanContent = useMemo(
@@ -85,7 +88,7 @@ export function StudyDocumentCard({
         title: parsedMindMap?.centralTopic || (subjectLabel ? `Mappa Mentale: ${subjectLabel}` : 'Mappa Mentale'),
         subtitle: parsedMindMap?.subtitle || 'Diagramma vettoriale a raggiera pronto da stampare',
         coverage: parsedMindMap?.pagesCovered || extractCoverageBadge(cleanContent),
-        buttonLabel: 'Crea PDF della Mappa Mentale',
+        buttonLabel: 'Scarica PDF della Mappa Mentale',
         creatingLabel: 'Creazione della Mappa Mentale in corso...',
         creatingDetail: 'Analisi delle pagine allegate e disegno dei rami concettuali...',
         accent: 'indigo',
@@ -99,7 +102,7 @@ export function StudyDocumentCard({
         title: parsedInfographic?.title || (subjectLabel ? `Infografica: ${subjectLabel}` : 'Infografica di Studio'),
         subtitle: parsedInfographic?.subtitle || 'Poster editoriale illustrato pronto da stampare',
         coverage: parsedInfographic?.pagesCovered || extractCoverageBadge(cleanContent),
-        buttonLabel: "Crea PDF dell'Infografica",
+        buttonLabel: "Scarica PDF dell'Infografica",
         creatingLabel: "Preparazione dell'Infografica in corso...",
         creatingDetail: 'Estrazione dei concetti chiave, illustrazioni, grafici e numeri principali...',
         accent: 'emerald',
@@ -113,7 +116,7 @@ export function StudyDocumentCard({
         title: extractSummaryTitle(cleanContent, subjectLabel).replace(/^Riassunto completo:/i, 'Verifica scritta:'),
         subtitle: 'Stampala, svolgila su carta e poi invia a Socrate la foto del foglio svolto per la correzione guidata',
         coverage: extractCoverageBadge(cleanContent),
-        buttonLabel: 'Crea PDF della Verifica',
+        buttonLabel: 'Scarica PDF della Verifica',
         creatingLabel: 'Preparazione della Verifica scritta in corso...',
         creatingDetail: 'Lettura delle pagine allegate e creazione degli esercizi da stampare...',
         accent: 'violet',
@@ -126,7 +129,7 @@ export function StudyDocumentCard({
       title: extractSummaryTitle(cleanContent, subjectLabel),
       subtitle: 'Riassunto completo di studio pronto per la stampa',
       coverage: extractCoverageBadge(cleanContent),
-      buttonLabel: 'Crea PDF del Riassunto',
+      buttonLabel: 'Scarica PDF del Riassunto',
       creatingLabel: 'Creazione del Riassunto in corso...',
       creatingDetail: 'Lettura di tutte le pagine allegate e stesura del riassunto...',
       accent: 'sky',
@@ -136,25 +139,61 @@ export function StudyDocumentCard({
 
   const IconComp = docMeta.icon;
 
+  const markDownloaded = () => {
+    setDownloadSuccess(true);
+    setTimeout(() => setDownloadSuccess(false), 2500);
+  };
+
   const handleCreatePdf = async () => {
+    if (isDrawingPoster || isExportingPdf) return;
+    setDownloadSuccess(false);
+    setExportError(null);
+
     if (docType === 'mindmap' && parsedMindMap) {
-      exportMindMapToPdf(parsedMindMap, { subjectLabel });
+      setIsExportingPdf(true);
+      try {
+        await exportMindMapToPdf(parsedMindMap, { subjectLabel });
+        markDownloaded();
+      } catch (err) {
+        console.error('Errore download PDF Mappa Mentale:', err);
+        setExportError('Non è stato possibile generare il PDF. Riprova tra un attimo.');
+      } finally {
+        setIsExportingPdf(false);
+      }
       return;
     }
 
     if (docType === 'infographic' && parsedInfographic) {
-      // Se abbiamo già generato il poster illustrato in questa sessione, esportalo subito
+      // Se abbiamo già generato il poster illustrato in questa sessione, scaricalo subito
       if (cachedPosterUrl) {
-        exportPosterImageToPdf(cachedPosterUrl, {
-          title: parsedInfographic.title,
-          subjectLabel,
-          pagesCovered: parsedInfographic.pagesCovered,
-        });
+        setIsExportingPdf(true);
+        try {
+          await exportPosterImageToPdf(cachedPosterUrl, {
+            title: parsedInfographic.title,
+            subjectLabel,
+            pagesCovered: parsedInfographic.pagesCovered,
+          });
+          markDownloaded();
+        } catch (err) {
+          console.error('Errore download PDF Infografica:', err);
+          setExportError('Non è stato possibile generare il PDF. Riprova tra un attimo.');
+        } finally {
+          setIsExportingPdf(false);
+        }
         return;
       }
 
       if (!authToken) {
-        exportInfographicToPdf(parsedInfographic, { subjectLabel });
+        setIsExportingPdf(true);
+        try {
+          await exportInfographicToPdf(parsedInfographic, { subjectLabel });
+          markDownloaded();
+        } catch (err) {
+          console.error('Errore download PDF Infografica:', err);
+          setExportError('Non è stato possibile generare il PDF. Riprova tra un attimo.');
+        } finally {
+          setIsExportingPdf(false);
+        }
         return;
       }
 
@@ -177,19 +216,27 @@ export function StudyDocumentCard({
           const json = (await res.json()) as { imageDataUrl?: string };
           if (json.imageDataUrl) {
             setCachedPosterUrl(json.imageDataUrl);
-            exportPosterImageToPdf(json.imageDataUrl, {
+            await exportPosterImageToPdf(json.imageDataUrl, {
               title: parsedInfographic.title,
               subjectLabel,
               pagesCovered: parsedInfographic.pagesCovered,
             });
+            markDownloaded();
             return;
           }
         }
-        // Fallback automatico alla scheda vettoriale ad alto contrasto se il modello immagine non risponde
-        exportInfographicToPdf(parsedInfographic, { subjectLabel });
+        // Fallback automatico alla scheda strutturata se il modello immagine non risponde
+        await exportInfographicToPdf(parsedInfographic, { subjectLabel });
+        markDownloaded();
       } catch (err) {
         console.warn('Poster image generation fallback to structured PDF:', err);
-        exportInfographicToPdf(parsedInfographic, { subjectLabel });
+        try {
+          await exportInfographicToPdf(parsedInfographic, { subjectLabel });
+          markDownloaded();
+        } catch (fallbackErr) {
+          console.error('Errore download PDF Infografica (fallback):', fallbackErr);
+          setExportError('Non è stato possibile generare il PDF. Riprova tra un attimo.');
+        }
       } finally {
         setIsDrawingPoster(false);
       }
@@ -197,11 +244,21 @@ export function StudyDocumentCard({
     }
 
     if (hiddenSummaryRef.current) {
-      exportSummaryElementToPdf(hiddenSummaryRef.current, {
-        title: docMeta.title,
-        subtitle: docMeta.subtitle,
-        subjectLabel,
-      });
+      setIsExportingPdf(true);
+      try {
+        await exportSummaryElementToPdf(hiddenSummaryRef.current, {
+          title: docMeta.title,
+          subtitle: docMeta.subtitle,
+          subjectLabel,
+          filenamePrefix: docType === 'worksheet' ? 'Verifica' : 'Riassunto',
+        });
+        markDownloaded();
+      } catch (err) {
+        console.error('Errore download PDF:', err);
+        setExportError('Non è stato possibile generare il PDF. Riprova tra un attimo.');
+      } finally {
+        setIsExportingPdf(false);
+      }
     }
   };
 
@@ -303,18 +360,30 @@ export function StudyDocumentCard({
           </div>
         </div>
 
-        {/* Unico pulsante di creazione/download PDF */}
+        {/* Unico pulsante di download diretto PDF */}
         <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
           <button
             type="button"
-            disabled={isDrawingPoster}
+            disabled={isDrawingPoster || isExportingPdf}
             onClick={handleCreatePdf}
-            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer disabled:opacity-60 ${theme.btnBg}`}
+            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer disabled:opacity-60 ${
+              downloadSuccess ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20' : theme.btnBg
+            }`}
           >
             {isDrawingPoster ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
                 <span>Disegno dell&apos;infografica illustrata in corso...</span>
+              </>
+            ) : isExportingPdf ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Preparazione del PDF in corso...</span>
+              </>
+            ) : downloadSuccess ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>PDF scaricato!</span>
               </>
             ) : (
               <>
@@ -323,6 +392,11 @@ export function StudyDocumentCard({
               </>
             )}
           </button>
+          {exportError && (
+            <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {exportError}
+            </p>
+          )}
         </div>
       </div>
 

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { jsonrepair } from 'jsonrepair';
-import { Download, Network, CheckCircle2 } from 'lucide-react';
+import { Download, Network, CheckCircle2, Loader2 } from 'lucide-react';
 import { buildRadialMindMapSvg } from '@/lib/mindmap-svg';
 import { exportMindMapToPdf } from '@/lib/pdf-utils';
 
@@ -53,6 +53,19 @@ export function MindMapRenderer({
   hideToolbar = false,
 }: MindMapRendererProps) {
   const svgMarkup = useMemo(() => buildRadialMindMapSvg(data), [data]);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleDownload = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      await exportMindMapToPdf(data, { subjectLabel });
+    } catch (err) {
+      console.error('Errore download PDF Mappa Mentale:', err);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   return (
     <div className="rounded-2xl border border-indigo-200 bg-white text-slate-900 shadow-xs overflow-hidden">
@@ -70,11 +83,16 @@ export function MindMapRenderer({
           </div>
           <button
             type="button"
-            onClick={() => exportMindMapToPdf(data, { subjectLabel })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            disabled={isExporting}
+            onClick={handleDownload}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Crea PDF della Mappa Mentale</span>
+            {isExporting ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span>{isExporting ? 'Preparazione PDF...' : 'Scarica PDF della Mappa Mentale'}</span>
           </button>
         </div>
       )}

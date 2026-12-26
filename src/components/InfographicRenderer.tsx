@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { jsonrepair } from 'jsonrepair';
-import { Download, LayoutGrid, CheckCircle2, ArrowRight, Sparkles, Clock } from 'lucide-react';
+import { Download, LayoutGrid, CheckCircle2, ArrowRight, Sparkles, Clock, Loader2 } from 'lucide-react';
 import { exportInfographicToPdf } from '@/lib/pdf-utils';
 
 export interface InfographicHighlight {
@@ -76,6 +76,20 @@ export function InfographicRenderer({
   subjectLabel,
   hideToolbar = false,
 }: InfographicRendererProps) {
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleDownload = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      await exportInfographicToPdf(data, { subjectLabel });
+    } catch (err) {
+      console.error('Errore download PDF Infografica:', err);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-xs overflow-hidden">
       {!hideToolbar && (
@@ -86,11 +100,16 @@ export function InfographicRenderer({
           </div>
           <button
             type="button"
-            onClick={() => exportInfographicToPdf(data, { subjectLabel })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            disabled={isExporting}
+            onClick={handleDownload}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Crea PDF dell&apos;Infografica</span>
+            {isExporting ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span>{isExporting ? 'Preparazione PDF...' : "Scarica PDF dell'Infografica"}</span>
           </button>
         </div>
       )}
