@@ -89,6 +89,7 @@ interface HeroChatSlide {
   kind?: 'chat' | 'quiz_geo' | 'video_demo';
   videoSrc?: string;
   posterSrc?: string;
+  cardPosterSrc?: string;
   videoDuration?: string;
   videoTitle?: string;
   videoDescription?: string;
@@ -103,6 +104,7 @@ const HERO_CHAT_EXAMPLES: HeroChatSlide[] = [
     kind: 'video_demo',
     videoSrc: '/videos/demo-socratico.mp4',
     posterSrc: '/videos/demo-socratico-poster.jpg',
+    cardPosterSrc: '/videos/demo-socratico-card.jpg',
     videoDuration: '0:43',
     videoTitle: 'Anti-copia e blocco distrazioni in azione',
     videoDescription:
@@ -617,11 +619,14 @@ export function LandingPage() {
                   >
                     <div className="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
                       <img
-                        src={HERO_CHAT_EXAMPLES[heroSlideIdx].posterSrc}
+                        src={
+                          HERO_CHAT_EXAMPLES[heroSlideIdx].cardPosterSrc ||
+                          HERO_CHAT_EXAMPLES[heroSlideIdx].posterSrc
+                        }
                         alt={HERO_CHAT_EXAMPLES[heroSlideIdx].videoTitle || 'Video dimostrativo Socrate'}
-                        className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
+                        className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
                       />
-                      <div className="absolute inset-0 bg-slate-950/15 group-hover:bg-slate-950/5 transition-colors" />
+                      <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/10 transition-colors" />
                       <div className="absolute inset-0 flex items-center justify-center">
                         <span className="w-15 h-15 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-xl shadow-sky-500/40 ring-4 ring-white/30 group-hover:scale-110 transition-transform flex items-center justify-center">
                           <Play className="w-7 h-7 fill-white ml-0.5" />
