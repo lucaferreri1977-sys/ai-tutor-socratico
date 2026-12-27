@@ -612,40 +612,25 @@ export function LandingPage() {
                       trackClarityEvent('video_demo_play');
                       setActiveVideoSlide(HERO_CHAT_EXAMPLES[heroSlideIdx]);
                     }}
-                    className="w-full h-full flex flex-col gap-3 text-left group cursor-pointer animate-in fade-in duration-300"
+                    aria-label={HERO_CHAT_EXAMPLES[heroSlideIdx].videoTitle || 'Guarda video dimostrativo Socrate'}
+                    className="relative w-full h-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-[#081020] shadow-inner group cursor-pointer animate-in fade-in duration-300 flex items-center justify-center"
                   >
-                    <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-slate-950 shadow-inner">
-                      <img
-                        src={HERO_CHAT_EXAMPLES[heroSlideIdx].posterSrc}
-                        alt={HERO_CHAT_EXAMPLES[heroSlideIdx].videoTitle || 'Video dimostrativo Socrate'}
-                        className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-slate-950/10" />
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-xl shadow-sky-500/40 ring-4 ring-white/30 group-hover:scale-110 transition-transform flex items-center justify-center">
-                          <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-white ml-0.5" />
-                        </span>
-                      </div>
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-white/15 text-[11px] font-bold text-white">
-                          <Volume2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                          <span>Con voce e sottotitoli</span>
-                        </span>
-                        {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDuration && (
-                          <span className="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-white/15 text-[11px] font-extrabold text-white">
-                            {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDuration}
-                          </span>
-                        )}
-                      </div>
+                    <img
+                      src={HERO_CHAT_EXAMPLES[heroSlideIdx].posterSrc}
+                      alt={HERO_CHAT_EXAMPLES[heroSlideIdx].videoTitle || 'Video dimostrativo Socrate'}
+                      className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-slate-950/15 group-hover:bg-slate-950/5 transition-colors" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-xl shadow-sky-500/40 ring-4 ring-white/30 group-hover:scale-110 transition-transform flex items-center justify-center">
+                        <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-white ml-0.5" />
+                      </span>
                     </div>
-                    <div className="px-0.5 space-y-0.5 shrink-0">
-                      <div className="text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                        {HERO_CHAT_EXAMPLES[heroSlideIdx].videoTitle}
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
-                        {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDescription}
-                      </p>
-                    </div>
+                    {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDuration && (
+                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-white/15 text-xs font-extrabold text-white">
+                        {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDuration}
+                      </span>
+                    )}
                   </button>
                 ) : HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'quiz_geo' ? (
                   <div
