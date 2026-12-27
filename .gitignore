@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .tools
+
+# local high-bitrate video masters (for YouTube)
+/video-demo

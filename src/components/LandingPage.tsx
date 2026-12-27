@@ -31,6 +31,8 @@ import {
   Plus,
   MessageSquare,
   Mail,
+  Play,
+  Volume2,
 } from 'lucide-react';
 
 const REAL_EXAMPLES = [
@@ -84,11 +86,29 @@ interface HeroChatSlide {
   id: string;
   badge: string;
   subtitle?: string;
-  kind?: 'chat' | 'quiz_geo';
+  kind?: 'chat' | 'quiz_geo' | 'video_demo';
+  videoSrc?: string;
+  posterSrc?: string;
+  videoDuration?: string;
+  videoTitle?: string;
+  videoDescription?: string;
   messages: { role: 'user' | 'assistant'; text: string }[];
 }
 
 const HERO_CHAT_EXAMPLES: HeroChatSlide[] = [
+  {
+    id: 'video-socratico',
+    badge: '▶ Video Demo',
+    subtitle: 'Metodo Socratico dal vivo',
+    kind: 'video_demo',
+    videoSrc: '/videos/demo-socratico.mp4',
+    posterSrc: '/videos/demo-socratico-poster.jpg',
+    videoDuration: '0:43',
+    videoTitle: 'Anti-copia e blocco distrazioni in azione',
+    videoDescription:
+      'Equazione 3x + 5 = 20 passo dopo passo + test su Fortnite. Tocca per guardare in grande.',
+    messages: [],
+  },
   {
     id: 'matematica',
     badge: '📐 Matematica',
@@ -226,6 +246,7 @@ export function LandingPage() {
   const [hasExistingSession, setHasExistingSession] = useState(false);
   const [utmSource, setUtmSource] = useState('direct');
   const [activeExampleIdx, setActiveExampleIdx] = useState<number | null>(null);
+  const [activeVideoSlide, setActiveVideoSlide] = useState<HeroChatSlide | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
@@ -286,13 +307,16 @@ export function LandingPage() {
   };
 
   useEffect(() => {
-    if (activeExampleIdx === null) return;
+    if (activeExampleIdx === null && activeVideoSlide === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveExampleIdx(null);
+      if (e.key === 'Escape') {
+        setActiveExampleIdx(null);
+        setActiveVideoSlide(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeExampleIdx]);
+  }, [activeExampleIdx, activeVideoSlide]);
 
   useEffect(() => {
     try {
@@ -578,9 +602,52 @@ export function LandingPage() {
                 </span>
               </div>
 
-              {/* Simulated Socratic Chat & Visual Quiz Carousel — Fixed height so slides NEVER jump */}
+              {/* Simulated Socratic Chat, Video Demo & Visual Quiz Carousel (fixed height so slides NEVER jump) */}
               <div className="h-[340px] sm:h-[315px] flex flex-col justify-center overflow-hidden">
-                {HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'quiz_geo' ? (
+                {HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'video_demo' ? (
+                  <button
+                    key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
+                    type="button"
+                    onClick={() => {
+                      trackClarityEvent('video_demo_play');
+                      setActiveVideoSlide(HERO_CHAT_EXAMPLES[heroSlideIdx]);
+                    }}
+                    className="w-full h-full flex flex-col gap-3 text-left group cursor-pointer animate-in fade-in duration-300"
+                  >
+                    <div className="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-slate-950 shadow-inner">
+                      <img
+                        src={HERO_CHAT_EXAMPLES[heroSlideIdx].posterSrc}
+                        alt={HERO_CHAT_EXAMPLES[heroSlideIdx].videoTitle || 'Video dimostrativo Socrate'}
+                        className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-slate-950/10" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-xl shadow-sky-500/40 ring-4 ring-white/30 group-hover:scale-110 transition-transform flex items-center justify-center">
+                          <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-white ml-0.5" />
+                        </span>
+                      </div>
+                      <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-white/15 text-[11px] font-bold text-white">
+                          <Volume2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                          <span>Con voce e sottotitoli</span>
+                        </span>
+                        {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDuration && (
+                          <span className="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-white/15 text-[11px] font-extrabold text-white">
+                            {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDuration}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="px-0.5 space-y-0.5 shrink-0">
+                      <div className="text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                        {HERO_CHAT_EXAMPLES[heroSlideIdx].videoTitle}
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
+                        {HERO_CHAT_EXAMPLES[heroSlideIdx].videoDescription}
+                      </p>
+                    </div>
+                  </button>
+                ) : HERO_CHAT_EXAMPLES[heroSlideIdx].kind === 'quiz_geo' ? (
                   <div
                     key={HERO_CHAT_EXAMPLES[heroSlideIdx].id}
                     className="w-full h-full flex flex-col gap-3.5 animate-in fade-in duration-300"
@@ -711,7 +778,8 @@ export function LandingPage() {
                             className="block h-full w-full rounded-full bg-sky-600 dark:bg-sky-400 origin-left"
                             style={{
                               animation: `socrateProgressFill ${HERO_SLIDE_DURATION_MS}ms linear forwards`,
-                              animationPlayState: heroPaused ? 'paused' : 'running',
+                              animationPlayState:
+                                heroPaused || activeVideoSlide !== null ? 'paused' : 'running',
                             }}
                           />
                         )}
@@ -1520,6 +1588,73 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* CINEMA VIDEO DEMO MODAL */}
+      {activeVideoSlide && activeVideoSlide.videoSrc && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          onClick={() => setActiveVideoSlide(null)}
+        >
+          <div
+            className="relative w-full max-w-5xl bg-slate-900 rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900/95">
+              <div className="min-w-0 flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-extrabold uppercase tracking-wider shrink-0">
+                  <Volume2 className="w-3.5 h-3.5" />
+                  Demo reale
+                </span>
+                <span className="text-sm sm:text-base font-bold text-white truncate">
+                  {activeVideoSlide.videoTitle}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveVideoSlide(null)}
+                aria-label="Chiudi video"
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* 16:9 Video Player */}
+            <div className="bg-black w-full">
+              <video
+                src={activeVideoSlide.videoSrc}
+                poster={activeVideoSlide.posterSrc}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="w-full aspect-video max-h-[75dvh] bg-black block"
+              />
+            </div>
+
+            {/* Bottom CTA strip */}
+            <div className="px-4 sm:px-6 py-3.5 border-t border-slate-800 bg-slate-900/95 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm text-slate-300 text-center sm:text-left">
+                Vuoi provarlo direttamente con i compiti di tuo figlio?
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveVideoSlide(null);
+                  trackClarityEvent('cta_video_modal_click');
+                  scrollToSection('lista-attesa');
+                }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-sky-500/20 transition-all cursor-pointer shrink-0"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Richiedi 7 giorni gratis</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* PROTECTED EXAMPLE LIGHTBOX (NO DOWNLOAD, CONTEXT MENU BLOCKED) */}
       {activeExampleIdx !== null && (
