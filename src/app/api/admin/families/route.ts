@@ -355,6 +355,23 @@ export async function POST(req: NextRequest) {
     const db = getFirestoreDb();
     await db.collection(TUTOR_FAMILIES_COLLECTION).doc(familyId).set(record);
 
+    // Rimuove automaticamente l'eventuale richiesta corrispondente dalla lista d'attesa
+    if (record.email) {
+      try {
+        const waitlistDocId = Buffer.from(record.email).toString('base64url').slice(0, 120);
+        await db.collection('socrate_waitlist').doc(waitlistDocId).delete();
+        const extraSnap = await db
+          .collection('socrate_waitlist')
+          .where('email', '==', record.email)
+          .get();
+        for (const doc of extraSnap.docs) {
+          await doc.ref.delete();
+        }
+      } catch (wlErr) {
+        console.warn('Waitlist cleanup after family creation failed:', wlErr);
+      }
+    }
+
     // Invio email automatica di attivazione al genitore (se richiesta e se presente l'email)
     let emailStatus: { sent: boolean; error?: string } = { sent: false };
     if (body.sendActivationEmail !== false && record.email) {
