@@ -35,6 +35,15 @@ function cleanCompletePhrase(text: string, maxWords = 18): string {
   return sliced.join(' ').replace(/[,;:\-(]+$/, '');
 }
 
+function sanitizeForSafeVisualPrompt(text: string): string {
+  return String(text || '')
+    .replace(/\b(strage|massacro|eccidio)\b/gi, 'crisi storica')
+    .replace(/\b(uccide|assassinato|assassinio|omicidio)\b/gi, 'attentato storico')
+    .replace(/\b(cannonate|sparare con i cannoni|violenta repressione|repressione violenta)\b/gi, 'dura repressione')
+    .replace(/\b(quasi cento morti|morti|vittime)\b/gi, 'caduti')
+    .replace(/\b(vendicare)\b/gi, 'rispondere a');
+}
+
 function buildEditorialInfographicPrompt(
   data: InfographicData,
   subjectLabel?: string,
@@ -42,7 +51,7 @@ function buildEditorialInfographicPrompt(
 ): string {
   const highlightsText = (data.highlights || [])
     .slice(0, 4)
-    .map((h) => `- ${cleanCompletePhrase(h.label, 8)}: ${cleanCompletePhrase(h.value, 10)}`)
+    .map((h) => `- ${sanitizeForSafeVisualPrompt(cleanCompletePhrase(h.label, 8))}: ${sanitizeForSafeVisualPrompt(cleanCompletePhrase(h.value, 10))}`)
     .join('\n');
 
   const sectionsText = (data.sections || [])
@@ -50,15 +59,15 @@ function buildEditorialInfographicPrompt(
     .map((s, idx) => {
       const topPoints = (s.points || [])
         .slice(0, 3)
-        .map((p) => cleanCompletePhrase(p, 18))
+        .map((p) => sanitizeForSafeVisualPrompt(cleanCompletePhrase(p, 16)))
         .join(' | ');
-      return `${idx + 1}. ${cleanCompletePhrase(s.title, 10)}${s.pages ? ` (${s.pages})` : ''}: ${topPoints}`;
+      return `${idx + 1}. ${sanitizeForSafeVisualPrompt(cleanCompletePhrase(s.title, 10))}${s.pages ? ` (${s.pages})` : ''}: ${topPoints}`;
     })
     .join('\n');
 
   const timelineText = (data.timeline || [])
     .slice(0, 5)
-    .map((t) => `${cleanCompletePhrase(t.when, 6)}: ${cleanCompletePhrase(t.event, 14)}`)
+    .map((t) => `${cleanCompletePhrase(t.when, 6)}: ${sanitizeForSafeVisualPrompt(cleanCompletePhrase(t.event, 12))}`)
     .join(' | ');
 
   return `Create a stunning, publication-grade EDUCATIONAL POSTER INFOGRAPHIC in Italian (16:9 widescreen landscape layout), designed in the classic modern flat-vector editorial infographic style (inspired by National Geographic / NotebookLM / vintage-modern data visualization posters).
@@ -66,26 +75,27 @@ function buildEditorialInfographicPrompt(
 CRITICAL TYPOGRAPHY & TEXT COMPLETENESS RULES:
 - Distill each fact below into a SHORT, GRAMMATICALLY COMPLETE Italian caption (3 to 8 words per caption under each illustration).
 - NEVER write long paragraphs or multi-line walls of text under small icons.
-- NEVER cut off, clip, or truncate any sentence mid-phrase — NEVER end a caption on a dangling preposition or article (like "di", "del", "dello", "priva di", "per", "con", "a", "da", "in"). Every single caption MUST be a complete, natural Italian thought, spelled accurately, large enough to read effortlessly, and surrounded by clean breathing space.
-- Prefer visual storytelling (illustrations, labeled diagrams, pie/bar charts, big bold numbers) over dense text.
+- NEVER cut off, clip, or truncate any sentence mid-phrase and NEVER end a caption on a dangling preposition or article (like "di", "del", "dello", "priva di", "per", "con", "a", "da", "in"). Every single caption MUST be a complete, natural Italian thought, spelled accurately, large enough to read effortlessly, and surrounded by clean breathing space.
+- Prefer visual storytelling (clean symbolic classroom illustrations, labeled diagrams, maps, pie/bar charts, big bold numbers) over dense text.
+- Keep all illustrations 100% classroom-safe, symbolic, and non-violent (use peaceful civic, architectural, map, or textbook icons; never depict violence or weapons).
 
 VISUAL STYLE & COMPOSITION:
 - Warm off-white / cream editorial paper background (#F5F1E3) with crisp dark charcoal typography (#18181B) and a harmonious flat-vector color palette (mustard gold #EAB308, cobalt blue #0284C7, emerald #059669, terracotta #DC2626, indigo #4338CA).
 - Top centerpiece: a bold decorative ribbon/banner header containing the main Italian title in large condensed uppercase lettering: "${data.title.toUpperCase()}"${subjectLabel ? ` with a small "${subjectLabel.toUpperCase()}" badge` : ''}${data.pagesCovered ? ` and a small green pill "${data.pagesCovered}"` : ''}.
 - Divide the poster into clean editorial visual zones separated by subtle dotted divider lines.
 - Use RICH CUSTOM FLAT-VECTOR ILLUSTRATIONS, schematic diagrams, icons, proportional visual comparisons, and big bold typographic callout numbers.
-- Include a clean horizontal timeline bar at the bottom with short 3–5 word complete captions.
+- Include a clean horizontal timeline bar at the bottom with short 3 to 5 word complete captions.
 - Crisp vector edges, generous whitespace, zero clutter, zero cut-off text, zero watermarks.
 
 CONTENT TO VISUALIZE (in concise, complete Italian):
 Subject: ${subjectLabel || 'Studio Scolastico'}
-Target School Level: ${schoolContext?.schoolLevel === 'superiore' ? `Italian High School (${schoolContext.gradeLabel}, ages 14-19 — mature, rigorous academic visual style)` : `Italian Middle School (${schoolContext?.gradeLabel || 'Scuola Media'}, ages 11-14 — clear, friendly educational visual style)`}
+Target School Level: ${schoolContext?.schoolLevel === 'superiore' ? `Italian High School (${schoolContext.gradeLabel}, ages 14-19, mature rigorous academic visual style)` : `Italian Middle School (${schoolContext?.gradeLabel || 'Scuola Media'}, ages 11-14, clear friendly educational visual style)`}
 Main Title: ${data.title}
 
 Key Visual Callout Numbers / Facts:
 ${highlightsText || '- Concetti principali illustrati visivamente'}
 
-Visual Modules / Illustrated Sections to depict (turn each into clear illustrations + short 2–5 word complete Italian labels):
+Visual Modules / Illustrated Sections to depict (turn each into clear illustrations + short 2 to 5 word complete Italian labels):
 ${sectionsText}
 ${timelineText ? `\nBottom Visual Timeline (short complete labels only):\n${timelineText}` : ''}`;
 }
@@ -131,28 +141,34 @@ export async function POST(req: Request) {
     const ai = new GoogleGenAI({ apiKey });
     const prompt = buildEditorialInfographicPrompt(body.data, body.subjectLabel, liveSchool);
 
-    // Prova prima Gemini 3 Pro Image (massima qualità per testi italiani e infografiche),
-    // con fallback automatico su Gemini 2.5 Flash Image
+    // Prova prima Nano Banana 2.1 (rapido ~15s e ottima ortografia italiana),
+    // con fallback su Gemini 3 Pro Image e Gemini 2.5 Flash Image (~7s) con timeout per modello
     const candidateModels = [
-      process.env.GEMINI_IMAGE_MODEL || 'gemini-3-pro-image-preview',
-      'gemini-2.5-flash-image',
+      { id: process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-2.1', timeoutMs: 25000 },
+      { id: 'gemini-3-pro-image', timeoutMs: 22000 },
+      { id: 'gemini-2.5-flash-image', timeoutMs: 18000 },
     ];
 
     let imageDataUrl: string | null = null;
     let lastError = '';
 
-    for (const modelId of candidateModels) {
+    for (const candidate of candidateModels) {
       try {
-        const response = await ai.models.generateContent({
-          model: modelId,
-          contents: [{ text: prompt }],
-          config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-            imageConfig: {
-              aspectRatio: '16:9',
+        const response = await Promise.race([
+          ai.models.generateContent({
+            model: candidate.id,
+            contents: [{ text: prompt }],
+            config: {
+              responseModalities: ['TEXT', 'IMAGE'],
+              imageConfig: {
+                aspectRatio: '16:9',
+              },
             },
-          },
-        });
+          }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error(`Timeout after ${candidate.timeoutMs}ms`)), candidate.timeoutMs)
+          ),
+        ]);
 
         const parts = response.candidates?.[0]?.content?.parts || [];
         for (const part of parts) {
@@ -167,7 +183,7 @@ export async function POST(req: Request) {
         }
       } catch (modelErr: unknown) {
         lastError = modelErr instanceof Error ? modelErr.message : String(modelErr);
-        console.warn(`Infographic image generation failed on ${modelId}:`, lastError);
+        console.warn(`Infographic image generation failed on ${candidate.id}:`, lastError);
       }
     }
 

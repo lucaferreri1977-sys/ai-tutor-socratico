@@ -3,10 +3,11 @@
  * 1. Contare automaticamente le pagine di un PDF caricato (senza librerie pesanti).
  * 2. Generare e scaricare direttamente file .pdf ad alto contrasto su carta bianca
  *    (100% immuni dalla Dark Mode e senza aprire la finestra di stampa del browser):
- *    - Riassunto Completo e Verifica Scritta stampabile (A4 verticale multi-pagina, formule KaTeX nitide)
+ *    - Riassunto Completo e Verifica Scritta stampabile (A4 verticale multi-pagina,
+ *      impaginazione a contenitori separati: zero righe/formule tagliate a metà)
  *    - Mappa Mentale a raggiera vettoriale SVG (A4 orizzontale)
  *    - Infografica Illustrata poster 16:9 (A4 orizzontale)
- *    - Infografica Strutturata multi-colonna di fallback (A4 verticale)
+ *    - Infografica Strutturata multi-colonna di fallback (A4 verticale a pagine pulite)
  */
 
 import type { MindMapData } from '@/components/MindMapRenderer';
@@ -171,7 +172,6 @@ async function rasterizeSvgToPng(
       return null;
     }
 
-    // Inserisce width/height numerici espliciti per compatibilità Safari e Firefox
     const sizedSvg = svgMarkup.replace(
       /<svg\b([^>]*)>/,
       (_m, attrs: string) => {
@@ -237,7 +237,6 @@ async function mountOffscreenIframe(
   doc.write(htmlDoc);
   doc.close();
 
-  // Attende font (inclusi KaTeX) e immagini
   const fontsReady =
     doc.fonts && typeof doc.fonts.ready?.then === 'function'
       ? doc.fonts.ready
@@ -256,7 +255,7 @@ async function mountOffscreenIframe(
   );
 
   await Promise.race([
-    Promise.all([fontsReady, imagesReady]).then(() => new Promise((r) => setTimeout(r, 140))),
+    Promise.all([fontsReady, imagesReady]).then(() => new Promise((r) => setTimeout(r, 150))),
     new Promise((r) => setTimeout(r, 2000)),
   ]);
 
@@ -264,193 +263,191 @@ async function mountOffscreenIframe(
   return { iframe, doc, root };
 }
 
-function getRelativeRect(el: HTMLElement, root: HTMLElement): { top: number; bottom: number; height: number } {
-  const rootTop = root.getBoundingClientRect().top;
-  const r = el.getBoundingClientRect();
-  return {
-    top: r.top - rootTop,
-    bottom: r.bottom - rootTop,
-    height: r.height,
-  };
-}
-
-function pushElementToY(el: HTMLElement, targetY: number, currentTop: number): void {
-  const delta = Math.ceil(targetY - currentTop);
-  if (delta <= 0) return;
-  const win = el.ownerDocument.defaultView;
-  const existingMargin = win ? parseFloat(win.getComputedStyle(el).marginTop) || 0 : 0;
-  el.style.marginTop = `${existingMargin + delta}px`;
+function isHeadingEl(el: HTMLElement): boolean {
+  if (/^H[1-4]$/.test(el.tagName)) return true;
+  if (el.dataset.pdfKeepWithNext === 'true') return true;
+  return false;
 }
 
 /**
- * Impaginazione DOM intelligente: sposta gli elementi che attraverserebbero il confine
- * di pagina alla pagina successiva così nessuna riga di testo, formula KaTeX, voce elenco
- * o riquadro viene mai tagliato a metà. Evita anche i titoli orfani a fondo pagina.
+ * Scompone una lista UL/OL in singole unità atomiche così elenchi lunghi o elenchi
+ * annidati (es. voce principale + 5 sotto-punti) non vengono MAI tagliati a metà tra due pagine.
  */
-function paginateBlocksInRoot(root: HTMLElement, pageHeightPx: number, mode: 'summary' | 'infographic'): void {
-  const SAFE_BOTTOM = 8;
+function decomposeListIntoUnits(doc: Document, listEl: HTMLElement): HTMLElement[] {
+  const isOrdered = listEl.tagName === 'OL';
+  const startBase = isOrdered ? parseInt(listEl.getAttribute('start') || '1', 10) || 1 : 1;
+  const items = Array.from(listEl.children).filter((c): c is HTMLElement => c.tagName === 'LI');
+  const units: HTMLElement[] = [];
 
-  // Raccoglie i blocchi atomici in ordine di flusso
-  const collectBlocks = (): HTMLElement[] => {
-    const blocks: HTMLElement[] = [];
+  items.forEach((li, idx) => {
+    const nestedLists = Array.from(li.children).filter(
+      (c): c is HTMLElement => c.tagName === 'UL' || c.tagName === 'OL'
+    );
 
-    if (mode === 'infographic') {
-      for (const child of Array.from(root.children)) {
-        if (child instanceof HTMLElement) {
-          blocks.push(child);
-        }
-      }
-      return blocks;
+    if (nestedLists.length === 0) {
+      const wrap = doc.createElement(isOrdered ? 'ol' : 'ul');
+      wrap.className = 'pdf-list-unit';
+      if (isOrdered) wrap.setAttribute('start', String(startBase + idx));
+      wrap.appendChild(li.cloneNode(true));
+      units.push(wrap);
+      return;
     }
 
-    // Modalità summary / worksheet: intestazione + contenuti interni di .summary-body
-    for (const child of Array.from(root.children)) {
-      if (!(child instanceof HTMLElement)) continue;
-      if (!child.classList.contains('summary-body')) {
-        blocks.push(child);
-        continue;
-      }
-
-      // Espande eventuali wrapper esterni generati da ReactMarkdown (div.prose)
-      const contentChildren: HTMLElement[] = [];
-      const flatten = (container: HTMLElement) => {
-        for (const node of Array.from(container.children)) {
-          if (!(node instanceof HTMLElement)) continue;
-          const tag = node.tagName;
-          if (tag === 'DIV' && !node.querySelector('table') && !node.classList.contains('katex-display')) {
-            flatten(node);
-          } else {
-            contentChildren.push(node);
-          }
-        }
-      };
-      flatten(child);
-
-      for (const el of contentChildren) {
-        const tag = el.tagName;
-        if (tag === 'UL' || tag === 'OL') {
-          const items = Array.from(el.children).filter((c): c is HTMLElement => c instanceof HTMLElement);
-          if (items.length > 0) {
-            blocks.push(...items);
-          } else {
-            blocks.push(el);
-          }
-        } else {
-          blocks.push(el);
-        }
-      }
+    // Voce principale con sotto-elenco: tiene insieme intestazione + 1° sotto-punto,
+    // poi spezza pulitamente ogni sotto-punto successivo se necessario.
+    const liClone = li.cloneNode(true) as HTMLElement;
+    const clonedNested = Array.from(liClone.children).filter(
+      (c): c is HTMLElement => c.tagName === 'UL' || c.tagName === 'OL'
+    );
+    const subEntries: Array<{ isSubOrdered: boolean; subIdx: number; subLi: HTMLElement }> = [];
+    for (const nl of clonedNested) {
+      const isSubOrdered = nl.tagName === 'OL';
+      const subItems = Array.from(nl.children).filter((c): c is HTMLElement => c.tagName === 'LI');
+      subItems.forEach((subLi, sIdx) => {
+        subEntries.push({ isSubOrdered, subIdx: sIdx + 1, subLi: subLi.cloneNode(true) as HTMLElement });
+      });
+      nl.remove();
     }
 
-    return blocks;
-  };
-
-  // Gestisce eventuali tabelle più alte di una singola pagina spezzandole pulitamente tra le righe
-  const splitOversizedTableIfNeeded = (el: HTMLElement): boolean => {
-    const table = el.tagName === 'TABLE' ? (el as HTMLTableElement) : el.querySelector('table');
-    if (!table) return false;
-    const rect = getRelativeRect(el, root);
-    const startPage = Math.floor(Math.max(0, rect.top) / pageHeightPx);
-    const pageBottom = (startPage + 1) * pageHeightPx;
-    if (rect.bottom <= pageBottom - SAFE_BOTTOM) return false;
-
-    // Se l'intera tabella entra in una pagina, basta spostarla tutta alla pagina successiva
-    if (rect.height <= pageHeightPx - 20) {
-      pushElementToY(el, pageBottom, rect.top);
-      return true;
+    // Prima unità: voce principale + primo sotto-punto (evita titoli elenco orfani)
+    const firstWrap = doc.createElement(isOrdered ? 'ol' : 'ul');
+    firstWrap.className = 'pdf-list-unit';
+    if (isOrdered) firstWrap.setAttribute('start', String(startBase + idx));
+    if (subEntries.length > 0) {
+      const firstSub = subEntries[0];
+      const subList = doc.createElement(firstSub.isSubOrdered ? 'ol' : 'ul');
+      subList.className = 'pdf-sublist';
+      if (firstSub.isSubOrdered) subList.setAttribute('start', '1');
+      subList.appendChild(firstSub.subLi);
+      liClone.appendChild(subList);
     }
+    firstWrap.appendChild(liClone);
+    units.push(firstWrap);
 
-    // Altrimenti spezza il tbody prima della prima riga che sfora
-    const tbody = table.tBodies[0];
-    if (!tbody || tbody.rows.length <= 1) return false;
-    const rows = Array.from(tbody.rows);
-    let splitIdx = -1;
-    for (let i = 0; i < rows.length; i++) {
-      const rr = getRelativeRect(rows[i], root);
-      if (rr.bottom > pageBottom - SAFE_BOTTOM) {
-        splitIdx = i;
-        break;
-      }
+    // Sotto-punti rimanenti: ciascuno come unità atomica indentata
+    for (let s = 1; s < subEntries.length; s++) {
+      const entry = subEntries[s];
+      const subWrap = doc.createElement(entry.isSubOrdered ? 'ol' : 'ul');
+      subWrap.className = 'pdf-sublist-unit';
+      if (entry.isSubOrdered) subWrap.setAttribute('start', String(entry.subIdx));
+      subWrap.appendChild(entry.subLi);
+      units.push(subWrap);
     }
-    if (splitIdx <= 0) {
-      // Anche la prima riga sfora: sposta l'intera tabella alla pagina successiva
-      pushElementToY(el, pageBottom, rect.top);
-      return true;
-    }
+  });
 
-    const doc = root.ownerDocument;
-    const newTable = doc.createElement('table');
-    newTable.className = table.className;
-    if (table.tHead) {
-      newTable.appendChild(table.tHead.cloneNode(true));
-    }
-    const newTbody = doc.createElement('tbody');
-    for (let i = splitIdx; i < rows.length; i++) {
-      newTbody.appendChild(rows[i]);
-    }
-    newTable.appendChild(newTbody);
-
-    const wrapper = el.tagName === 'TABLE' ? newTable : doc.createElement('div');
-    if (wrapper !== newTable) {
-      wrapper.className = el.className;
-      wrapper.appendChild(newTable);
-    }
-    el.parentNode?.insertBefore(wrapper, el.nextSibling);
-    const newRect = getRelativeRect(wrapper, root);
-    pushElementToY(wrapper, pageBottom, newRect.top);
-    return true;
-  };
-
-  // Esegue fino a 2 passate se vengono spezzate tabelle multi-pagina
-  for (let pass = 0; pass < 3; pass++) {
-    let tableWasSplit = false;
-    const blocks = collectBlocks();
-
-    for (let i = 0; i < blocks.length; i++) {
-      const el = blocks[i];
-      if (!el.isConnected) continue;
-
-      if (el.tagName === 'TABLE' || (el.tagName === 'DIV' && el.querySelector('table'))) {
-        const beforeCount = root.querySelectorAll('table').length;
-        splitOversizedTableIfNeeded(el);
-        if (root.querySelectorAll('table').length > beforeCount) {
-          tableWasSplit = true;
-          break;
-        }
-        continue;
-      }
-
-      const rect = getRelativeRect(el, root);
-      if (rect.height <= 0) continue;
-
-      const startPage = Math.floor(Math.max(0, rect.top) / pageHeightPx);
-      const pageBottom = (startPage + 1) * pageHeightPx;
-
-      // 1. Se il blocco attraversa il bordo di pagina e ci sta in una pagina, spostalo giù
-      if (rect.bottom > pageBottom - SAFE_BOTTOM && rect.height <= pageHeightPx - 16) {
-        pushElementToY(el, pageBottom, rect.top);
-        continue;
-      }
-
-      // 2. Evita titoli orfani (break-after: avoid): se il blocco successivo sfora, sposta anche il titolo
-      if (/^H[1-4]$/.test(el.tagName) && i + 1 < blocks.length) {
-        const nextEl = blocks[i + 1];
-        if (nextEl && nextEl.isConnected) {
-          const nextRect = getRelativeRect(nextEl, root);
-          const combinedH = nextRect.bottom - rect.top;
-          if (
-            nextRect.bottom > pageBottom - SAFE_BOTTOM &&
-            combinedH <= pageHeightPx - 16
-          ) {
-            pushElementToY(el, pageBottom, rect.top);
-          }
-        }
-      }
-    }
-
-    if (!tableWasSplit) break;
-  }
+  return units;
 }
 
+/**
+ * Estrae unità atomiche non divisibili per costruire pagine DOM fisicamente separate.
+ */
+function extractAtomicUnits(
+  doc: Document,
+  root: HTMLElement,
+  mode: 'summary' | 'infographic'
+): HTMLElement[] {
+  const units: HTMLElement[] = [];
+
+  if (mode === 'infographic') {
+    for (const child of Array.from(root.children)) {
+      if (child instanceof HTMLElement) {
+        units.push(child.cloneNode(true) as HTMLElement);
+      }
+    }
+    return units;
+  }
+
+  for (const child of Array.from(root.children)) {
+    if (!(child instanceof HTMLElement)) continue;
+    if (!child.classList.contains('summary-body')) {
+      units.push(child.cloneNode(true) as HTMLElement);
+      continue;
+    }
+
+    const collectFromContainer = (container: HTMLElement) => {
+      for (const node of Array.from(container.children)) {
+        if (!(node instanceof HTMLElement)) continue;
+        const tag = node.tagName;
+        if (tag === 'DIV' && !node.querySelector('table') && !node.classList.contains('katex-display')) {
+          collectFromContainer(node);
+        } else if (tag === 'UL' || tag === 'OL') {
+          units.push(...decomposeListIntoUnits(doc, node));
+        } else {
+          units.push(node.cloneNode(true) as HTMLElement);
+        }
+      }
+    };
+    collectFromContainer(child);
+  }
+
+  return units;
+}
+
+/**
+ * Spezza una tabella molto alta in più tabelle con <thead> ripetuto se supera l'altezza pagina.
+ */
+function splitTableUnitIfOversized(
+  doc: Document,
+  unit: HTMLElement,
+  measureHost: HTMLElement,
+  maxH: number
+): HTMLElement[] {
+  const table = unit.tagName === 'TABLE' ? (unit as HTMLTableElement) : unit.querySelector('table');
+  if (!table || !table.tBodies[0] || table.tBodies[0].rows.length <= 1) {
+    return [unit];
+  }
+
+  measureHost.innerHTML = '';
+  measureHost.appendChild(unit);
+  if (measureHost.getBoundingClientRect().height <= maxH) {
+    measureHost.innerHTML = '';
+    return [unit];
+  }
+  measureHost.innerHTML = '';
+
+  const rows = Array.from(table.tBodies[0].rows);
+  const headHtml = table.tHead ? table.tHead.outerHTML : '';
+  const tableClass = table.className;
+  const result: HTMLElement[] = [];
+
+  let chunkRows: HTMLTableRowElement[] = [];
+  const makeChunkEl = (rList: HTMLTableRowElement[]) => {
+    const t = doc.createElement('table');
+    t.className = tableClass;
+    if (headHtml) t.insertAdjacentHTML('beforeend', headHtml);
+    const tb = doc.createElement('tbody');
+    rList.forEach((r) => tb.appendChild(r.cloneNode(true)));
+    t.appendChild(tb);
+    return t;
+  };
+
+  for (const row of rows) {
+    const trial = makeChunkEl([...chunkRows, row]);
+    measureHost.innerHTML = '';
+    measureHost.appendChild(trial);
+    const h = measureHost.getBoundingClientRect().height;
+    measureHost.innerHTML = '';
+
+    if (chunkRows.length > 0 && h > maxH) {
+      result.push(makeChunkEl(chunkRows));
+      chunkRows = [row];
+    } else {
+      chunkRows.push(row);
+    }
+  }
+  if (chunkRows.length > 0) {
+    result.push(makeChunkEl(chunkRows));
+  }
+
+  return result;
+}
+
+/**
+ * Impaginazione a PAGINE FISICHE SEPARATE (<div class="pdf-page">):
+ * ogni pagina viene assemblata con margine di sicurezza (~9% di margine per differenze di
+ * wrapping tra DOM e Canvas) e renderizzata separatamente, rendendo MATEMATICAMENTE IMPOSSIBILE
+ * qualsiasi riga, box, elenco o formula tagliata a metà tra due pagine.
+ */
 async function renderMultiPageHtmlToPdf(params: {
   htmlDoc: string;
   filename: string;
@@ -479,6 +476,8 @@ async function renderMultiPageHtmlToPdf(params: {
   const contentWidthMm = pageWidthMm - marginXMm * 2;
   const contentHeightMm = pageHeightMm - marginTopMm - marginBottomMm;
   const pageHeightPx = Math.floor(viewportWidthPx * (contentHeightMm / contentWidthMm));
+  // 9% di margine di sicurezza per eventuali differenze di wrapping del motore Canvas
+  const safePageHeightPx = Math.floor(pageHeightPx * 0.91);
 
   const [{ jsPDF }, html2canvasModule] = await Promise.all([
     import('jspdf'),
@@ -486,18 +485,76 @@ async function renderMultiPageHtmlToPdf(params: {
   ]);
   const html2canvas = html2canvasModule.default;
 
-  const { iframe, root } = await mountOffscreenIframe(htmlDoc, viewportWidthPx, pageHeightPx + 200);
+  const { iframe, doc, root } = await mountOffscreenIframe(htmlDoc, viewportWidthPx, pageHeightPx * 2);
 
   try {
-    paginateBlocksInRoot(root, pageHeightPx, paginationMode);
+    const rawUnits = extractAtomicUnits(doc, root, paginationMode);
 
-    const totalHeightPx = Math.max(1, Math.ceil(root.scrollHeight));
-    iframe.style.height = `${totalHeightPx + 120}px`;
+    // Prepara un host di misura esatto (stessa classe di stile del contenuto, zero scrollbar)
+    const measureHost = doc.createElement('div');
+    measureHost.className = paginationMode === 'summary' ? 'pdf-page summary-body' : 'pdf-page';
+    measureHost.style.width = `${viewportWidthPx}px`;
+    measureHost.style.overflow = 'hidden';
 
-    let totalPages = Math.max(1, Math.ceil(totalHeightPx / pageHeightPx));
-    if (totalPages > 1 && totalHeightPx - (totalPages - 1) * pageHeightPx < 16) {
-      totalPages -= 1;
+    // Sostituisce #pdf-root con le pagine fisiche separate
+    root.innerHTML = '';
+    root.appendChild(measureHost);
+
+    // Eventuale split di tabelle più alte di una singola pagina
+    const atomicUnits: HTMLElement[] = [];
+    for (const u of rawUnits) {
+      if (u.tagName === 'TABLE' || (u.tagName === 'DIV' && u.querySelector('table'))) {
+        atomicUnits.push(...splitTableUnitIfOversized(doc, u, measureHost, safePageHeightPx));
+      } else {
+        atomicUnits.push(u);
+      }
     }
+    measureHost.remove();
+
+    // Costruisce i contenitori .pdf-page uno alla volta misurando l'altezza reale cumulativa
+    const pages: HTMLElement[] = [];
+    const createPageEl = () => {
+      const p = doc.createElement('div');
+      p.className = paginationMode === 'summary' ? 'pdf-page summary-body' : 'pdf-page';
+      p.style.width = `${viewportWidthPx}px`;
+      p.style.background = '#ffffff';
+      p.style.overflow = 'hidden';
+      p.style.paddingBottom = '4px';
+      root.appendChild(p);
+      pages.push(p);
+      return p;
+    };
+
+    let currentPage = createPageEl();
+
+    for (const unit of atomicUnits) {
+      currentPage.appendChild(unit);
+      const h = currentPage.getBoundingClientRect().height;
+
+      if (currentPage.children.length > 1 && h > safePageHeightPx) {
+        currentPage.removeChild(unit);
+
+        // Evita titoli orfani in fondo alla pagina: porta il titolo nella pagina nuova con il suo contenuto
+        const carryOver: HTMLElement[] = [];
+        while (
+          currentPage.children.length > 1 &&
+          currentPage.lastElementChild instanceof HTMLElement &&
+          isHeadingEl(currentPage.lastElementChild)
+        ) {
+          const hEl = currentPage.lastElementChild;
+          currentPage.removeChild(hEl);
+          carryOver.unshift(hEl);
+        }
+
+        currentPage = createPageEl();
+        for (const c of carryOver) currentPage.appendChild(c);
+        currentPage.appendChild(unit);
+      }
+    }
+
+    // Rimuove eventuali pagine vuote residue
+    const nonEmptyPages = pages.filter((p) => p.children.length > 0);
+    const totalPages = nonEmptyPages.length || 1;
 
     const pdf = new jsPDF({
       orientation: 'portrait',
@@ -509,32 +566,47 @@ async function renderMultiPageHtmlToPdf(params: {
     const cleanFooterLeft = sanitizePdfFooterText(footerLeft);
     const cleanDate = sanitizePdfFooterText(dateStr);
 
-    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+    // Nasconde tutte le pagine e le renderizza una alla volta così l'iframe ha sempre altezza esatta
+    nonEmptyPages.forEach((p) => {
+      p.style.display = 'none';
+    });
+
+    for (let pageIdx = 0; pageIdx < nonEmptyPages.length; pageIdx++) {
       if (pageIdx > 0) pdf.addPage();
+      const pageEl = nonEmptyPages[pageIdx];
+      pageEl.style.display = 'block';
 
-      const sliceY = pageIdx * pageHeightPx;
-      const sliceH = Math.min(pageHeightPx, totalHeightPx - sliceY);
-      if (sliceH <= 0) continue;
+      const actualH = Math.max(20, Math.ceil(pageEl.scrollHeight));
+      iframe.style.height = `${actualH + 80}px`;
 
-      const canvas = await html2canvas(root, {
+      const canvas = await html2canvas(pageEl, {
         scale: 2,
         useCORS: true,
         allowTaint: false,
         backgroundColor: '#ffffff',
         width: viewportWidthPx,
-        height: sliceH,
+        height: actualH,
         windowWidth: viewportWidthPx,
-        windowHeight: totalHeightPx + 120,
-        x: 0,
-        y: sliceY,
+        windowHeight: actualH + 80,
         scrollX: 0,
         scrollY: 0,
         logging: false,
       });
 
+      pageEl.style.display = 'none';
+
       const imgData = canvas.toDataURL('image/png');
-      const imgHeightMm = (sliceH / viewportWidthPx) * contentWidthMm;
-      pdf.addImage(imgData, 'PNG', marginXMm, marginTopMm, contentWidthMm, imgHeightMm, undefined, 'FAST');
+      let drawW = contentWidthMm;
+      let drawH = (canvas.height / canvas.width) * contentWidthMm;
+
+      // Rete di sicurezza: se il canvas sfora leggermente, scala in proporzione senza MAI tagliare nulla
+      if (drawH > contentHeightMm) {
+        const ratio = contentHeightMm / drawH;
+        drawH = contentHeightMm;
+        drawW = contentWidthMm * ratio;
+      }
+      const offsetX = marginXMm + (contentWidthMm - drawW) / 2;
+      pdf.addImage(imgData, 'PNG', offsetX, marginTopMm, drawW, drawH, undefined, 'FAST');
 
       // Footer vettoriale pulito su ogni pagina
       const footerLineY = pageHeightMm - 11;
@@ -579,6 +651,21 @@ export async function exportSummaryElementToPdf(
 
   const cleanTitle = title.trim() || 'Riassunto di Studio';
   const safeTitle = escapeHtml(cleanTitle);
+
+  // Evita la duplicazione del titolo principale (già mostrato in .doc-header)
+  const firstHeading = cloned.querySelector('h1, h2');
+  if (firstHeading) {
+    const normHeading = (firstHeading.textContent || '')
+      .replace(/[*_`🌌📚🎯✅]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+    const normTitle = cleanTitle.replace(/\s+/g, ' ').trim().toLowerCase();
+    if (normHeading === normTitle) {
+      firstHeading.remove();
+    }
+  }
+
   const dateStr = new Date().toLocaleDateString('it-IT', {
     day: '2-digit',
     month: 'long',
@@ -606,6 +693,7 @@ export async function exportSummaryElementToPdf(
       margin: 0;
       padding: 0;
       width: 680px;
+      overflow: hidden;
     }
     #pdf-root {
       width: 680px;
@@ -619,7 +707,7 @@ export async function exportSummaryElementToPdf(
       justify-content: space-between;
       border-bottom: 2.5px solid #0284c7;
       padding-bottom: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .doc-brand { display: flex; align-items: center; gap: 10px; }
     .doc-logo {
@@ -636,7 +724,7 @@ export async function exportSummaryElementToPdf(
     .summary-body { font-size: 12.5px; line-height: 1.72; color: #1e293b; }
     .summary-body h1, .summary-body h2 {
       font-size: 15px; font-weight: 800; color: #0c4a6e;
-      margin: 18px 0 8px 0; padding-bottom: 4px;
+      margin: 16px 0 8px 0; padding-bottom: 4px;
       border-bottom: 1.5px solid #bae6fd;
     }
     .summary-body h3, .summary-body h4 {
@@ -644,13 +732,17 @@ export async function exportSummaryElementToPdf(
       margin: 14px 0 6px 0;
     }
     .summary-body p { margin: 0 0 9px 0; color: #1e293b; }
-    .summary-body ul, .summary-body ol { margin: 4px 0 10px 0; padding-left: 20px; }
-    .summary-body li { margin-bottom: 5px; color: #1e293b; }
+    .summary-body ul, .summary-body ol { margin: 3px 0 8px 0; padding-left: 20px; }
+    .summary-body .pdf-list-unit { margin: 0 0 6px 0; padding-left: 20px; }
+    .summary-body .pdf-sublist { margin: 4px 0 2px 0; padding-left: 18px; list-style-type: circle; }
+    .summary-body .pdf-sublist-unit { margin: 0 0 5px 0; padding-left: 38px; list-style-type: circle; }
+    .summary-body li { margin-bottom: 4px; color: #1e293b; }
+    .summary-body li:last-child { margin-bottom: 0; }
     .summary-body strong { font-weight: 700; color: #0369a1; }
     .summary-body em { font-style: italic; color: #334155; }
     .summary-body hr { border: 0; border-top: 1px solid #cbd5e1; margin: 14px 0; }
     .summary-body blockquote {
-      margin: 12px 0 16px 0;
+      margin: 10px 0 14px 0;
       padding: 12px 14px;
       background: #ecfdf5 !important;
       border-left: 4px solid #10b981;
@@ -677,7 +769,7 @@ export async function exportSummaryElementToPdf(
     .summary-body table {
       width: 100%;
       border-collapse: collapse;
-      margin: 12px 0 16px 0;
+      margin: 10px 0 14px 0;
       font-size: 11.5px;
       line-height: 1.45;
       border: 1px solid #cbd5e1;
@@ -740,7 +832,7 @@ export async function exportSummaryElementToPdf(
 }
 
 /**
- * 2. PDF MAPPA MENTALE — Diagramma radiale vettoriale SVG in A4 Orizzontale (download diretto)
+ * 2. PDF MAPPA MENTALE: Diagramma radiale vettoriale SVG in A4 Orizzontale (download diretto)
  */
 export async function exportMindMapToPdf(
   data: MindMapData,
@@ -755,7 +847,6 @@ export async function exportMindMapToPdf(
   });
   const filename = buildPdfFilename('Mappa_Mentale', data.centralTopic);
 
-  // Rasterizza l'SVG tramite il motore nativo del browser per fedeltà 100% su gradienti e ombre
   const rasterized = await rasterizeSvgToPng(svgMarkup);
   const stageInner = rasterized
     ? `<img src="${rasterized.dataUrl}" alt="${safeTitle}" style="max-width:100%;max-height:645px;width:auto;height:auto;object-fit:contain;display:block;" />`
@@ -779,6 +870,7 @@ export async function exportMindMapToPdf(
       padding: 0;
       width: ${viewportW}px;
       height: ${viewportH}px;
+      overflow: hidden;
     }
     #pdf-root {
       display: flex;
@@ -905,7 +997,7 @@ export async function exportMindMapToPdf(
 }
 
 /**
- * 3. PDF INFOGRAFICA STRUTTURATA — Scheda editoriale multi-colonna (A4 verticale, download diretto)
+ * 3. PDF INFOGRAFICA STRUTTURATA: Scheda editoriale multi-colonna (A4 verticale, download diretto)
  */
 const INFO_PALETTES = [
   { bg: '#f0f9ff', border: '#7dd3fc', head: '#0369a1', badge: '#0284c7' },
@@ -942,7 +1034,6 @@ export async function exportInfographicToPdf(
           .join('')}</div>`
       : '';
 
-  // Raggruppa le card a coppie (.sec-row) così l'impaginazione non taglia mai una card tra due pagine
   const allSections = data.sections || [];
   const sectionRowsHtml: string[] = [];
   for (let i = 0; i < allSections.length; i += 2) {
@@ -1039,6 +1130,7 @@ export async function exportInfographicToPdf(
       margin: 0;
       padding: 0;
       width: 704px;
+      overflow: hidden;
     }
     #pdf-root {
       width: 704px;
@@ -1222,7 +1314,6 @@ export async function exportPosterImageToPdf(
   } else if (/^data:image\/png/i.test(imageDataUrl)) {
     format = 'PNG';
   } else {
-    // Converte WebP o altri formati in JPEG ad alta qualità per massima compatibilità PDF
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth || 1920;
     canvas.height = img.naturalHeight || 1080;
@@ -1260,7 +1351,6 @@ export async function exportPosterImageToPdf(
 
   pdf.addImage(finalDataUrl, format, offsetX, offsetY, drawW, drawH, undefined, 'FAST');
 
-  // Footer pulito
   const lineY = pageH - 11;
   const textY = pageH - 6.5;
   pdf.setDrawColor(226, 232, 240);
