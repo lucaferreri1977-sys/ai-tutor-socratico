@@ -349,6 +349,14 @@ async function mountOffscreenIframe(
   return { iframe, doc, root };
 }
 
+/**
+ * Controllo cross-realm sicuro (funziona anche sui nodi dentro un <iframe>,
+ * dove `node instanceof HTMLElement` del window principale restituisce false).
+ */
+function isElementNode(node: Node | null | undefined): node is HTMLElement {
+  return !!node && node.nodeType === 1;
+}
+
 function isHeadingEl(el: HTMLElement): boolean {
   if (/^H[1-4]$/.test(el.tagName)) return true;
   if (el.dataset.pdfKeepWithNext === 'true') return true;
@@ -436,7 +444,7 @@ function extractAtomicUnits(
 
   if (mode === 'infographic') {
     for (const child of Array.from(root.children)) {
-      if (child instanceof HTMLElement) {
+      if (isElementNode(child)) {
         units.push(child.cloneNode(true) as HTMLElement);
       }
     }
@@ -444,7 +452,7 @@ function extractAtomicUnits(
   }
 
   for (const child of Array.from(root.children)) {
-    if (!(child instanceof HTMLElement)) continue;
+    if (!isElementNode(child)) continue;
     if (!child.classList.contains('summary-body')) {
       units.push(child.cloneNode(true) as HTMLElement);
       continue;
@@ -452,7 +460,7 @@ function extractAtomicUnits(
 
     const collectFromContainer = (container: HTMLElement) => {
       for (const node of Array.from(container.children)) {
-        if (!(node instanceof HTMLElement)) continue;
+        if (!isElementNode(node)) continue;
         const tag = node.tagName;
         if (tag === 'DIV' && !node.querySelector('table') && !node.classList.contains('katex-display')) {
           collectFromContainer(node);
@@ -626,7 +634,7 @@ async function renderMultiPageHtmlToPdf(params: {
         const carryOver: HTMLElement[] = [];
         while (
           currentPage.children.length > 1 &&
-          currentPage.lastElementChild instanceof HTMLElement &&
+          isElementNode(currentPage.lastElementChild) &&
           isHeadingEl(currentPage.lastElementChild)
         ) {
           const hEl = currentPage.lastElementChild;
@@ -893,8 +901,8 @@ export async function exportSummaryElementToPdf(
       <div class="doc-brand">
         <div class="doc-logo">🦉</div>
         <div>
-          <h1 class="doc-title">${safeTitle}</h1>
-          <p class="doc-sub">${escapeHtml(subtitle || 'Riassunto di studio generato con Socrate')}</p>
+          <div class="doc-title">${safeTitle}</div>
+          <div class="doc-sub">${escapeHtml(subtitle || 'Riassunto di studio generato con Socrate')}</div>
         </div>
       </div>
       <div class="doc-meta">
