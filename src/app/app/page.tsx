@@ -386,6 +386,7 @@ export default function Home() {
       let accumulatedText = '';
       let isStreamComplete = false;
       let continuationCount = 0;
+      let emptyRetryDone = false;
 
       while (!isStreamComplete && continuationCount <= MAX_AUTO_CONTINUATIONS) {
         const requestMessages =
@@ -481,6 +482,14 @@ export default function Home() {
           )
         );
 
+        // Se il primo tentativo si è chiuso con 0 testo (es. interruzione di rete/timeout su PDF grande),
+        // ritenta automaticamente 1 volta prima di segnalare errore.
+        if (continuationCount === 0 && !cleanedSegment.trim() && !emptyRetryDone) {
+          emptyRetryDone = true;
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+
         // Concludi se il server ha confermato la fine, se c'è un avviso ⚠️ o se non è arrivato nuovo testo
         if (hasDoneMarker || cleanedSegment.includes('⚠️') || !cleanedSegment.trim()) {
           isStreamComplete = true;
@@ -492,7 +501,7 @@ export default function Home() {
       // Se lo stream si è chiuso senza generare alcun testo
       if (!accumulatedText.trim()) {
         throw new Error(
-          'Socrate non ha potuto generare la risposta: i crediti dell\'API Google Gemini potrebbero essere esauriti o la connessione è stata interrotta. Controlla il tuo account Google AI Studio.'
+          'La connessione si è interrotta prima di ricevere la risposta (può succedere con PDF molto pesanti). Riprova tra un attimo!'
         );
       }
 

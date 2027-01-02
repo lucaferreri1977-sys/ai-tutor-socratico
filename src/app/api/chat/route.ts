@@ -249,37 +249,13 @@ export async function POST(req: Request) {
       };
     });
 
-    let streamErrorMessage: string | null = null;
-    const result = streamText({
-      model: google(modelName),
-      system: systemPrompt,
-      messages: modelMessages,
-      temperature: 0.35, // disciplined pedagogical focus
-      maxOutputTokens: 65536, // Nessun limite restrittivo di output: ammette fino a 65.536 token per generare riassunti e schemi completi ed esaustivi di più pagine di libro senza mai troncare il testo
-      providerOptions: {
-        google: {
-          thinkingConfig: {
-            thinkingBudget: 0, // Avvio immediato dello streaming (<2s) evitando attese silenziose di 25-30s su PDF lunghi
-          },
-        },
-      },
-      onError({ error }: { error: any }) {
-        console.error('Gemini streamText error:', error);
-        const msg = error?.message || String(error);
-        if (msg.includes('prepayment credits') || msg.includes('depleted') || error?.statusCode === 402) {
-          streamErrorMessage = 'I crediti dell\'API Google Gemini sono esauriti. Ricarica il credito prepagato su Google AI Studio (ai.studio/projects) per riprendere lo studio con Socrate.';
-        } else if (msg.includes('RESOURCE_EXHAUSTED') || error?.statusCode === 429) {
-          streamErrorMessage = 'Limite di richieste temporaneamente superato per Google Gemini. Attendi un momento e riprova.';
-        } else {
-          streamErrorMessage = `Errore di connessione a Google Gemini: ${msg}`;
-        }
-      },
-    });
+    const fallbackModelName =
+      modelName === 'gemini-2.5-flash' ? 'gemini-flash-lite-latest' : 'gemini-2.5-flash';
+    const candidateModels = [
+      { id: modelName, firstTokenTimeoutMs: 22000 },
+      { id: fallbackModelName, firstTokenTimeoutMs: 20000 },
+    ];
 
-    // Avvolgiamo lo stream in modo che, se si verifica un errore durante lo streaming (es. 402 crediti esauriti, 429),
-    // il messaggio di errore venga trasmesso al client anziché chiudere lo stream in modo silente.
-    // Quando lo stream si conclude regolarmente, invia il marcatore invisibile <!--SOCRATE_DONE--> così
-    // il client può rilevare eventuali interruzioni di rete/timeout a 60s e continuare automaticamente.
     const customStream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
@@ -297,26 +273,110 @@ export async function POST(req: Request) {
           }
         }, 4000);
 
+        let lastErrorMessage: string | null = null;
+        let wroteAnyText = false;
+
         try {
-          for await (const chunk of result.textStream) {
-            if (!gotFirstChunk) {
-              gotFirstChunk = true;
-              clearInterval(keepAliveTimer);
+          for (const candidate of candidateModels) {
+            let candidateError: string | null = null;
+            let candidateProducedText = false;
+            const abortController = new AbortController();
+            const firstTokenTimer = setTimeout(() => {
+              if (!candidateProducedText) {
+                candidateError = `Risposta lenta dal modello ${candidate.id}, passaggio automatico al modello di riserva.`;
+                abortController.abort();
+              }
+            }, candidate.firstTokenTimeoutMs);
+
+            try {
+              const result = streamText({
+                model: google(candidate.id),
+                system: systemPrompt,
+                messages: modelMessages,
+                temperature: 0.35,
+                maxOutputTokens: 65536,
+                abortSignal: abortController.signal,
+                providerOptions: {
+                  google: {
+                    thinkingConfig: {
+                      thinkingBudget: 0,
+                    },
+                  },
+                },
+                onError({ error }: { error: any }) {
+                  console.error(`Gemini streamText error (${candidate.id}):`, error);
+                  const msg = error?.message || String(error);
+                  if (msg.includes('prepayment credits') || msg.includes('depleted') || error?.statusCode === 402) {
+                    candidateError =
+                      'I crediti dell\'API Google Gemini sono esauriti. Ricarica il credito prepagato su Google AI Studio (ai.studio/projects) per riprendere lo studio con Socrate.';
+                  } else if (msg.includes('RESOURCE_EXHAUSTED') || error?.statusCode === 429) {
+                    candidateError =
+                      'Limite di richieste temporaneamente superato per Google Gemini. Attendi un momento e riprova.';
+                  } else {
+                    candidateError = `Errore di connessione a Google Gemini: ${msg}`;
+                  }
+                },
+              });
+
+              for await (const chunk of result.textStream) {
+                if (!candidateProducedText) {
+                  candidateProducedText = true;
+                  clearTimeout(firstTokenTimer);
+                }
+                if (!gotFirstChunk) {
+                  gotFirstChunk = true;
+                  clearInterval(keepAliveTimer);
+                }
+                wroteAnyText = true;
+                controller.enqueue(encoder.encode(chunk));
+              }
+              clearTimeout(firstTokenTimer);
+            } catch (err: any) {
+              clearTimeout(firstTokenTimer);
+              if (!abortController.signal.aborted) {
+                console.error(`Error during textStream (${candidate.id}):`, err);
+                const rawMsg = err?.message || String(err);
+                if (!candidateError) {
+                  candidateError = `Errore durante la generazione della risposta (${rawMsg}).`;
+                }
+              }
             }
-            controller.enqueue(encoder.encode(chunk));
+
+            if (candidateProducedText) {
+              lastErrorMessage = candidateError;
+              break;
+            }
+
+            lastErrorMessage = candidateError || lastErrorMessage;
+            // Se i crediti sono esauriti (402), inutile provare il modello di riserva
+            if (lastErrorMessage && lastErrorMessage.includes('crediti')) {
+              break;
+            }
           }
+
           clearInterval(keepAliveTimer);
-          if (streamErrorMessage) {
-            controller.enqueue(encoder.encode(`\n\n⚠️ ${streamErrorMessage}`));
-          } else {
-            // Marcatore invisibile Unicode (3 caratteri U+2063): completamente invisibile anche su vecchie cache browser
+          if (!wroteAnyText && lastErrorMessage) {
+            controller.enqueue(encoder.encode(`\n\n⚠️ ${lastErrorMessage}`));
+          } else if (lastErrorMessage) {
+            controller.enqueue(encoder.encode(`\n\n⚠️ ${lastErrorMessage}`));
+          } else if (wroteAnyText) {
+            // Marcatore invisibile Unicode (3 caratteri U+2063)
             controller.enqueue(encoder.encode('\u2063\u2063\u2063'));
+          } else {
+            controller.enqueue(
+              encoder.encode(
+                '\n\n⚠️ Google Gemini ha impiegato troppo tempo ad analizzare questo allegato. Riprova tra qualche secondo oppure carica meno pagine alla volta.'
+              )
+            );
           }
           controller.close();
         } catch (err: any) {
           clearInterval(keepAliveTimer);
-          console.error('Error during textStream consumption:', err);
-          const errorMsg = streamErrorMessage || err?.message || 'Errore durante la generazione della risposta da parte di Socrate.';
+          console.error('Fatal customStream error:', err);
+          const errorMsg =
+            lastErrorMessage ||
+            err?.message ||
+            'Errore durante la generazione della risposta da parte di Socrate.';
           controller.enqueue(encoder.encode(`\n\n⚠️ ${errorMsg}`));
           controller.close();
         }
