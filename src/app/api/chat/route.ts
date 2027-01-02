@@ -249,11 +249,11 @@ export async function POST(req: Request) {
       };
     });
 
-    const fallbackModelName =
-      modelName === 'gemini-2.5-flash' ? 'gemini-flash-lite-latest' : 'gemini-2.5-flash';
+    // Usa sempre esclusivamente il modello configurato (default: gemini-flash-latest),
+    // ritentando una seconda volta sullo stesso modello se il primo tentativo si blocca prima del primo token.
     const candidateModels = [
-      { id: modelName, firstTokenTimeoutMs: 22000 },
-      { id: fallbackModelName, firstTokenTimeoutMs: 20000 },
+      { id: modelName, firstTokenTimeoutMs: 25000 },
+      { id: modelName, firstTokenTimeoutMs: 25000 },
     ];
 
     const customStream = new ReadableStream({
@@ -283,7 +283,7 @@ export async function POST(req: Request) {
             const abortController = new AbortController();
             const firstTokenTimer = setTimeout(() => {
               if (!candidateProducedText) {
-                candidateError = `Risposta lenta dal modello ${candidate.id}, passaggio automatico al modello di riserva.`;
+                candidateError = `Risposta lenta da ${candidate.id}, nuovo tentativo automatico in corso.`;
                 abortController.abort();
               }
             }, candidate.firstTokenTimeoutMs);
