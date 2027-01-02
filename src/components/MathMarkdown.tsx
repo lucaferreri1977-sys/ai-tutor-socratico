@@ -67,7 +67,7 @@ function splitVisualBlocks(content: string): Segment[] {
 
 export function MathMarkdown({ content, className = '', subjectLabel }: MathMarkdownProps) {
   const cleanContent = useMemo(
-    () => content.replace(/\u2063+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, ''),
+    () => content.replace(/[\u2060\u2063]+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, ''),
     [content]
   );
   const segments = useMemo(() => splitVisualBlocks(cleanContent), [cleanContent]);

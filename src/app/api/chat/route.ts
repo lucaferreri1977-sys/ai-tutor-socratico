@@ -283,10 +283,29 @@ export async function POST(req: Request) {
     const customStream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
+        // Invia subito un byte invisibile (Word Joiner U+2060) per aprire immediatamente lo stream HTTP 200
+        // ed evitare errori 504 Gateway Timeout su Vercel mentre Gemini elabora PDF o foto pesanti.
+        controller.enqueue(encoder.encode('\u2060'));
+        let gotFirstChunk = false;
+        const keepAliveTimer = setInterval(() => {
+          if (!gotFirstChunk) {
+            try {
+              controller.enqueue(encoder.encode('\u2060'));
+            } catch {
+              clearInterval(keepAliveTimer);
+            }
+          }
+        }, 4000);
+
         try {
           for await (const chunk of result.textStream) {
+            if (!gotFirstChunk) {
+              gotFirstChunk = true;
+              clearInterval(keepAliveTimer);
+            }
             controller.enqueue(encoder.encode(chunk));
           }
+          clearInterval(keepAliveTimer);
           if (streamErrorMessage) {
             controller.enqueue(encoder.encode(`\n\n⚠️ ${streamErrorMessage}`));
           } else {
@@ -295,6 +314,7 @@ export async function POST(req: Request) {
           }
           controller.close();
         } catch (err: any) {
+          clearInterval(keepAliveTimer);
           console.error('Error during textStream consumption:', err);
           const errorMsg = streamErrorMessage || err?.message || 'Errore durante la generazione della risposta da parte di Socrate.';
           controller.enqueue(encoder.encode(`\n\n⚠️ ${errorMsg}`));

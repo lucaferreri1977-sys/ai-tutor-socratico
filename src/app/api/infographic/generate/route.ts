@@ -141,12 +141,11 @@ export async function POST(req: Request) {
     const ai = new GoogleGenAI({ apiKey });
     const prompt = buildEditorialInfographicPrompt(body.data, body.subjectLabel, liveSchool);
 
-    // Prova prima Nano Banana 2.1 (rapido ~15s e ottima ortografia italiana),
-    // con fallback su Gemini 3 Pro Image e Gemini 2.5 Flash Image (~7s) con timeout per modello
+    // Budget totale massimo 38s (ben sotto il limite Vercel di 60s per evitare 504 Gateway Timeout):
+    // 1) Nano Banana 2.1 (~15-18s, testi italiani nitidi) -> 2) Gemini 2.5 Flash Image (~7-8s, rapidissimo)
     const candidateModels = [
-      { id: process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-2.1', timeoutMs: 25000 },
-      { id: 'gemini-3-pro-image', timeoutMs: 22000 },
-      { id: 'gemini-2.5-flash-image', timeoutMs: 18000 },
+      { id: process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-2.1', timeoutMs: 22000 },
+      { id: 'gemini-2.5-flash-image', timeoutMs: 16000 },
     ];
 
     let imageDataUrl: string | null = null;

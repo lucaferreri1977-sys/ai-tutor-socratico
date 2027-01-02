@@ -379,7 +379,7 @@ export default function Home() {
 
       const stripSentinelForDisplay = (raw: string) =>
         raw
-          .replace(/\u2063+/g, '')
+          .replace(/[\u2060\u2063]+/g, '')
           .replace(/\n?<!--SOCRATE_DONE-->/g, '')
           .replace(/\n?<!--SOCRATE_D[A-Z_>-]*$/, '');
 
@@ -406,19 +406,31 @@ export default function Home() {
                 },
               ];
 
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-user-auth': currentUser.token,
-            'x-family-pin': currentUser.token,
-          },
-          body: JSON.stringify({
-            messages: requestMessages,
-            subject: currentSubject,
-            studentName: activeStudentProfile.name,
-          }),
-        });
+        let response: Response | null = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-user-auth': currentUser.token,
+              'x-family-pin': currentUser.token,
+            },
+            body: JSON.stringify({
+              messages: requestMessages,
+              subject: currentSubject,
+              studentName: activeStudentProfile.name,
+            }),
+          });
+          // Ritenta 1 volta automaticamente in caso di 502/503/504 transitorio prima dell'inizio stream
+          if (attempt === 0 && (response.status === 502 || response.status === 503 || response.status === 504)) {
+            await new Promise((r) => setTimeout(r, 1200));
+            continue;
+          }
+          break;
+        }
+        if (!response) {
+          throw new Error('Nessuna risposta ricevuta dal server.');
+        }
 
         if (!response.ok) {
           if (continuationCount > 0 && accumulatedText.trim()) {
@@ -460,7 +472,7 @@ export default function Home() {
         }
 
         const hasDoneMarker = segmentRaw.includes(DONE_SENTINEL) || segmentRaw.includes('<!--SOCRATE_DONE-->');
-        const cleanedSegment = segmentRaw.replace(/\u2063+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, '');
+        const cleanedSegment = segmentRaw.replace(/[\u2060\u2063]+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, '');
         accumulatedText = prefixText + cleanedSegment;
 
         setMessages((prev) =>

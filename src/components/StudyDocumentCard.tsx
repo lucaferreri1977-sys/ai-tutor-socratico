@@ -64,7 +64,7 @@ export function StudyDocumentCard({
   const [cachedPosterUrl, setCachedPosterUrl] = useState<string | null>(null);
 
   const cleanContent = useMemo(
-    () => content.replace(/\u2063+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, '').trim(),
+    () => content.replace(/[\u2060\u2063]+/g, '').replace(/\n?<!--SOCRATE_DONE-->/g, '').trim(),
     [content]
   );
 
@@ -152,7 +152,7 @@ export function StudyDocumentCard({
     if (docType === 'mindmap' && parsedMindMap) {
       setIsExportingPdf(true);
       try {
-        await exportMindMapToPdf(parsedMindMap, { subjectLabel });
+        await exportMindMapToPdf(parsedMindMap, { subjectLabel, authToken });
         markDownloaded();
       } catch (err) {
         console.error('Errore download PDF Mappa Mentale:', err);
@@ -172,6 +172,7 @@ export function StudyDocumentCard({
             title: parsedInfographic.title,
             subjectLabel,
             pagesCovered: parsedInfographic.pagesCovered,
+            authToken,
           });
           markDownloaded();
         } catch (err) {
@@ -186,7 +187,7 @@ export function StudyDocumentCard({
       if (!authToken) {
         setIsExportingPdf(true);
         try {
-          await exportInfographicToPdf(parsedInfographic, { subjectLabel });
+          await exportInfographicToPdf(parsedInfographic, { subjectLabel, authToken });
           markDownloaded();
         } catch (err) {
           console.error('Errore download PDF Infografica:', err);
@@ -220,18 +221,19 @@ export function StudyDocumentCard({
               title: parsedInfographic.title,
               subjectLabel,
               pagesCovered: parsedInfographic.pagesCovered,
+              authToken,
             });
             markDownloaded();
             return;
           }
         }
         // Fallback automatico alla scheda strutturata se il modello immagine non risponde
-        await exportInfographicToPdf(parsedInfographic, { subjectLabel });
+        await exportInfographicToPdf(parsedInfographic, { subjectLabel, authToken });
         markDownloaded();
       } catch (err) {
         console.warn('Poster image generation fallback to structured PDF:', err);
         try {
-          await exportInfographicToPdf(parsedInfographic, { subjectLabel });
+          await exportInfographicToPdf(parsedInfographic, { subjectLabel, authToken });
           markDownloaded();
         } catch (fallbackErr) {
           console.error('Errore download PDF Infografica (fallback):', fallbackErr);
@@ -251,6 +253,7 @@ export function StudyDocumentCard({
           subtitle: docMeta.subtitle,
           subjectLabel,
           filenamePrefix: docType === 'worksheet' ? 'Verifica' : 'Riassunto',
+          authToken,
         });
         markDownloaded();
       } catch (err) {
